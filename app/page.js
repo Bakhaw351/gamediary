@@ -33,6 +33,8 @@ const PLATFORMS_FILTER = [
 ];
 const ALL_TAGS = ["Open World","RPG","Action","Aventure","Platformer","Roguelike","Souls-like","Simulation","Rétro","Difficile","Narratif","Multijoueur","Indie","Horreur","Sport","FPS","Puzzle"];
 
+const gameSlug = (g) => "/game/" + g.id + "-" + (g.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 const STATUS_CONFIG = {
   wishlist:  { label: "Envie de jouer", icon: "🔖", color: "#a78bfa" },
   playing:   { label: "En cours",       icon: "🎮", color: "#ff6b35" },
@@ -815,8 +817,10 @@ const HScrollSection = ({ games, onClick, accent = "#ff6b35", showDate = false }
       {/* Scroll track */}
       <div ref={scrollRef} style={{ display:"flex", gap:14, overflowX:"auto", paddingBottom:12, scrollbarWidth:"none", msOverflowStyle:"none" }}>
         {games.map(g => (
-          <div key={g.id} className="hcard" onClick={()=>onClick(g)}
-            onMouseDown={ev=>{ if(ev.button===1){ ev.preventDefault(); window.open(`${window.location.origin}?game=${g.id}`,'_blank'); } }}>
+          <a key={g.id} className="hcard" href={gameSlug(g)}
+            onClick={ev=>{ ev.preventDefault(); onClick(g); }}
+            onMouseDown={ev=>{ if(ev.button===1){ ev.preventDefault(); window.open(gameSlug(g),'_blank'); } }}
+            style={{ textDecoration:"none" }}>
             <div className="hcard-img">
               {g.cover
                 ? <img src={g.cover} alt={g.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
@@ -839,7 +843,7 @@ const HScrollSection = ({ games, onClick, accent = "#ff6b35", showDate = false }
               {g.title.length>22?g.title.slice(0,22)+"…":g.title}
             </div>
             {g.genre && <div style={{ fontSize:10, color:"rgba(255,255,255,.26)", fontFamily:"'Plus Jakarta Sans',sans-serif", marginTop:3 }}>{g.genre}</div>}
-          </div>
+          </a>
         ))}
       </div>
       {/* Arrow right */}
@@ -856,8 +860,10 @@ const HScrollSection = ({ games, onClick, accent = "#ff6b35", showDate = false }
 const GameCard = memo(({ game, onClick, rank, userRating }) => {
   const [e, setE] = useState(false);
   return (
-    <div className="card" onClick={() => onClick(game)}
-      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(`${window.location.origin}?game=${game.id}`, '_blank'); } }}>
+    <a className="card" href={gameSlug(game)}
+      onClick={ev => { ev.preventDefault(); onClick(game); }}
+      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(gameSlug(game), '_blank'); } }}
+      style={{ textDecoration:"none", display:"block" }}>
       <div style={{ position:"relative", paddingBottom:"148%", background:"#09090d" }}>
         {game.cover && !e
           ? <img src={game.cover} onError={() => setE(true)} alt={game.title} loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
@@ -895,7 +901,7 @@ const GameCard = memo(({ game, onClick, rank, userRating }) => {
           </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 });
 
@@ -903,8 +909,9 @@ const GameCard = memo(({ game, onClick, rank, userRating }) => {
 const FeaturedCard = ({ game, onClick }) => {
   const [e, setE] = useState(false);
   return (
-    <div className="card" onClick={() => onClick(game)} style={{ borderRadius:20 }}
-      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(`${window.location.origin}?game=${game.id}`, '_blank'); } }}>
+    <a className="card" href={gameSlug(game)} style={{ borderRadius:20, textDecoration:"none", display:"block" }}
+      onClick={ev => { ev.preventDefault(); onClick(game); }}
+      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(gameSlug(game), '_blank'); } }}>
       <div style={{ position:"relative", height:400 }}>
         {game.cover && !e
           ? <img src={game.cover} onError={() => setE(true)} alt={game.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
@@ -938,7 +945,7 @@ const FeaturedCard = ({ game, onClick }) => {
           <div style={{ fontSize:22, fontWeight:700, color:"#fff", fontFamily:"'Syne',sans-serif", lineHeight:1.1, letterSpacing:"-.4px" }}>{game.title}</div>
         </div>
       </div>
-    </div>
+    </a>
   );
 };
 
