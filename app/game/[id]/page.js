@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { getIgdbToken } from "../../api/games/igdb-token.js";
+import { fetchTop200Games, gameToSlug } from "../../../lib/igdb-top-games.js";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -53,21 +54,8 @@ async function fetchRatings(gameId) {
 /* ── generateStaticParams ─────────────────────────────────────── */
 export async function generateStaticParams() {
   try {
-    const token = await getIgdbToken();
-    const res = await fetch("https://api.igdb.com/v4/games", {
-      method: "POST",
-      headers: {
-        "Client-ID": process.env.TWITCH_CLIENT_ID,
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "text/plain",
-      },
-      body: "fields id,name; where cover != null & rating > 75 & total_rating_count > 200 & parent_game = null; sort total_rating_count desc; limit 200;",
-    });
-    const games = await res.json();
-    if (!Array.isArray(games)) return [];
-    return games.map(g => ({
-      id: g.id + "-" + (g.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-    }));
+    const games = await fetchTop200Games();
+    return games.map(g => ({ id: gameToSlug(g) }));
   } catch {
     return [];
   }
