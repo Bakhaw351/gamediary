@@ -16,9 +16,12 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "JoystickLog — Rate, review & track your games",
-  description: "Millions of games, one app to catalog your gaming history. Rate, review and track every game you've played — from Game Boy to PS5.",
-  keywords: ["video games", "game tracker", "game diary", "gaming log", "rate games", "game reviews"],
+  title: {
+    default: "JoystickLog — Ton journal de jeux vidéo",
+    template: "%s — JoystickLog",
+  },
+  description: "Note tes jeux, écris tes avis et garde une trace de tout ce que tu as joué, de la Game Boy à la PS5. Classements, sorties à venir et avis de la communauté.",
+  keywords: ["jeux vidéo", "journal de jeux", "noter ses jeux", "avis jeux vidéo", "sorties jeux vidéo", "meilleurs jeux", "backlog"],
   authors: [{ name: "JoystickLog" }],
   metadataBase: new URL("https://joystick-log.com"),
   manifest: "/manifest.json",
@@ -31,8 +34,8 @@ export const metadata = {
     ],
   },
   openGraph: {
-    title: "JoystickLog — Rate, review & track your games",
-    description: "Millions of games, one app to catalog your gaming history. Rate, review and track every game you've played — from Game Boy to PS5.",
+    title: "JoystickLog — Ton journal de jeux vidéo",
+    description: "Note tes jeux, écris tes avis et garde une trace de tout ce que tu as joué, de la Game Boy à la PS5.",
     url: "https://joystick-log.com",
     siteName: "JoystickLog",
     images: [
@@ -40,7 +43,7 @@ export const metadata = {
         url: "/og-image",
         width: 1200,
         height: 630,
-        alt: "JoystickLog — Your gaming diary",
+        alt: "JoystickLog — Ton journal de jeux vidéo",
       },
     ],
     locale: "fr_FR",
@@ -48,8 +51,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "JoystickLog — Rate, review & track your games",
-    description: "Millions of games, one app to catalog your gaming history. Rate, review and track every game you've played.",
+    title: "JoystickLog — Ton journal de jeux vidéo",
+    description: "Note tes jeux, écris tes avis et garde une trace de tout ce que tu as joué.",
     images: ["/og-image"],
     creator: "@joysticklog",
   },
@@ -59,7 +62,6 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icons/icon-96.png", sizes: "96x96", type: "image/png" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
@@ -68,13 +70,13 @@ export const metadata = {
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
     other: [
-      { rel: "mask-icon", url: "/app/icon.svg", color: "#ff6b35" },
+      { rel: "mask-icon", url: "/icon.svg", color: "#ff6b35" },
     ],
   },
 };
 
 export const viewport = {
-  themeColor: "#ff6b35",
+  themeColor: "#0c0b10",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

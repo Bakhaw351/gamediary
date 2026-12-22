@@ -27,7 +27,7 @@ function getIp(request) {
   );
 }
 
-export function middleware(request) {
+export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   // Only rate-limit API routes

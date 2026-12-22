@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { getIgdbToken } from "../../api/games/igdb-token.js";
@@ -85,9 +85,10 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const igdbId = parseId(id);
   const game = await fetchGame(igdbId);
-  if (!game) return { title: "Jeu introuvable — JoystickLog" };
+  if (!game) return { title: "Jeu introuvable" };
+  if (game === TRANSIENT) return { title: "Fiche jeu" };
 
-  const title = `${game.name} — JoystickLog`;
+  const title = `${game.name} : avis, notes et infos`;
   const description = game.summary
     ? game.summary.replace(/\n/g, " ").slice(0, 160)
     : `Découvrez ${game.name} sur JoystickLog : notes, critiques et avis de la communauté.`;
@@ -96,6 +97,7 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
+    alternates: { canonical: slugify(igdbId, game.name) },
     openGraph: {
       title,
       description,
@@ -123,6 +125,18 @@ export default async function GamePage({ params }) {
   ]);
 
   if (!game) notFound();
+  if (game === TRANSIENT) {
+    // At runtime, throwing keeps the last good cached page (ISR) instead of caching a broken one.
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw new Error(`IGDB unavailable for game ${igdbId}`);
+    return (
+      <main className="gp-wrap" style={{ padding: "80px 22px", textAlign: "center" }}>
+        <p>Impossible de charger ce jeu pour le moment.</p>
+        <p><Link href={`/?game=${igdbId}`}>Ouvrir la fiche sur JoystickLog</Link></p>
+      </main>
+    );
+  }
+  // One URL per game: /game/72-anything → /game/72-portal-2
+  if (String(id) !== slugify(igdbId, game.name).slice("/game/".length)) permanentRedirect(slugify(igdbId, game.name));
 
   const cover = coverUrl(game.cover?.url, "t_1080p");
   const coverThumb = coverUrl(game.cover?.url, "t_cover_big");
@@ -159,7 +173,7 @@ export default async function GamePage({ params }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <style>{`
         body{background:#0c0b10;color:#e4e0da;min-height:100vh}

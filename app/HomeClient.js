@@ -135,7 +135,7 @@ const TRANSLATIONS = {
     settings_username:"Nom d'utilisateur", settings_bio:"Bio", settings_bio_placeholder:"Dis-nous qui tu es en quelques mots…", settings_avatar:"Avatar",
     settings_current_email:"Email actuel :", settings_new_email:"Nouvel email", settings_change_email:"Changer l'email",
     settings_new_pw:"Nouveau mot de passe", settings_confirm_pw:"Confirmer le mot de passe", settings_change_pw:"Changer le mot de passe",
-    settings_phone:"Numéro de téléphone", settings_phone_hint:"Utilisé uniquement pour la récupération de compte.",
+    settings_phone:"Numéro de téléphone", settings_phone_hint:"Privé : visible uniquement par toi.",
     settings_public_profile:"Profil public", settings_public_desc:"Ton profil est visible par les autres joueurs.",
     settings_delete_title:"Supprimer mon compte", settings_delete_desc:"Cette action est irréversible. Toutes tes notes, avis et listes seront définitivement supprimés.",
     settings_delete_confirm_label:"Tape SUPPRIMER pour confirmer", settings_delete_btn:"Supprimer définitivement mon compte",
@@ -211,7 +211,7 @@ const TRANSLATIONS = {
     settings_username:"Username", settings_bio:"Bio", settings_bio_placeholder:"Tell us a bit about yourself…", settings_avatar:"Avatar",
     settings_current_email:"Current email:", settings_new_email:"New email", settings_change_email:"Change email",
     settings_new_pw:"New password", settings_confirm_pw:"Confirm password", settings_change_pw:"Change password",
-    settings_phone:"Phone number", settings_phone_hint:"Only used for account recovery.",
+    settings_phone:"Phone number", settings_phone_hint:"Private: only visible to you.",
     settings_public_profile:"Public profile", settings_public_desc:"Your profile is visible to other players.",
     settings_delete_title:"Delete my account", settings_delete_desc:"This action is irreversible. All your ratings, reviews and lists will be permanently deleted.",
     settings_delete_confirm_label:"Type DELETE to confirm", settings_delete_btn:"Permanently delete my account",
@@ -280,7 +280,7 @@ const TRANSLATIONS = {
     settings_username:"Benutzername", settings_bio:"Bio", settings_bio_placeholder:"Erzähl uns etwas über dich…", settings_avatar:"Avatar",
     settings_current_email:"Aktuelle E-Mail:", settings_new_email:"Neue E-Mail", settings_change_email:"E-Mail ändern",
     settings_new_pw:"Neues Passwort", settings_confirm_pw:"Passwort bestätigen", settings_change_pw:"Passwort ändern",
-    settings_phone:"Telefonnummer", settings_phone_hint:"Wird nur zur Kontowiederherstellung verwendet.",
+    settings_phone:"Telefonnummer", settings_phone_hint:"Privat: nur für dich sichtbar.",
     settings_public_profile:"Öffentliches Profil", settings_public_desc:"Dein Profil ist für andere Spieler sichtbar.",
     settings_delete_title:"Konto löschen", settings_delete_desc:"Diese Aktion ist irreversibel. Alle Bewertungen, Rezensionen und Listen werden dauerhaft gelöscht.",
     settings_delete_confirm_label:"Gib LÖSCHEN ein, um zu bestätigen", settings_delete_btn:"Konto dauerhaft löschen",
@@ -349,7 +349,7 @@ const TRANSLATIONS = {
     settings_username:"Nombre de usuario", settings_bio:"Bio", settings_bio_placeholder:"Cuéntanos algo sobre ti…", settings_avatar:"Avatar",
     settings_current_email:"Email actual:", settings_new_email:"Nuevo email", settings_change_email:"Cambiar email",
     settings_new_pw:"Nueva contraseña", settings_confirm_pw:"Confirmar contraseña", settings_change_pw:"Cambiar contraseña",
-    settings_phone:"Número de teléfono", settings_phone_hint:"Solo se usa para recuperación de cuenta.",
+    settings_phone:"Número de teléfono", settings_phone_hint:"Privado: solo tú puedes verlo.",
     settings_public_profile:"Perfil público", settings_public_desc:"Tu perfil es visible para otros jugadores.",
     settings_delete_title:"Eliminar mi cuenta", settings_delete_desc:"Esta acción es irreversible. Todas tus notas, reseñas y listas serán eliminadas permanentemente.",
     settings_delete_confirm_label:"Escribe ELIMINAR para confirmar", settings_delete_btn:"Eliminar permanentemente mi cuenta",
@@ -418,7 +418,7 @@ const TRANSLATIONS = {
     settings_username:"Nome de usuário", settings_bio:"Bio", settings_bio_placeholder:"Conta um pouco sobre você…", settings_avatar:"Avatar",
     settings_current_email:"Email atual:", settings_new_email:"Novo email", settings_change_email:"Alterar email",
     settings_new_pw:"Nova senha", settings_confirm_pw:"Confirmar senha", settings_change_pw:"Alterar senha",
-    settings_phone:"Número de telefone", settings_phone_hint:"Usado apenas para recuperação de conta.",
+    settings_phone:"Número de telefone", settings_phone_hint:"Privado: visível apenas para você.",
     settings_public_profile:"Perfil público", settings_public_desc:"Seu perfil é visível para outros jogadores.",
     settings_delete_title:"Excluir minha conta", settings_delete_desc:"Esta ação é irreversível. Todas as suas notas, avaliações e listas serão excluídas permanentemente.",
     settings_delete_confirm_label:"Digite EXCLUIR para confirmar", settings_delete_btn:"Excluir permanentemente minha conta",
@@ -1716,7 +1716,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
           from_user_id: user.id, from_user: display,
           game_id: String(game.id), game_title: game.title, game_cover: game.cover || null,
         }).then(() => {});
-        sendEmailNotif({ type: "reply", to_user_id: reviewerUserId, from_user: display, game_title: game.title });
+        sendEmailNotif({ type: "reply", to_user_id: reviewerUserId });
       }
     }
   };
@@ -1741,27 +1741,29 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   };
 
 
-  const sendEmailNotif = ({ type, to_user_id, from_user, game_title }) => {
+  const sendEmailNotif = ({ type, to_user_id }) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) return;
       fetch("/api/notify-email", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ type, to_user_id, from_user, game_title }),
+        body: JSON.stringify({ type, to_user_id, game_id: String(game.id) }),
       }).catch(() => {});
     });
   };
 
   const fetchCommunity = async () => {
-    const { data } = await supabase.from("ratings")
-      .select("*").eq("game_id", game.id)
-      .not("comment", "is", null).neq("comment", "")
-      .order("created_at", { ascending: false });
+    // Four independent reads: run them together instead of one after the other.
+    const [{ data }, { data: repData }, { data: rxData }, { data: likeData }] = await Promise.all([
+      supabase.from("ratings").select("*").eq("game_id", game.id)
+        .not("comment", "is", null).neq("comment", "")
+        .order("created_at", { ascending: false }).limit(100),
+      supabase.from("replies").select("*").eq("game_id", game.id).order("created_at", { ascending: true }).limit(500),
+      supabase.from("reactions").select("*").eq("game_id", game.id).limit(2000),
+      supabase.from("likes").select("*").eq("game_id", game.id).limit(2000),
+    ]);
     if (data) setCommunityReviews(data);
 
-    const { data: repData } = await supabase.from("replies")
-      .select("*").eq("game_id", game.id)
-      .order("created_at", { ascending: true });
     if (repData) {
       const r = {};
       repData.forEach(rep => {
@@ -1771,7 +1773,6 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
       setReplies(r);
     }
 
-    const { data: rxData } = await supabase.from("reactions").select("*").eq("game_id", game.id);
     if (rxData) {
       const r = {};
       rxData.forEach(rx => {
@@ -1789,7 +1790,6 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
       }
     }
 
-    const { data: likeData } = await supabase.from("likes").select("*").eq("game_id", game.id);
     if (likeData) {
       const counts = {};
       likeData.forEach(l => { counts[l.reviewer_id] = (counts[l.reviewer_id] || 0) + 1; });
@@ -1802,15 +1802,17 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
     if (!user) { onAuthRequired(); return; }
     const liked = myLikes.has(reviewerUserId);
     if (liked) {
-      await supabase.from("likes").delete()
+      const { error } = await supabase.from("likes").delete()
         .eq("user_id", user.id).eq("game_id", game.id).eq("reviewer_id", reviewerUserId);
+      if (error) { console.error("unlike:", error); return; }
       setMyLikes(p => { const s = new Set(p); s.delete(reviewerUserId); return s; });
       setLikes(p => ({ ...p, [reviewerUserId]: Math.max(0, (p[reviewerUserId] || 1) - 1) }));
     } else {
-      await supabase.from("likes").upsert(
+      const { error } = await supabase.from("likes").upsert(
         { user_id: user.id, game_id: game.id, reviewer_id: reviewerUserId },
         { onConflict: "user_id,game_id,reviewer_id" }
       );
+      if (error) { console.error("like:", error); return; }
       setMyLikes(p => new Set([...p, reviewerUserId]));
       setLikes(p => ({ ...p, [reviewerUserId]: (p[reviewerUserId] || 0) + 1 }));
       // Notification — don't notify yourself
@@ -1821,7 +1823,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
           from_user_id: user.id, from_user: fromDisplay,
           game_id: String(game.id), game_title: game.title, game_cover: game.cover || null,
         }).then(() => {});
-        sendEmailNotif({ type: "like", to_user_id: reviewerUserId, from_user: fromDisplay, game_title: game.title });
+        sendEmailNotif({ type: "like", to_user_id: reviewerUserId });
       }
     }
   };
@@ -2398,7 +2400,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                     {dlcs.map(dlc => {
                       const cover = dlc.cover?.url ? `https:${dlc.cover.url.replace("t_thumb","t_cover_big")}` : null;
                       const year = dlc.first_release_date ? new Date(dlc.first_release_date*1000).getFullYear() : null;
-                      const typeLabel = DLC_LABELS[dlc.category] || t("dlcDLC");
+                      const typeLabel = DLC_LABELS[dlc.game_type ?? dlc.category] || t("dlcDLC");
                       return (
                         <div key={dlc.id} style={{ flexShrink:0, width:100 }}>
                           <div style={{ width:100, height:134, borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"1px solid rgba(167,139,250,.15)", position:"relative" }}>
@@ -2872,7 +2874,8 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
           setBio(data.bio || "");
           setAvatarUrl(data.avatar_url || "");
           setIsPublic(data.is_public !== false);
-          setPhone(data.phone || "");
+          // The phone now lives in the private auth metadata; profiles.phone is only read to migrate it.
+          setPhone(user.user_metadata?.phone || data.phone || "");
         }
       });
   }, [user.id, profileUsername]);
@@ -2883,8 +2886,11 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
     setSaving(true);
     const uname = username.trim();
     if (!uname) { flash("err", t("settings_err_username")); setSaving(false); return; }
-    await supabase.from("profiles").upsert({ id: user.id, username: uname, bio: bio.trim(), avatar_url: avatarUrl, is_public: isPublic, phone: phone.trim() });
-    await supabase.auth.updateUser({ data: { username: uname } });
+    if (uname.length > 30) { flash("err", "30 caractères maximum pour le pseudo."); setSaving(false); return; }
+    // profiles is publicly readable: the phone number must not be stored there.
+    const { error } = await supabase.from("profiles").upsert({ id: user.id, username: uname.replace(/[<>]/g, ""), bio: bio.trim().replace(/[<>]/g, "").slice(0, 300), avatar_url: avatarUrl, is_public: isPublic, phone: null });
+    if (error) { console.error("saveProfile:", error); flash("err", "Erreur lors de l'enregistrement."); setSaving(false); return; }
+    await supabase.auth.updateUser({ data: { username: uname, phone: phone.trim().slice(0, 30) || null } });
     setProfileUsername(uname);
     setProfileAvatar(avatarUrl);
     flash("ok", t("settings_saved"));
@@ -2914,8 +2920,9 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
 
   const savePrivacy = async () => {
     setSaving(true);
-    await supabase.from("profiles").upsert({ id: user.id, is_public: isPublic });
-    flash("ok", t("settings_saved"));
+    const { error } = await supabase.from("profiles").upsert({ id: user.id, is_public: isPublic });
+    if (error) flash("err", "Erreur lors de l'enregistrement.");
+    else flash("ok", t("settings_saved"));
     setSaving(false);
   };
 
@@ -2924,10 +2931,15 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
     if (!user?.id) return;
     setSaving(true);
     try {
-      await supabase.from("ratings").delete().eq("user_id", user.id);
-      await supabase.from("game_status").delete().eq("user_id", user.id);
-      await supabase.from("profiles").delete().eq("id", user.id);
-      await supabase.auth.signOut();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("no session");
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ confirm: "SUPPRIMER" }),
+      });
+      if (!res.ok) throw new Error(`delete ${res.status}`);
+      await supabase.auth.signOut().catch(() => {});
       onDeleteAccount();
       onClose();
     } catch(e) {
@@ -3258,41 +3270,59 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
   const [followingCount, setFollowingCount] = useState(0);
   const [bio, setBio] = useState("");
 
+  const [isPrivate, setIsPrivate] = useState(false);
+
   useEffect(() => {
     if (!username) return;
-    setLoading(true);
-    supabase.from('ratings').select('*').eq('user_display', username)
-      .order('updated_at', { ascending: false }).limit(100)
-      .then(({ data: rData }) => {
-        setRatings(rData || []);
-        const uid = rData?.[0]?.user_id;
-        setTargetUid(uid || null);
-        if (uid) {
+    let alive = true;
+    setLoading(true); setIsPrivate(false);
+    (async () => {
+      // Resolve the account from profiles (the source of truth); ratings.user_display is
+      // only a fallback for old accounts that never saved a profile.
+      const { data: prof } = await supabase.from('profiles').select('id,bio,is_public').eq('username', username).limit(1).maybeSingle();
+      let uid = prof?.id || null;
+      if (!uid) {
+        const { data: one } = await supabase.from('ratings').select('user_id').eq('user_display', username).limit(1);
+        uid = one?.[0]?.user_id || null;
+      }
+      if (!alive) return;
+      setTargetUid(uid);
+      setBio(prof?.bio || "");
+      if (!uid) { setRatings([]); setLoading(false); return; }
+      if (prof && prof.is_public === false && currentUser?.id !== uid) {
+        setIsPrivate(true); setRatings([]); setLoading(false); return;
+      }
+      const { data: rData } = await supabase.from('ratings').select('*').eq('user_id', uid)
+        .order('updated_at', { ascending: false }).limit(100);
+      if (!alive) return;
+      setRatings(rData || []);
+      {
           supabase.from('game_status').select('*').eq('user_id', uid)
-            .then(({ data: sData }) => { setStatuses(sData || []); setLoading(false); });
-          supabase.from('follows').select('id', { count: 'exact' }).eq('following_id', uid)
-            .then(({ count }) => setFollowerCount(count || 0));
-          supabase.from('follows').select('id', { count: 'exact' }).eq('follower_id', uid)
-            .then(({ count }) => setFollowingCount(count || 0));
-          supabase.from('profiles').select('bio').eq('id', uid).maybeSingle()
-            .then(({ data }) => setBio(data?.bio || ""));
+            .then(({ data: sData }) => { if (alive) { setStatuses(sData || []); setLoading(false); } });
+          supabase.from('follows').select('id', { count: 'exact', head: true }).eq('following_id', uid)
+            .then(({ count }) => { if (alive) setFollowerCount(count || 0); });
+          supabase.from('follows').select('id', { count: 'exact', head: true }).eq('follower_id', uid)
+            .then(({ count }) => { if (alive) setFollowingCount(count || 0); });
           if (currentUser) {
             supabase.from('follows').select('id').eq('follower_id', currentUser.id).eq('following_id', uid).maybeSingle()
-              .then(({ data }) => setIsFollowing(!!data));
+              .then(({ data }) => { if (alive) setIsFollowing(!!data); });
           }
-        } else { setLoading(false); }
-      }).catch(() => setLoading(false));
+      }
+    })().catch(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
   }, [username, currentUser]);
 
   const toggleFollow = async () => {
     if (!currentUser || !targetUid || targetUid === currentUser.id) return;
     setFollowLoading(true);
     if (isFollowing) {
-      await supabase.from('follows').delete().eq('follower_id', currentUser.id).eq('following_id', targetUid);
+      const { error } = await supabase.from('follows').delete().eq('follower_id', currentUser.id).eq('following_id', targetUid);
+      if (error) { console.error("unfollow:", error); setFollowLoading(false); return; }
       setIsFollowing(false);
       setFollowerCount(p => Math.max(0, p - 1));
     } else {
-      await supabase.from('follows').insert({ follower_id: currentUser.id, following_id: targetUid, follower_display: currentUserDisplay, following_display: username });
+      const { error } = await supabase.from('follows').insert({ follower_id: currentUser.id, following_id: targetUid, follower_display: currentUserDisplay, following_display: username });
+      if (error) { console.error("follow:", error); setFollowLoading(false); return; }
       setIsFollowing(true);
       setFollowerCount(p => p + 1);
       supabase.from('notifications').insert({ user_id: targetUid, type: 'follow', from_user_id: currentUser.id, from_user: currentUserDisplay }).then(() => {});
@@ -3301,7 +3331,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         fetch("/api/notify-email", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ type: "follow", to_user_id: targetUid, from_user: currentUserDisplay, game_title: "" }),
+          body: JSON.stringify({ type: "follow", to_user_id: targetUid }),
         }).catch(() => {});
       });
     }
@@ -3318,7 +3348,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
   const col = BADGE_COLOR[username ? username.charCodeAt(0) % BADGE_COLOR.length : 0];
 
   return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.88)", zIndex:9000, overflowY:"auto" }}
+    <div style={{ position:"fixed", inset:0, background:"var(--c-bg)", zIndex:9000, overflowY:"auto", overscrollBehavior:"contain", animation:"fadeIn .2s ease" }}
       onClick={onClose}>
       <div style={{ maxWidth:780, margin:"0 auto", padding:"40px 20px 80px" }} onClick={e=>e.stopPropagation()}>
 
@@ -3386,7 +3416,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         {/* Recent games grid */}
         {ratings.length > 0 && (
           <div style={{ marginBottom:36 }}>
-            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("myRatings")}</div>
+            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{currentUser?.id === targetUid ? t("myRatings") : "Ses notes"}</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {ratings.slice(0,18).map(r => (
                 <div key={r.game_id} onClick={()=>{ if(r.game_cover) onGameClick({ id:r.game_id, title:r.game_title, cover:r.game_cover, platform:null, year:"—", genre:null, rating:null, reviews:0, tags:[], summary:"", allPlatforms:[], videoId:null }); }}
@@ -3402,7 +3432,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         {/* Reviews */}
         {reviews.length > 0 && (
           <div>
-            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("communitySection")}</div>
+            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>Ses avis</div>
             <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
               {reviews.slice(0,8).map(r => (
                 <div key={r.game_id} style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:14, padding:"14px 16px" }}>
@@ -3420,8 +3450,11 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
           </div>
         )}
 
-        {!loading && ratings.length === 0 && (
-          <div style={{ textAlign:"center", padding:"60px 0", color:"rgba(255,255,255,.2)", fontFamily:"var(--f-display)", fontSize:16 }}>Aucune note publiée</div>
+        {!loading && isPrivate && (
+          <div style={{ textAlign:"center", padding:"60px 0", color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontSize:15 }}>Ce profil est privé.</div>
+        )}
+        {!loading && !isPrivate && ratings.length === 0 && (
+          <div style={{ textAlign:"center", padding:"60px 0", color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontSize:15 }}>Aucune note publiée</div>
         )}
       </div>
     </div>
@@ -3627,7 +3660,10 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => { if (!error && data.session?.user) setUser(data.session.user); }).catch(() => {});
     const { data:{ subscription } } = supabase.auth.onAuthStateChange((event, s) => {
-      setUser(s?.user || null);
+      const next = s?.user || null;
+      // TOKEN_REFRESHED hands us a new object for the same user: keep the old one so the
+      // effects keyed on [user] (ratings, feed, realtime channel…) don't all reload.
+      setUser(prev => (event !== "USER_UPDATED" && prev?.id && prev.id === next?.id) ? prev : next);
       if (event === "PASSWORD_RECOVERY") setShowResetPw(true);
     });
     return () => subscription.unsubscribe();
@@ -3725,6 +3761,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     void supabase.from("ratings")
       .select("game_id, game_title, game_cover, rating")
       .not("game_title", "is", null)
+      .order("updated_at", { ascending: false })
       .limit(300)
       .then(({ data }) => {
         if (!data) return;
@@ -3831,13 +3868,15 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     if (topIds.length === 0) { setProfileRecs([]); return; }
     const ratedIds = new Set(ratedGamesList.map(g => String(g.id)));
     // Fetch genres for those games in parallel
-    Promise.all(topIds.map(id => fetch(`/api/games?id=${id}`).then(r => r.json()).catch(() => null)))
+    const numericIds = topIds.filter(id => /^\d+$/.test(String(id)));
+    if (numericIds.length === 0) { setProfileRecs([]); return; }
+    fetch(`/api/games/meta?ids=${numericIds.join(",")}`).then(r => r.json())
       .then(results => {
         const tagCount = {};
-        results.forEach(data => {
+        (Array.isArray(results) ? results : []).forEach(data => {
           if (!Array.isArray(data?.genres)) return;
-          data.genres.forEach(genre => {
-            const key = (genre.name || "").toLowerCase();
+          data.genres.forEach(name => {
+            const key = (name || "").toLowerCase();
             const matched = Object.entries(GENRE_TO_TAG).find(([k]) => key.includes(k));
             if (matched) matched[1].forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; });
           });
@@ -3897,7 +3936,9 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   }, []);
 
   /* Explore */
+  const exploreSeq = useRef(0);
   const fetchExplore = useCallback(async (q, plat, offset = 0) => {
+    const seq = ++exploreSeq.current;
     if (offset === 0) { setLoadingEx(true); setExploreGames([]); setHasMoreEx(true); }
     else setLoadingMoreEx(true);
     try {
@@ -3907,11 +3948,13 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
         ? `/api/games?q=${encodeURIComponent(q)}&offset=${offset}${platParam}`
         : `/api/games?offset=${offset}${platParam}`;
       const data = await fetch(url).then(r=>r.json());
+      if (seq !== exploreSeq.current) return; // a newer search started meanwhile
       const games = (Array.isArray(data) ? data : []).map(formatGame).filter(g=>g.cover);
       if (offset === 0) setExploreGames(games);
       else setExploreGames(prev => { const ids = new Set(prev.map(g=>String(g.id))); return [...prev, ...games.filter(g=>!ids.has(String(g.id)))]; });
-      setHasMoreEx(games.length === 20);
-    } catch(e) { console.error('fetchExplore:', e); setHasMoreEx(false); }
+      setHasMoreEx((Array.isArray(data) ? data.length : 0) >= 20);
+    } catch(e) { if (seq === exploreSeq.current) { console.error('fetchExplore:', e); setHasMoreEx(false); } }
+    if (seq !== exploreSeq.current) return;
     setLoadingEx(false);
     setLoadingMoreEx(false);
   }, []);
@@ -3957,17 +4000,21 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   }, [tab, loadingEx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Discover */
+  const discoSeq = useRef(0);
   const fetchDisco = useCallback(async (tags, offset = 0) => {
-    if (tags.length === 0) { setDiscoGames([]); return; }
+    const seq = ++discoSeq.current;
+    if (tags.length === 0) { setDiscoGames([]); setLoadingDisco(false); return; }
     if (offset === 0) { setLoadingDisco(true); setDiscoGames([]); setHasMoreDisco(true); }
     else setLoadingMoreDisco(true);
     try {
       const data = await fetch(`/api/games/discover?tags=${encodeURIComponent(tags.join(','))}&offset=${offset}`).then(r=>r.json());
+      if (seq !== discoSeq.current) return;
       const games = (Array.isArray(data) ? data : []).map(formatGame).filter(g => g.cover);
       if (offset === 0) setDiscoGames(games);
       else setDiscoGames(prev => { const ids = new Set(prev.map(g=>g.id)); return [...prev, ...games.filter(g=>!ids.has(g.id))]; });
-      setHasMoreDisco(games.length >= 20);
-    } catch(e) { console.error('fetchDisco:', e); setHasMoreDisco(false); }
+      setHasMoreDisco((Array.isArray(data) ? data.length : 0) >= 20);
+    } catch(e) { if (seq === discoSeq.current) { console.error('fetchDisco:', e); setHasMoreDisco(false); } }
+    if (seq !== discoSeq.current) return;
     setLoadingDisco(false); setLoadingMoreDisco(false);
   }, []);
 

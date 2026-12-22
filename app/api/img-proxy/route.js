@@ -25,6 +25,11 @@ export async function GET(request) {
     return new Response("Forbidden host", { status: 403 });
   }
 
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return new Response("Invalid url", { status: 400 });
+  }
+  const allowed = host => ALLOWED_HOSTS.some(h => host === h || host.endsWith("." + h));
+
   try {
     const res = await fetch(url, {
       headers: {
@@ -34,13 +39,23 @@ export async function GET(request) {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return new Response("Upstream error", { status: 502 });
+    // A redirect must not lead us off the allow-list.
+    if (res.url && !allowed(new URL(res.url).hostname)) return new Response("Forbidden host", { status: 403 });
+
+    // Only images are relayed: an HTML page served from our origin would be an XSS vector.
+    const ct = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(ct)) return new Response("Not an image", { status: 415 });
+    const len = Number(res.headers.get("content-length") || 0);
+    if (len > 8 * 1024 * 1024) return new Response("Too large", { status: 413 });
 
     const body = await res.arrayBuffer();
-    const ct = res.headers.get("content-type") || "image/jpeg";
+    if (body.byteLength > 8 * 1024 * 1024) return new Response("Too large", { status: 413 });
     return new Response(body, {
       headers: {
         "Content-Type": ct,
-        "Cache-Control": "public, max-age=86400",
+        "Cache-Control": "public, max-age=86400, s-maxage=604800",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch {

@@ -38,9 +38,10 @@ export async function POST(request) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { gameId, rating, comment, gameTitle, gameCover, userDisplay } = body;
+  const { gameId, rating, comment, gameTitle, gameCover } = body;
 
-  if (!gameId || typeof rating !== "number" || rating < 1 || rating > 10) {
+  // Game ids are IGDB numbers or "rawg_<number>": anything else is garbage or abuse.
+  if (!/^(rawg_)?\d{1,10}$/.test(String(gameId || "")) || typeof rating !== "number" || !Number.isFinite(rating) || rating < 1 || rating > 10) {
     return Response.json({ error: "Invalid data" }, { status: 400 });
   }
   if (containsBanned(comment)) {
@@ -57,12 +58,17 @@ export async function POST(request) {
     } catch { /* invalid URL — ignore */ }
   }
 
+  // The name shown next to the review is the account's own: a client must not be able
+  // to publish under someone else's pseudo.
+  const { data: profile } = await supabase.from("profiles").select("username").eq("id", user.id).maybeSingle();
+  const display = profile?.username || user.user_metadata?.username || user.email?.split("@")[0] || "";
+
   const { error } = await supabase.from("ratings").upsert({
     user_id: user.id,
-    game_id: gameId,
+    game_id: String(gameId),
     rating: Math.round(rating),
     comment: sanitize(comment, 2000),
-    user_display: sanitize(userDisplay, 50),
+    user_display: sanitize(display, 50),
     game_title: sanitize(gameTitle, 200),
     game_cover: safeGameCover,
   }, { onConflict: "user_id,game_id" });

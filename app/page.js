@@ -1,6 +1,7 @@
 import HomeClient from "./HomeClient";
 import { createClient } from "@supabase/supabase-js";
 import { getHomeSections, sectionsAreEmpty } from "../lib/igdb-home.js";
+import { getNews } from "../lib/news.js";
 
 // Home data rolls over every 30 min (new releases, ratings, upcoming dates…)
 export const revalidate = 1800;
@@ -15,12 +16,7 @@ async function fetchInitialSections() {
 }
 
 async function fetchInitialNews() {
-  try {
-    const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://joystick-log.com";
-    const res = await fetch(`${BASE}/api/gaming-news`, { next: { revalidate: 300 } });
-    const d = await res.json();
-    return d.items || [];
-  } catch { return []; }
+  try { return await getNews(); } catch { return []; }
 }
 
 async function fetchInitialStats() {
@@ -45,7 +41,6 @@ export default async function Page() {
   const initialNews     = newsResult.status === "fulfilled" ? newsResult.value : [];
   const initialStats    = statsResult.status === "fulfilled" ? statsResult.value : null;
 
-  console.log(`[page.js SSR] year=${sections.yearBest.length} trending=${sections.trending.length} upcoming=${sections.upcoming.length} news=${initialNews.length}`);
 
   return (
     <HomeClient

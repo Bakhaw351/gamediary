@@ -1,4 +1,4 @@
-import { getIgdbToken } from './igdb-token.js';
+import { getIgdbToken, invalidateIgdbToken } from './igdb-token.js';
 
 function sanitizeQuery(q) {
   return q.replace(/[^\w\s\-'.,:!?]/g, '').slice(0, 100);
@@ -11,13 +11,20 @@ function sanitizeId(id) {
 
 const IGDB_FIELDS = 'fields name,cover.url,first_release_date,genres.name,rating,total_rating_count,aggregated_rating,aggregated_rating_count,platforms.name,summary,videos.video_id,artworks.image_id,screenshots.image_id;';
 
+// Cached for an hour (same query → same answer), with a retry on rate limits / token expiry.
 async function fetchIgdb(body, headers) {
-  try {
-    const data = await fetch('https://api.igdb.com/v4/games', {
-      method: 'POST', headers, body,
-    }).then(r => r.json());
-    return Array.isArray(data) ? data : [];
-  } catch(e) { console.error('IGDB error:', e); return []; }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch('https://api.igdb.com/v4/games', {
+        method: 'POST', headers, body, next: { revalidate: 3600 },
+      });
+      if (res.status === 401) { invalidateIgdbToken(); headers = { ...headers, Authorization: `Bearer ${await getIgdbToken()}` }; continue; }
+      if (res.status === 429 || res.status >= 500) { await new Promise(r => setTimeout(r, 400 * (attempt + 1))); continue; }
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch(e) { console.error('IGDB error:', e); }
+  }
+  return [];
 }
 
 async function fetchRawg(query, offset = 0) {
@@ -26,7 +33,7 @@ async function fetchRawg(query, offset = 0) {
   try {
     const page = Math.floor(offset / 20) + 1;
     const url = `https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(query)}&page_size=10&page=${page}&search_precise=true`;
-    const data = await fetch(url).then(r => r.json());
+    const data = await fetch(url, { next: { revalidate: 3600 } }).then(r => r.json());
     if (!Array.isArray(data?.results)) return [];
     // Normalize to IGDB-like shape
     return data.results.map(r => ({
@@ -51,7 +58,7 @@ async function fetchRawgById(rawgId) {
   const key = process.env.RAWG_API_KEY;
   if (!key) return null;
   try {
-    const data = await fetch(`https://api.rawg.io/api/games/${rawgId}?key=${key}`).then(r => r.json());
+    const data = await fetch(`https://api.rawg.io/api/games/${rawgId}?key=${key}`, { next: { revalidate: 86400 } }).then(r => r.json());
     if (!data?.id) return null;
     return {
       id: `rawg_${data.id}`,
@@ -101,7 +108,8 @@ export async function GET(request) {
     return Response.json(data);
   }
 
-  const access_token = await getIgdbToken();
+  let access_token;
+  try { access_token = await getIgdbToken(); } catch (e) { console.error(e.message); return Response.json([], { status: 503 }); }
   const headers = {
     'Client-ID': process.env.TWITCH_CLIENT_ID,
     'Authorization': `Bearer ${access_token}`,
