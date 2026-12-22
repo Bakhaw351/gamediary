@@ -9,7 +9,7 @@ function sanitizeId(id) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-const IGDB_FIELDS = 'fields name,cover.url,first_release_date,genres.name,rating,total_rating_count,aggregated_rating,aggregated_rating_count,platforms.name,summary,videos.video_id;';
+const IGDB_FIELDS = 'fields name,cover.url,first_release_date,genres.name,rating,total_rating_count,aggregated_rating,aggregated_rating_count,platforms.name,summary,videos.video_id,artworks.image_id,screenshots.image_id;';
 
 async function fetchIgdb(body, headers) {
   try {

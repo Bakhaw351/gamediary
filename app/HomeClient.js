@@ -1,12 +1,14 @@
 "use client";
 import { useState, useEffect, useCallback, useRef, useMemo, memo } from "react";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import dynamic from "next/dynamic";
+import { supabase } from "@/lib/supabase";
+import { rc, igdbImg, extractAccent } from "@/lib/game-utils";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+// Loaded on demand, only when opened: keeps them out of the first page load.
+const CommandPalette = dynamic(() => import("./components/CommandPalette"), { ssr: false });
+const Onboarding = dynamic(() => import("./components/Onboarding"), { ssr: false });
+
 
 const POPULAR_QUERIES = ["zelda","mario","elden ring","god of war","hades","cyberpunk","pokemon","sonic","final fantasy","resident evil"];
 const PLATFORMS_FILTER = [
@@ -455,10 +457,11 @@ const formatGame   = g   => ({
   summary:     g.summary || "",
   videoId:     g.videos?.[0]?.video_id || null,
   art:         g.artworks?.[0]?.image_id || g.screenshots?.[0]?.image_id || null,
+  shots:       g.screenshots ? g.screenshots.map(x => x.image_id).filter(Boolean).slice(0, 10) : undefined,
+  arts:        g.artworks ? g.artworks.map(x => x.image_id).filter(Boolean).slice(0, 4) : undefined,
   releaseTs:   g.first_release_date || null,
   hypes:       g.hypes || 0,
 });
-const igdbImg = (id, size = "t_1080p") => id ? `https://images.igdb.com/igdb/image/upload/${size}/${id}.jpg` : null;
 const fmtList = (arr, needRating = false) => (arr || []).map(formatGame).filter(g => g.cover && (!needRating || g.rating));
 
 const timeAgo = ts => {
@@ -470,8 +473,6 @@ const timeAgo = ts => {
   return `il y a ${Math.floor(s/86400)} j`;
 };
 
-// Rating scale: green = great, amber = fine, red = poor. Kept clear of the orange brand accent.
-const rc = r => !r ? "rgba(255,255,255,.3)" : r >= 8 ? "#5ad48f" : r >= 6 ? "#f2c04e" : "#ff6470";
 
 const PLATFORM_IDS = {
   "PS5":167,"PS4":48,"PS3":9,"PS2":8,"PlayStation":7,
@@ -617,6 +618,23 @@ const CSS = `
   .cinematic-hero{position:relative;height:100vh;min-height:620px;overflow:hidden;display:flex;align-items:flex-end;}
   .cinematic-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.32);transform:scale(1.03);transition:transform 6s ease;}
   .cinematic-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--c-bg) 0%,rgba(12,11,16,.8) 35%,rgba(12,11,16,.1) 72%,transparent 100%);}
+  .cinematic-tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 15% 100%,color-mix(in srgb,var(--ga) 26%,transparent) 0%,transparent 70%);mix-blend-mode:screen;opacity:.9;transition:background .6s ease;}
+  .gp-root ::selection{background:color-mix(in srgb,var(--ga) 45%,transparent);}
+  .gp-label{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ga);margin-bottom:12px;}
+  .gp-label span{color:var(--c-text-4);margin-left:6px;}
+  .gp-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;}
+  .gp-shot{padding:0;border:1px solid var(--c-border-s);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.04);cursor:zoom-in;aspect-ratio:16/9;transition:border-color .2s,transform .2s var(--ease);}
+  .gp-shot img{width:100%;height:100%;object-fit:cover;display:block;}
+  @media (hover:hover){.gp-shot:hover{border-color:color-mix(in srgb,var(--ga) 60%,transparent);transform:translateY(-2px);}}
+  .lb{position:fixed;inset:0;z-index:3000;background:rgba(6,5,9,.94);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease;touch-action:pan-y;}
+  .lb-img{max-width:min(1400px,94vw);max-height:86vh;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:scaleIn .2s var(--ease);user-select:none;-webkit-user-drag:none;}
+  .lb-btn{position:absolute;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(20,18,26,.8);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .lb-btn:hover{background:rgba(40,38,48,.95);}
+  .lb-close{top:18px;right:18px;font-size:15px;}
+  .lb-prev{left:18px;top:50%;transform:translateY(-50%);}
+  .lb-next{right:18px;top:50%;transform:translateY(-50%);}
+  .lb-count{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.6);}
+  @media(max-width:768px){.lb-prev,.lb-next{display:none;}.gp-shots{grid-template-columns:repeat(2,1fr);}}
   .cinematic-overlay-2{position:absolute;inset:0;background:linear-gradient(to right,rgba(12,11,16,.9) 0%,rgba(12,11,16,.1) 60%,transparent 100%);}
   .yt-bg-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
   .yt-bg-wrap iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:none;opacity:.6;}
@@ -649,6 +667,7 @@ const CSS = `
   .spot-bg{position:absolute;inset:0;z-index:-1;}
   .spot-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;}
   .spot-layer.on{opacity:1;}
+  .spot-layer picture{display:contents;}
   .spot-layer img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transform:scale(1.04);will-change:transform;}
   .spot-layer.on img{animation:kenBurns 16s ease-out forwards;}
   .spot-layer img.spot-cover-fallback{filter:blur(18px) brightness(.55);transform:scale(1.2);}
@@ -697,8 +716,27 @@ const CSS = `
   .cal-month{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);border-bottom:1px solid var(--c-border);padding-bottom:10px;margin-bottom:6px;}
   .cal-month-n{color:var(--c-text-4);font-weight:500;}
   .cal-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;}
-  .cal-row{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 4px;border-radius:8px;text-decoration:none;transition:background .15s;}
-  @media (hover:hover){.cal-row:hover{background:rgba(255,255,255,.045);}.cal-row:hover .cal-title{color:var(--accent-2);}}
+  .cal-row{display:flex;align-items:center;gap:6px;border-radius:8px;transition:background .15s;}
+  .cal-link{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 6px 10px 4px;text-decoration:none;}
+  .cal-bell{flex-shrink:0;width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:none;color:var(--c-text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s,border-color .15s;margin-right:4px;}
+  .cal-bell:hover{color:#fff;border-color:var(--c-border);}
+  .cal-bell.on{color:var(--accent-2);background:var(--accent-2-soft);}
+  .cal-bell.on svg{animation:bellRing .5s ease;}
+  @keyframes bellRing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+
+  /* ── Nav search pill ── */
+  .nav-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 11px;border-radius:8px;border:1px solid var(--c-border);background:rgba(255,255,255,.03);color:var(--c-text-3);cursor:pointer;font-family:var(--f-ui);font-size:13px;font-weight:500;transition:color .15s,border-color .15s;}
+  .nav-search:hover{color:#fff;border-color:rgba(255,255,255,.22);}
+  .nav-search kbd{font-family:var(--f-mono);font-size:10.5px;color:var(--c-text-3);border:1px solid var(--c-border);border-radius:4px;padding:1px 5px;margin-left:10px;}
+
+  /* ── Recap banner ── */
+  .recap-banner{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:12px;background:linear-gradient(100deg,#1d1830 0%,#15131b 60%);border:1px solid rgba(142,166,255,.22);text-decoration:none;overflow:hidden;position:relative;transition:border-color .2s,transform .2s var(--ease);}
+  @media (hover:hover){.recap-banner:hover{border-color:rgba(142,166,255,.5);transform:translateY(-2px);}.recap-banner:hover .recap-go{color:#fff;}}
+  .recap-year{font-family:var(--f-display);font-weight:900;font-stretch:75%;font-size:58px;line-height:.8;letter-spacing:-3px;color:transparent;-webkit-text-stroke:1.5px var(--accent);flex-shrink:0;}
+  .recap-k{display:block;font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);margin-bottom:5px;}
+  .recap-t{display:block;font-family:var(--f-display);font-weight:800;font-size:20px;color:#fff;letter-spacing:-.3px;}
+  .recap-go{font-family:var(--f-ui);font-weight:700;font-size:14px;color:var(--c-text-2);white-space:nowrap;transition:color .15s;}
+  @media (hover:hover){.cal-row:hover{background:rgba(255,255,255,.045);}.cal-link:hover .cal-title{color:var(--accent-2);}}
   .cal-date{width:44px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
   .cal-d{font-family:var(--f-mono);font-weight:700;font-size:22px;color:#fff;line-height:1;}
   .cal-m{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--c-text-3);margin-top:4px;letter-spacing:.06em;}
@@ -744,6 +782,11 @@ const CSS = `
     .t10-n{font-size:140px;letter-spacing:-10px;margin-right:-18px;padding-bottom:50px;}
     .t10-col{width:124px;}
     .cal-grid{grid-template-columns:1fr;}
+    .recap-banner{gap:14px;padding:14px 16px;}
+    .recap-year{font-size:40px;letter-spacing:-2px;}
+    .recap-t{font-size:16px;}
+    .recap-go{display:none;}
+    .nav-search{width:34px;padding:0;justify-content:center;}
   }
   @media(min-width:769px) and (max-width:1000px){.news-grid{grid-template-columns:repeat(2,1fr)!important;}}
 `;
@@ -881,10 +924,14 @@ const HeroSpotlight = ({ games, t, user, onOpen, onStart, onExplore, stats, bg =
       <div className="spot-bg" aria-hidden="true">
         {slides.map((g, i) => (
           <div key={g.id} className={`spot-layer${i === idx ? " on" : ""}`}>
-            {seen.has(i) && (
-              <img src={g.art ? igdbImg(g.art, "t_1080p") : g.cover} alt="" decoding="async"
-                fetchPriority={i === 0 ? "high" : "low"} className={g.art ? "" : "spot-cover-fallback"} />
-            )}
+            {seen.has(i) && (g.art ? (
+              <picture>
+                <source media="(max-width: 768px)" srcSet={igdbImg(g.art, "t_720p")} />
+                <img src={igdbImg(g.art, "t_1080p")} alt="" decoding="async" fetchPriority={i === 0 ? "high" : "low"} />
+              </picture>
+            ) : (
+              <img src={g.cover} alt="" decoding="async" fetchPriority={i === 0 ? "high" : "low"} className="spot-cover-fallback" />
+            ))}
           </div>
         ))}
         <div className="spot-shade" />
@@ -967,7 +1014,7 @@ const TopTenRow = ({ games, onClick, userRatings }) => (
 );
 
 /* ── RELEASE CALENDAR ─────────────────────────────────────── */
-const ReleaseCalendar = ({ games, onClick, t, lang }) => {
+const ReleaseCalendar = ({ games, onClick, t, lang, watched = {}, onWatch }) => {
   const [open, setOpen] = useState(false);
   const [now] = useState(() => Date.now());
   const groups = useMemo(() => {
@@ -1007,7 +1054,8 @@ const ReleaseCalendar = ({ games, onClick, t, lang }) => {
               {items.map(({ g, d, tbd }) => {
                 const days = Math.ceil((d.getTime() - now) / 86400000);
                 return (
-                  <a key={g.id} href={gameSlug(g)} className="cal-row" onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
+                  <div key={g.id} className="cal-row">
+                  <a href={gameSlug(g)} className="cal-link" onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
                     <div className="cal-date">
                       {tbd ? <span className="cal-d" style={{ fontSize:15 }}>TBA</span> : <>
                         <span className="cal-d">{d.getUTCDate()}</span>
@@ -1021,6 +1069,17 @@ const ReleaseCalendar = ({ games, onClick, t, lang }) => {
                     </div>
                     {!tbd && days >= 0 && <div suppressHydrationWarning className={`cal-count${days <= 30 ? " soon" : ""}`}>{days === 0 ? t("calToday") : `J-${days}`}</div>}
                   </a>
+                  {onWatch && (() => {
+                    const on = watched[g.id] === "wishlist";
+                    return (
+                      <button className={`cal-bell${on ? " on" : ""}`} onClick={() => onWatch(g)} aria-pressed={on}
+                        aria-label={on ? `Ne plus être prévenu pour ${g.title}` : `Me prévenir à la sortie de ${g.title}`}
+                        title={on ? "Tu seras prévenu par mail le jour de la sortie" : "Préviens-moi à la sortie"}>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                      </button>
+                    );
+                  })()}
+                  </div>
                 );
               })}
             </div>
@@ -1503,6 +1562,39 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
 };
 
 /* ── CINEMATIC GAME PAGE ──────────────────────────────────── */
+/* ── SCREENSHOT LIGHTBOX ─────────────────────────────────── */
+const Lightbox = ({ shots, index, onIndex, onClose, title }) => {
+  const n = shots.length;
+  const startX = useRef(null);
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); }
+      else if (e.key === "ArrowRight") onIndex((index + 1) % n);
+      else if (e.key === "ArrowLeft") onIndex((index - 1 + n) % n);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [index, n, onClose, onIndex]);
+  return (
+    <div className="lb" role="dialog" aria-modal="true" aria-label={`Captures de ${title}`}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      onPointerDown={e => { startX.current = e.clientX; }}
+      onPointerUp={e => {
+        if (startX.current == null) return;
+        const dx = e.clientX - startX.current; startX.current = null;
+        if (Math.abs(dx) > 60) onIndex((index + (dx < 0 ? 1 : -1) + n) % n);
+      }}>
+      <img key={shots[index]} src={igdbImg(shots[index], "t_1080p")} alt={`${title}, capture ${index + 1}`} className="lb-img" />
+      <button className="lb-btn lb-close" onClick={onClose} aria-label="Fermer">✕</button>
+      {n > 1 && <>
+        <button className="lb-btn lb-prev" onClick={() => onIndex((index - 1 + n) % n)} aria-label="Précédente">‹</button>
+        <button className="lb-btn lb-next" onClick={() => onIndex((index + 1) % n)} aria-label="Suivante">›</button>
+      </>}
+      <div className="lb-count">{index + 1} / {n}</div>
+    </div>
+  );
+};
+
 const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings, userStatus, setUserStatus, onAuthRequired, username, userLists, lang, onUserClick, t, scrollToReview }) => {
   const [myR, setMyR] = useState(userRatings?.[game.id]?.rating || 0);
   const [hovR, setHovR] = useState(0);
@@ -1535,6 +1627,15 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
   const [fullGame, setFullGame] = useState(game);
   const g = fullGame;
+  const [accent, setAccent] = useState(null);
+  const [shotIdx, setShotIdx] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const src = game.cover ? game.cover.replace(/t_(cover_big|thumb|720p|1080p)/, "t_cover_small") : null;
+    extractAccent(src).then(c => { if (alive) setAccent(c); });
+    return () => { alive = false; };
+  }, [game.cover]);
+  const heroArt = g.arts?.[0] || g.art || g.shots?.[0] || null;
   const reviewRef = useRef(null);
 
   useEffect(() => {
@@ -1544,9 +1645,10 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   }, [scrollToReview]);
 
   useEffect(() => {
-    if (game.summary || game.videoId || (game.allPlatforms?.length > 0)) { setFullGame(game); return; }
-    const ctrl = new AbortController();
     const isRawg = String(game.id).startsWith("rawg_");
+    // Home/explore lists don't carry screenshots: fetch the full record unless we already have it.
+    if (game.shots || (isRawg && game.summary)) { setFullGame(game); return; }
+    const ctrl = new AbortController();
     const url = isRawg
       ? `/api/games?rawgId=${String(game.id).replace("rawg_", "")}`
       : `/api/games?id=${game.id}`;
@@ -1828,8 +1930,12 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   };
 
   return (
-    <div style={{ position:"fixed", inset:0, zIndex:999, background:"var(--c-bg)", overflowY:"auto", overscrollBehavior:"contain", animation:"fadeIn .2s ease" }} onScroll={handleScroll}>
+    <div className="gp-root" style={{ position:"fixed", inset:0, zIndex:999, background:"var(--c-bg)", overflowY:"auto", overscrollBehavior:"contain", animation:"fadeIn .2s ease", "--ga": accent || "var(--accent-2)" }} onScroll={handleScroll}>
       
+      {shotIdx !== null && g.shots?.length > 0 && (
+        <Lightbox shots={g.shots} index={shotIdx} onIndex={setShotIdx} onClose={() => setShotIdx(null)} title={game.title} />
+      )}
+
       {/* Close button */}
       <button onClick={onClose} aria-label="Retour" title="Retour (Échap)" style={{ position:"fixed", top:14, left:16, zIndex:1001, background:"rgba(12,11,16,.8)", border:"1px solid rgba(255,255,255,.14)", borderRadius:8, height:36, padding:"0 12px 0 10px", display:"flex", alignItems:"center", gap:6, color:"rgba(255,255,255,.85)", cursor:"pointer", fontSize:13, fontWeight:600, fontFamily:"var(--f-ui)", transition:"background .15s" }}
         onMouseEnter={e => { e.currentTarget.style.background="rgba(40,38,46,.95)"; }}
@@ -1852,8 +1958,8 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
       <div className="cinematic-hero">
         {fullGame.videoId ? (
           <>
-            {game.cover && (
-              <div className="cinematic-bg" style={{ backgroundImage:`url(${game.cover})`, transform:"scale(1)", filter:"brightness(.15) saturate(1.2)" }} />
+            {(heroArt || game.cover) && (
+              <div className="cinematic-bg" style={{ backgroundImage:`url(${heroArt ? igdbImg(heroArt, "t_1080p") : game.cover})`, transform:"scale(1)", filter: heroArt ? "brightness(.4)" : "brightness(.15) saturate(1.2)" }} />
             )}
             <div className="yt-bg-wrap">
               <iframe
@@ -1873,12 +1979,13 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             </button>
           </>
         ) : (
-          game.cover && (
-            <div className="cinematic-bg" style={{ backgroundImage:`url(${game.cover})`, transform: bgLoaded ? "scale(1)" : "scale(1.08)", transition:"transform 1.2s ease, filter .8s ease", filter: bgLoaded ? "brightness(.35) saturate(1.3)" : "brightness(0) saturate(1)" }} />
+          (heroArt || game.cover) && (
+            <div className="cinematic-bg" style={{ backgroundImage:`url(${heroArt ? igdbImg(heroArt, "t_1080p") : game.cover})`, transform: bgLoaded ? "scale(1)" : "scale(1.08)", transition:"transform 1.2s ease, filter .8s ease", filter: bgLoaded ? (heroArt ? "brightness(.55) saturate(1.1)" : "brightness(.35) saturate(1.3)") : "brightness(0) saturate(1)" }} />
           )
         )}
         <div className="cinematic-overlay" />
         <div className="cinematic-overlay-2" />
+        <div className="cinematic-tint" />
 
         <div style={{ position:"relative", zIndex:2, padding:"0 48px 56px", maxWidth:900, width:"100%", animation:"slideUp .45s .05s cubic-bezier(.2,.7,.2,1) both" }}>
           {/* Badges */}
@@ -2200,6 +2307,20 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                     {expanded ? t("readLess") : t("readMore")}
                   </button>
                 )}
+              </div>
+            )}
+
+            {/* ── CAPTURES ── */}
+            {g.shots?.length > 0 && (
+              <div>
+                <div className="gp-label">Captures <span>{g.shots.length}</span></div>
+                <div className="gp-shots">
+                  {g.shots.map((id, i) => (
+                    <button key={id} className="gp-shot" onClick={() => setShotIdx(i)} aria-label={`Agrandir la capture ${i + 1}`}>
+                      <img src={igdbImg(id, "t_screenshot_med")} alt="" loading="lazy" decoding="async" />
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -3359,6 +3480,8 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [user, setUser]         = useState(null);
   const [showAuth, setShowAuth] = useState(false);
   const [showPlayingPrompt, setShowPlayingPrompt] = useState(false);
+  const [ratingsLoaded, setRatingsLoaded] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [userRatings, setUserRatings]     = useState({});
   const [userStatus, setUserStatus]       = useState({});
   const [ratedGamesList, setRatedGamesList] = useState([]);
@@ -3429,7 +3552,6 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [topReviews, setTopReviews]         = useState([]);
   const [topReviewMyLikes, setTopReviewMyLikes] = useState(new Set());
   const [profileRecs, setProfileRecs]       = useState([]);
-  const theme = "dark";
   const notifRef = useRef(null);
   const profCollectionRef = useRef(null);
   const profListRef = useRef(null);
@@ -3437,13 +3559,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const profPlayingRef = useRef(null);
 
   /* ── Theme tokens ─── */
-  const th = theme === "light" ? {
-    bg:"#f4f0e8", bgNav:"rgba(247,244,238,.96)", bgModal:"#ffffff",
-    bgInput:"rgba(0,0,0,.045)", bgEl:"rgba(0,0,0,.032)",
-    text:"#1c1917", textHigh:"rgba(28,25,23,.95)", textMid:"rgba(28,25,23,.6)",
-    textLow:"rgba(28,25,23,.38)", textFaint:"rgba(28,25,23,.24)",
-    border:"rgba(0,0,0,.09)", borderS:"rgba(0,0,0,.06)",
-  } : {
+  const th = {
     bg:"#0c0b10", bgNav:"rgba(12,11,16,.86)", bgModal:"#131020",
     bgInput:"rgba(255,255,255,.03)", bgEl:"rgba(255,255,255,.018)",
     text:"#ddd8d2", textHigh:"#ffffff", textMid:"rgba(255,255,255,.66)",
@@ -3472,6 +3588,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     }
     const userParam = params.get('user');
     if (userParam) setPublicProfile(userParam);
+    if (params.get('auth') === '1') setShowAuth(true);
     const onPop = () => {
       const p = new URLSearchParams(window.location.search);
       const t = p.get('tab'); if (t) setTab(t);
@@ -3531,7 +3648,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
   /* Load ratings & status */
   useEffect(() => {
-    if (!user) { setUserRatings({}); setUserStatus({}); setWishlistGames([]); setPlayingGames([]); setRatedGamesList([]); return; }
+    if (!user) { setUserRatings({}); setUserStatus({}); setWishlistGames([]); setPlayingGames([]); setRatedGamesList([]); setRatingsLoaded(false); return; }
     supabase.from("ratings").select("*").eq("user_id", user.id).then(({ data }) => {
       if (data) {
         const r = {};
@@ -3542,6 +3659,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
         });
         setUserRatings(r);
         if (games.length > 0) setRatedGamesList(games);
+        setRatingsLoaded(true);
       }
     }).catch(e => console.error('loadRatings:', e));
     supabase.from("game_status").select("*").eq("user_id", user.id).then(({ data }) => {
@@ -3553,7 +3671,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
         setWishlistGames(data.filter(d => d.status==="wishlist").map(mapGame));
         setPlayingGames(data.filter(d => d.status==="playing").map(mapGame));
         const hasPlaying = data.some(d => d.status === "playing");
-        if (!hasPlaying) setTimeout(() => setShowPlayingPrompt(true), 3000);
+        if (!hasPlaying && data.length > 0) setTimeout(() => setShowPlayingPrompt(true), 3000);
       }
     }).catch(e => console.error('loadStatus:', e));
   }, [user]);
@@ -3895,20 +4013,36 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     setRatedGamesList(prev => prev.some(g => String(g.id) === String(selected.id)) ? prev : [selected, ...prev]);
   }, [selected, userRatings]);
 
-  /* Cmd/Ctrl+K → focus search */
+  /* Cmd/Ctrl+K (or "/") → command palette */
   const searchInputRef = useRef(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
     const onKey = e => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable;
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
         e.preventDefault();
-        setSelected(null);
-        setTab("explore");
-        setTimeout(() => searchInputRef.current?.focus(), 30);
+        setPaletteOpen(o => !o);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const paletteActions = useMemo(() => {
+    const go = tb => () => { setSelected(null); setPublicProfile(null); setTab(tb); };
+    const nav = href => () => { window.location.href = href; };
+    const y = new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear();
+    const icon = d => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+    return [
+      { id: "home", label: "Accueil", icon: icon(<><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></>), run: go("home") },
+      { id: "explore", label: "Explorer les jeux", icon: icon(<><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>), run: go("explore") },
+      { id: "discover", label: "Découvrir par envie", icon: icon(<polygon points="3 11 22 2 13 21 11 13 3 11"/>), run: go("discover") },
+      { id: "profile", label: "Mon profil", icon: icon(<><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></>), run: user ? go("profile") : () => setShowAuth(true) },
+      { id: "recap", label: `Mon année ${y}`, icon: icon(<><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></>), run: nav("/recap") },
+      { id: "rank", label: `Meilleurs jeux de ${new Date().getFullYear()}`, icon: icon(<><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/></>), run: nav(`/meilleurs-jeux/${new Date().getFullYear()}`) },
+      { id: "releases", label: "Calendrier des sorties", icon: icon(<><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></>), run: nav("/classements") },
+    ];
+  }, [user]);
 
   const profileStats = useMemo(() => {
     const ratingVals = Object.values(userRatings);
@@ -3956,6 +4090,71 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     return count;
   }, [userRatings]);
 
+  /* ── First-run onboarding: a new account with no rating gets the swipe flow once ── */
+  const onboardingPool = useMemo(() => {
+    const seen = new Set(); const out = [];
+    const lists = [topGames, yearGames, trendingGames];
+    for (let k = 0; k < 30 && out.length < 30; k++) {
+      for (const l of lists) {
+        const g = l[k];
+        if (g?.cover && !seen.has(g.id)) { seen.add(g.id); out.push(g); }
+      }
+    }
+    return out;
+  }, [topGames, yearGames, trendingGames]);
+
+  useEffect(() => {
+    if (!user || !ratingsLoaded || Object.keys(userRatings).length > 0 || onboardingPool.length < 10) return;
+    try { if (localStorage.getItem(`jl_onb_${user.id}`)) return; } catch { return; }
+    const id = setTimeout(() => setShowOnboarding(true), 900);
+    return () => clearTimeout(id);
+  }, [user, ratingsLoaded, userRatings, onboardingPool.length]);
+
+  const closeOnboarding = useCallback(() => {
+    setShowOnboarding(false);
+    try { if (user) localStorage.setItem(`jl_onb_${user.id}`, "1"); } catch { /* private mode */ }
+  }, [user]);
+
+  const quickRate = useCallback(async (game, rating) => {
+    setUserRatings(p => ({ ...p, [game.id]: { rating, comment: "" } }));
+    setRatedGamesList(prev => prev.some(g => String(g.id) === String(game.id)) ? prev : [game, ...prev]);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
+      const res = await fetch("/api/ratings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ gameId: String(game.id), rating, comment: "", gameTitle: game.title, gameCover: game.cover, userDisplay: profileUsername || user?.email?.split("@")[0] || "" }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+    } catch (e) {
+      console.error("quickRate:", e);
+      setUserRatings(p => { const c = { ...p }; delete c[game.id]; return c; });
+    }
+  }, [profileUsername, user]);
+
+  /* ── "Préviens-moi": an upcoming game in "Envie de jouer" gets a mail on release day ── */
+  const toggleWatch = useCallback(async game => {
+    if (!user) { setShowAuth(true); return; }
+    const on = userStatus[game.id] === "wishlist";
+    const prev = userStatus[game.id] || null;
+    setUserStatus(p => ({ ...p, [game.id]: on ? null : "wishlist" }));
+    setWishlistGames(p => on ? p.filter(g => String(g.id) !== String(game.id)) : [game, ...p.filter(g => String(g.id) !== String(game.id))]);
+    const { error } = on
+      ? await supabase.from("game_status").delete().eq("user_id", user.id).eq("game_id", game.id)
+      : await supabase.from("game_status").upsert({
+          user_id: user.id, game_id: game.id, status: "wishlist",
+          game_title: game.title, game_cover: game.cover, game_platform: game.platform, game_year: String(game.year),
+        }, { onConflict: "user_id,game_id" });
+    if (error) {
+      console.error("toggleWatch:", error);
+      setUserStatus(p => ({ ...p, [game.id]: prev }));
+    }
+  }, [user, userStatus]);
+
+  const recapYear = (() => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); })();
+  const showRecapBanner = (() => { const m = new Date().getMonth(); return m === 11 || m === 0; })();
+
   const weeklyChallenge = useMemo(() => {
     const pool = gemGames.length ? gemGames : yearGames.length ? yearGames : topGames;
     if (pool.length === 0) return null;
@@ -3965,7 +4164,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   }, [gemGames, yearGames, topGames]);
 
   return (
-    <div data-theme={theme} suppressHydrationWarning style={{ minHeight:"100vh", background:th.bg, color:th.text, fontFamily:"var(--f-body)" }}>
+    <div data-theme="dark" suppressHydrationWarning style={{ minHeight:"100vh", background:th.bg, color:th.text, fontFamily:"var(--f-body)" }}>
       <style>{CSS}</style>
 
 
@@ -3996,6 +4195,11 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
         {/* Right side */}
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <button className="nav-search" onClick={()=>setPaletteOpen(true)} aria-label="Rechercher un jeu (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span className="hide-m">Rechercher</span>
+            <kbd className="hide-m">Ctrl K</kbd>
+          </button>
           {user ? (
             <>
               {/* Notifications */}
@@ -4060,7 +4264,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
       {/* ══ HOME HERO ══ */}
       {tab==="home" && (
-        <HeroSpotlight games={yearGames.length ? yearGames : topGames} t={t} user={user} bg={theme === "light" ? "#0c0b10" : th.bg}
+        <HeroSpotlight games={yearGames.length ? yearGames : topGames} t={t} user={user} bg={th.bg}
           onOpen={setSelected} onStart={()=>setShowAuth(true)} onExplore={()=>setTab("explore")}
           stats={[
             communityStats?.ratings > 0 && { n: communityStats.ratings.toLocaleString(lang), l: t("communityRatings") },
@@ -4073,11 +4277,22 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
         {/* ══ HOME GRID ══ */}
         {tab==="home" && (
-          <div style={{ paddingTop:64 }}>
+          <div style={{ paddingTop: showRecapBanner ? 32 : 64 }}>
+            {showRecapBanner && (
+              <a href="/recap" className="recap-banner">
+                <span className="recap-year" aria-hidden="true">{recapYear}</span>
+                <span style={{ flex:1, minWidth:0 }}>
+                  <span className="recap-k">Nouveau · ton récap annuel</span>
+                  <span className="recap-t">{user ? `Ton année ${recapYear} en jeux est prête` : `Ton année ${recapYear} en jeux vidéo, en une minute`}</span>
+                </span>
+                <span className="recap-go">Voir <span aria-hidden="true">→</span></span>
+              </a>
+            )}
+
             {/* ── TOP OF THE YEAR ── */}
-            <section>
+            <section style={{ marginTop: showRecapBanner ? 56 : 0 }}>
               <SectionHead big title={t("yearTitle")} sub={t("yearSub")}
-                right={<button onClick={()=>setTab("explore")} className="btn-ghost hide-m" style={{ fontSize:13, padding:"7px 14px", flexShrink:0 }}>{t("exploreAll")}</button>} />
+                right={<a href={`/meilleurs-jeux/${new Date().getFullYear()}`} className="btn-ghost hide-m" style={{ fontSize:13, padding:"7px 14px", flexShrink:0 }}>Classement complet →</a>} />
               {loadingTop && yearGames.length === 0 ? (
                 <div style={{ display:"flex", gap:14, overflow:"hidden" }}>{[0,1,2,3,4].map(k => <div key={k} className="skel" style={{ flex:"0 0 170px", height:250, borderRadius:8 }} />)}</div>
               ) : yearGames.length > 0 ? (
@@ -4093,8 +4308,9 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
             {/* ── RELEASE CALENDAR ── */}
             {upcomingGames.length > 0 && <section className="home-sec">
-              <SectionHead title={t("upcomingTitle")} sub={t("calSub")} />
-              <ReleaseCalendar games={upcomingGames} onClick={setSelected} t={t} lang={lang} />
+              <SectionHead title={t("upcomingTitle")} sub={t("calSub")}
+                right={<a href={`/sorties/${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`} className="btn-ghost hide-m" style={{ fontSize:13, padding:"7px 14px", flexShrink:0 }}>Calendrier complet →</a>} />
+              <ReleaseCalendar games={upcomingGames} onClick={setSelected} t={t} lang={lang} watched={userStatus} onWatch={toggleWatch} />
             </section>}
 
             <div className="home-sec">
@@ -4828,6 +5044,8 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
               <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"var(--f-ui)" }}>© {new Date().getFullYear()}</span>
             </div>
             <div style={{ display:"flex", gap:20, flexWrap:"wrap" }}>
+              <a className="site-footer" href="/classements">Classements et sorties</a>
+              <a className="site-footer" href="/recap">Mon année</a>
               <button className="site-footer" onClick={()=>setLegalModal("tos")}>Conditions d’utilisation</button>
               <button className="site-footer" onClick={()=>setLegalModal("privacy")}>Confidentialité</button>
               <button className="site-footer" onClick={()=>setLegalModal("legal")}>Mentions légales</button>
@@ -4858,7 +5076,16 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
       </nav>
 
       {/* ── PLAYING PROMPT ── */}
-      {showPlayingPrompt && user && (
+      {paletteOpen && (
+        <CommandPalette onClose={() => setPaletteOpen(false)} formatGame={formatGame}
+          onPickGame={g => setSelected(g)} actions={paletteActions}
+          suggestions={trendingGames.length ? trendingGames : topGames} />
+      )}
+      {showOnboarding && user && (
+        <Onboarding games={onboardingPool} onRate={quickRate} onClose={closeOnboarding} username={profileUsername} />
+      )}
+
+      {showPlayingPrompt && user && !showOnboarding && (
         <div style={{ position:"fixed", bottom:86, left:"50%", transform:"translateX(-50%)", zIndex:500, animation:"fadeUp .4s cubic-bezier(.34,1.2,.64,1)" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, background:"rgba(14,11,22,.92)", border:"1px solid rgba(255,107,53,.2)", borderRadius:100, padding:"10px 10px 10px 14px", boxShadow:"0 8px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset", whiteSpace:"nowrap" }}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink:0 }}>
