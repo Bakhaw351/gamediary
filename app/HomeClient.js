@@ -37,10 +37,10 @@ const ALL_TAGS = ["Open World","RPG","Action","Aventure","Platformer","Roguelike
 const gameSlug = (g) => "/game/" + g.id + "-" + (g.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const STATUS_CONFIG = {
-  wishlist:  { label: "Envie de jouer", icon: "+", color: "#a78bfa" },
-  playing:   { label: "En cours",       icon: "▶", color: "#ff6b35" },
-  completed: { label: "Terminé",        icon: "✓", color: "#7dd3a0" },
-  dropped:   { label: "Abandonné",      icon: "✕", color: "#f87171" },
+  wishlist:  { label: "Envie de jouer", icon: "+", color: "#b794f6" },
+  playing:   { label: "En cours",       icon: "▶", color: "#6fa8ff" },
+  completed: { label: "Terminé",        icon: "✓", color: "#5ad48f" },
+  dropped:   { label: "Abandonné",      icon: "✕", color: "#ff6470" },
 };
 
 const RATING_LABELS = {
@@ -74,6 +74,7 @@ const TRANSLATIONS = {
     badge:"Votre journal JoystickLog",
     heroRate:"Notez", heroCritic:"Critiquez", heroShare:"Partagez",
     heroTagline:"De la Game Boy à la PS5, chaque jeu a marqué ta vie — fait par un gamer, pour les gamers.",
+    spotRank:"N°{n} de l'année", yearTitle:"Le top de l'année", yearSub:"Sorties des 12 derniers mois, classées par la note des joueurs", calSub:"Les dates de sortie à venir, mois par mois", calTBD:"date à confirmer", calToday:"Aujourd'hui", calMore:"Voir les {n} sorties", calLess:"Réduire", classicsTitle:"Les incontournables", classicsSub:"Les jeux les mieux notés de tous les temps",
     heroTitle:"Tous les jeux auxquels tu as joué, au même endroit.", heroDesc:"Note tes jeux, écris ce que tu en as pensé et garde une trace de ta ludothèque — de la Game Boy à la PS5.",
     startFree:"Créer mon journal", exploreGames:"Parcourir les jeux",
     igdbGames:"Jeux IGDB", free:"Gratuit", myRatings:"Mes notes", myList:"Ma liste",
@@ -149,6 +150,7 @@ const TRANSLATIONS = {
     badge:"Your JoystickLog",
     heroRate:"Rate", heroCritic:"Review", heroShare:"Share",
     heroTagline:"From Game Boy to PS5, every game left its mark — made by a gamer, for gamers.",
+    spotRank:"#{n} of the year", yearTitle:"Best of the year", yearSub:"Released in the last 12 months, ranked by player score", calSub:"Upcoming release dates, month by month", calTBD:"date TBA", calToday:"Today", calMore:"See all {n} releases", calLess:"Show less", classicsTitle:"All-time greats", classicsSub:"The highest rated games ever",
     heroTitle:"Every game you've played, in one place.", heroDesc:"Rate your games, write down what you thought and keep track of your backlog — from Game Boy to PS5.",
     startFree:"Start my log", exploreGames:"Browse games",
     igdbGames:"IGDB Games", free:"Free", myRatings:"My ratings", myList:"My list",
@@ -224,6 +226,7 @@ const TRANSLATIONS = {
     badge:"Dein Gaming-Tagebuch",
     heroRate:"Bewerten", heroCritic:"Rezensieren", heroShare:"Teilen",
     heroTagline:"Von Game Boy bis PS5 — jedes Spiel hat eine Spur hinterlassen. Gemacht von einem Gamer, für Gamer.",
+    spotRank:"Nr. {n} des Jahres", yearTitle:"Die Besten des Jahres", yearSub:"Erschienen in den letzten 12 Monaten, nach Spielerwertung", calSub:"Kommende Release-Termine, Monat für Monat", calTBD:"Termin offen", calToday:"Heute", calMore:"Alle {n} Releases", calLess:"Weniger", classicsTitle:"Die Klassiker", classicsSub:"Die bestbewerteten Spiele aller Zeiten",
     heroTitle:"Jedes Spiel, das du gespielt hast – an einem Ort.", heroDesc:"Bewerte deine Spiele, halte fest, was du davon hältst, und behalte deinen Backlog im Blick – von Game Boy bis PS5.",
     startFree:"Mein Tagebuch starten", exploreGames:"Spiele durchsuchen",
     igdbGames:"IGDB-Spiele", free:"Kostenlos", myRatings:"Meine Bewertungen", myList:"Meine Liste",
@@ -292,6 +295,7 @@ const TRANSLATIONS = {
     badge:"Tu diario gamer",
     heroRate:"Valora", heroCritic:"Critica", heroShare:"Comparte",
     heroTagline:"De Game Boy a PS5, cada juego dejó su huella — hecho por un gamer, para gamers.",
+    spotRank:"N.º {n} del año", yearTitle:"Lo mejor del año", yearSub:"Lanzados en los últimos 12 meses, por nota de los jugadores", calSub:"Próximos lanzamientos, mes a mes", calTBD:"fecha por confirmar", calToday:"Hoy", calMore:"Ver los {n} lanzamientos", calLess:"Ver menos", classicsTitle:"Imprescindibles", classicsSub:"Los juegos mejor valorados de la historia",
     heroTitle:"Todos los juegos que has jugado, en un solo lugar.", heroDesc:"Puntúa tus juegos, escribe lo que te parecieron y lleva el control de tu colección, de Game Boy a PS5.",
     startFree:"Crear mi diario", exploreGames:"Ver juegos",
     igdbGames:"Juegos IGDB", free:"Gratis", myRatings:"Mis valoraciones", myList:"Mi lista",
@@ -360,6 +364,7 @@ const TRANSLATIONS = {
     badge:"Seu diário gamer",
     heroRate:"Avalie", heroCritic:"Critique", heroShare:"Compartilhe",
     heroTagline:"Do Game Boy ao PS5, cada jogo deixou sua marca — feito por um gamer, para gamers.",
+    spotRank:"Nº {n} do ano", yearTitle:"O melhor do ano", yearSub:"Lançados nos últimos 12 meses, pela nota dos jogadores", calSub:"Próximos lançamentos, mês a mês", calTBD:"data a confirmar", calToday:"Hoje", calMore:"Ver os {n} lançamentos", calLess:"Ver menos", classicsTitle:"Clássicos absolutos", classicsSub:"Os jogos mais bem avaliados de todos os tempos",
     heroTitle:"Todos os jogos que você já jogou, num só lugar.", heroDesc:"Avalie seus jogos, escreva o que achou e acompanhe sua coleção — do Game Boy ao PS5.",
     startFree:"Criar meu diário", exploreGames:"Ver jogos",
     igdbGames:"Jogos IGDB", free:"Grátis", myRatings:"Minhas notas", myList:"Minha lista",
@@ -449,7 +454,12 @@ const formatGame   = g   => ({
   tags:        g.genres?.map(x => x.name)?.slice(0,4) || [],
   summary:     g.summary || "",
   videoId:     g.videos?.[0]?.video_id || null,
+  art:         g.artworks?.[0]?.image_id || g.screenshots?.[0]?.image_id || null,
+  releaseTs:   g.first_release_date || null,
+  hypes:       g.hypes || 0,
 });
+const igdbImg = (id, size = "t_1080p") => id ? `https://images.igdb.com/igdb/image/upload/${size}/${id}.jpg` : null;
+const fmtList = (arr, needRating = false) => (arr || []).map(formatGame).filter(g => g.cover && (!needRating || g.rating));
 
 const timeAgo = ts => {
   if (!ts) return "";
@@ -460,7 +470,8 @@ const timeAgo = ts => {
   return `il y a ${Math.floor(s/86400)} j`;
 };
 
-const rc = r => !r ? "rgba(255,255,255,.3)" : r >= 8 ? "#ffd166" : r >= 6 ? "#ff9a3c" : "#ff4d4d";
+// Rating scale: green = great, amber = fine, red = poor. Kept clear of the orange brand accent.
+const rc = r => !r ? "rgba(255,255,255,.3)" : r >= 8 ? "#5ad48f" : r >= 6 ? "#f2c04e" : "#ff6470";
 
 const PLATFORM_IDS = {
   "PS5":167,"PS4":48,"PS3":9,"PS2":8,"PlayStation":7,
@@ -484,7 +495,8 @@ const CSS = `
   :root{
     --c-bg:#0c0b10;--c-nav:rgba(12,11,16,.94);--c-modal:#16141c;
     --c-input:rgba(255,255,255,.04);--c-el:rgba(255,255,255,.025);
-    --c-text:#e4e0da;--c-text-2:rgba(255,255,255,.62);--c-text-3:rgba(255,255,255,.42);--c-text-4:rgba(255,255,255,.24);
+    --c-text:#e4e0da;--c-text-2:rgba(255,255,255,.7);--c-text-3:rgba(255,255,255,.56);--c-text-4:rgba(255,255,255,.38);
+    --accent-2:#8ea6ff;--accent-2-soft:rgba(142,166,255,.14);--good:#5ad48f;--warn:#f2c04e;--bad:#ff6470;
     --c-border:rgba(255,255,255,.08);--c-border-s:rgba(255,255,255,.06);
     --c-card-a:#16141c;--c-card-b:#121017;--c-skel-a:#141219;--c-skel-b:#1c1a22;
     --ease:cubic-bezier(.2,.7,.2,1);
@@ -632,6 +644,70 @@ const CSS = `
   .legal-modal{background:var(--c-modal);border:1px solid var(--c-border);border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;padding:32px 34px;}
   @media(max-width:640px){.site-footer{margin-bottom:80px;}.legal-modal{padding:24px 20px;}}
 
+  /* ── Spotlight hero ── */
+  .spot{--spot-bg:#0c0b10;position:relative;min-height:clamp(560px,84vh,760px);display:flex;align-items:flex-end;overflow:hidden;background:var(--spot-bg);isolation:isolate;}
+  .spot-bg{position:absolute;inset:0;z-index:-1;}
+  .spot-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;}
+  .spot-layer.on{opacity:1;}
+  .spot-layer img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transform:scale(1.04);will-change:transform;}
+  .spot-layer.on img{animation:kenBurns 16s ease-out forwards;}
+  .spot-layer img.spot-cover-fallback{filter:blur(18px) brightness(.55);transform:scale(1.2);}
+  .spot-shade{position:absolute;inset:0;background:radial-gradient(ellipse 48% 55% at 82% 88%,rgba(12,11,16,.82) 0%,rgba(12,11,16,0) 100%),linear-gradient(90deg,rgba(12,11,16,.94) 0%,rgba(12,11,16,.72) 38%,rgba(12,11,16,.15) 72%,rgba(12,11,16,.35) 100%),linear-gradient(0deg,var(--spot-bg) 0%,rgba(12,11,16,0) 42%),linear-gradient(180deg,rgba(12,11,16,.55) 0%,rgba(12,11,16,0) 22%);}
+  .spot-inner{position:relative;width:100%;max-width:1180px;margin:0 auto;padding:120px 22px 56px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:56px;align-items:end;}
+  .spot-pitch h1{font-family:var(--f-display);font-weight:800;font-stretch:88%;font-size:clamp(42px,5.6vw,80px);line-height:.94;letter-spacing:-2px;color:#fff;max-width:660px;text-wrap:balance;margin-bottom:22px;}
+  .spot-pitch p{font-size:17px;color:rgba(255,255,255,.72);max-width:470px;line-height:1.6;margin-bottom:32px;}
+  .spot-ghost{background:rgba(12,11,16,.35)!important;border-color:rgba(255,255,255,.28)!important;color:#fff!important;}
+  .spot-info{animation:fadeUp .5s var(--ease) both;text-shadow:0 1px 12px rgba(0,0,0,.6);}
+  .spot-kicker{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);}
+  .btn.btn-light{background:#f4f1ec;color:#0c0b10;}
+  @media (hover:hover){.btn.btn-light:hover{background:#fff;}}
+  .spot-title{display:block;font-family:var(--f-display);font-weight:800;font-stretch:88%;font-size:30px;line-height:1.02;letter-spacing:-.6px;color:#fff;text-decoration:none;margin:9px 0 10px;text-wrap:balance;}
+  .spot-title:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .spot-meta{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.6);}
+  .spot-meta span+span::before{content:"·";margin-right:12px;color:rgba(255,255,255,.3);}
+  .spot-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px;}
+  .spot-thumb{padding:0;background:none;border:none;cursor:pointer;opacity:.45;transition:opacity .25s,transform .25s var(--ease);}
+  .spot-thumb.on{opacity:1;}
+  @media (hover:hover){.spot-thumb:hover{opacity:.9;transform:translateY(-2px);}}
+  .spot-thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:5px;background:rgba(255,255,255,.06);}
+  .spot-prog{display:block;height:2px;margin-top:7px;border-radius:1px;background:rgba(255,255,255,.16);overflow:hidden;}
+  .spot-prog-fill{display:block;height:100%;background:#fff;transform-origin:left;animation:spotProg 7000ms linear forwards;}
+  .spot-prog-fill.static{animation:none;transform:none;}
+  @keyframes spotProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes kenBurns{from{transform:scale(1.04)}to{transform:scale(1.13) translate3d(-1%,-1%,0)}}
+
+  /* ── Sections ── */
+  .home-sec{margin-top:84px;}
+
+  /* ── Top 10 ── */
+  .t10-row{gap:6px!important;padding-top:6px;}
+  .t10{flex-shrink:0;display:flex;align-items:flex-end;text-decoration:none;scroll-snap-align:start;padding-right:14px;}
+  .t10-n{font-family:var(--f-display);font-weight:900;font-stretch:75%;font-size:196px;line-height:.74;letter-spacing:-14px;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.26);margin-right:-26px;user-select:none;transition:-webkit-text-stroke-color .25s;padding-bottom:52px;}
+  .t10:first-child .t10-n{-webkit-text-stroke-color:var(--accent);}
+  .t10-col{position:relative;z-index:1;width:156px;}
+  .t10-cover{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--c-border-s);box-shadow:-14px 0 28px rgba(12,11,16,.7);transition:transform .25s var(--ease),border-color .25s;}
+  .t10-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  @media (hover:hover){.t10:hover .t10-cover{transform:translateY(-4px);border-color:rgba(255,255,255,.22);}.t10:hover .t10-n{-webkit-text-stroke-color:rgba(255,255,255,.6);}.t10:first-child:hover .t10-n{-webkit-text-stroke-color:var(--accent);}}
+  .t10-title{margin-top:10px;font-family:var(--f-ui);font-weight:600;font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .t10-meta{display:flex;gap:8px;margin-top:3px;font-family:var(--f-mono);font-size:12px;color:var(--c-text-3);white-space:nowrap;overflow:hidden;}
+  .t10-meta span:last-child{overflow:hidden;text-overflow:ellipsis;}
+
+  /* ── Release calendar ── */
+  .cal-group{margin-bottom:28px;}
+  .cal-month{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);border-bottom:1px solid var(--c-border);padding-bottom:10px;margin-bottom:6px;}
+  .cal-month-n{color:var(--c-text-4);font-weight:500;}
+  .cal-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;}
+  .cal-row{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 4px;border-radius:8px;text-decoration:none;transition:background .15s;}
+  @media (hover:hover){.cal-row:hover{background:rgba(255,255,255,.045);}.cal-row:hover .cal-title{color:var(--accent-2);}}
+  .cal-date{width:44px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
+  .cal-d{font-family:var(--f-mono);font-weight:700;font-size:22px;color:#fff;line-height:1;}
+  .cal-m{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--c-text-3);margin-top:4px;letter-spacing:.06em;}
+  .cal-cover{width:40px;height:53px;border-radius:4px;object-fit:cover;flex-shrink:0;background:rgba(255,255,255,.06);}
+  .cal-title{font-family:var(--f-ui);font-weight:600;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .15s;}
+  .cal-plat{font-size:12px;color:var(--c-text-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-count{flex-shrink:0;font-family:var(--f-mono);font-size:12px;font-weight:700;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--c-text-2);}
+  .cal-count.soon{color:var(--accent-2);background:var(--accent-2-soft);}
+
   /* ── Mobile bottom nav ── */
   .mob-nav-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(12,11,16,.97);border-top:1px solid var(--c-border);padding-bottom:env(safe-area-inset-bottom,0);}
   .mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:9px 4px 8px;color:var(--c-text-3);transition:color .15s;font-family:var(--f-ui);}
@@ -659,6 +735,15 @@ const CSS = `
     .explore-search input{width:100%!important;}
     .section-title{font-size:26px!important;}
     .news-grid{grid-template-columns:1fr!important;}
+    .spot{min-height:0;}
+    .spot-inner{grid-template-columns:1fr;gap:36px;padding:72px 16px 36px;}
+    .spot-shade{background:linear-gradient(0deg,var(--spot-bg) 0%,rgba(12,11,16,.82) 45%,rgba(12,11,16,.45) 100%);}
+    .spot-title{font-size:24px;}
+    .spot-thumbs{gap:6px;}
+    .home-sec{margin-top:60px;}
+    .t10-n{font-size:140px;letter-spacing:-10px;margin-right:-18px;padding-bottom:50px;}
+    .t10-col{width:124px;}
+    .cal-grid{grid-template-columns:1fr;}
   }
   @media(min-width:769px) and (max-width:1000px){.news-grid{grid-template-columns:repeat(2,1fr)!important;}}
 `;
@@ -698,8 +783,8 @@ const Skel = () => (
 /* Let the browser handle ctrl/cmd/shift/middle clicks on game links (new tab etc.) */
 const isPlainClick = ev => ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
 
-/* ── HORIZONTAL SCROLL SECTION ───────────────────────────── */
-const HScrollSection = ({ games, onClick, showDate = false }) => {
+/* ── SCROLL ROW (arrows + snap) ──────────────────────────── */
+const ScrollRow = ({ children, className = "", count = 0 }) => {
   const scrollRef = useRef(null);
   const [edges, setEdges] = useState({ l: false, r: true });
   const updateEdges = useCallback(() => {
@@ -709,7 +794,7 @@ const HScrollSection = ({ games, onClick, showDate = false }) => {
     const r = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
     setEdges(p => (p.l === l && p.r === r ? p : { l, r }));
   }, []);
-  useEffect(() => { updateEdges(); }, [games.length, updateEdges]);
+  useEffect(() => { updateEdges(); }, [count, updateEdges]);
   const scroll = dir => {
     const el = scrollRef.current;
     if (el) el.scrollBy({ left: dir * Math.max(300, el.clientWidth * 0.8), behavior: "smooth" });
@@ -719,36 +804,234 @@ const HScrollSection = ({ games, onClick, showDate = false }) => {
       <button className="hs-arrow" aria-label="Précédent" onClick={() => scroll(-1)} style={{ left:-17, opacity: edges.l ? 1 : 0, pointerEvents: edges.l ? "auto" : "none" }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      <div ref={scrollRef} className="hscroll" onScroll={updateEdges}>
-        {games.map(g => (
-          <a key={g.id} className="hcard" href={gameSlug(g)}
-            onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
-            <div className="hcard-img">
-              {g.cover
-                ? <img src={g.cover} alt={g.title} loading="lazy" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
-                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--c-text-4)", fontSize:12, padding:10, textAlign:"center" }}>{g.title}</div>
-              }
-              {!showDate && (g.rating || g.avgRating) && (
-                <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:700, color:rc(g.rating || g.avgRating), fontFamily:"var(--f-mono)" }}>
-                  {g.rating || g.avgRating}
-                </div>
-              )}
-              {showDate && g.year && (
-                <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:500, color:"rgba(255,255,255,.75)", fontFamily:"var(--f-mono)" }}>
-                  {g.year}
-                </div>
-              )}
-            </div>
-            <div style={{ fontSize:13, fontWeight:600, color:"rgba(255,255,255,.88)", fontFamily:"var(--f-ui)", lineHeight:1.3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-              {g.title}
-            </div>
-            {g.genre && <div style={{ fontSize:12, color:"var(--c-text-3)", fontFamily:"var(--f-body)", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.genre}</div>}
-          </a>
-        ))}
-      </div>
+      <div ref={scrollRef} className={`hscroll ${className}`} onScroll={updateEdges}>{children}</div>
       <button className="hs-arrow" aria-label="Suivant" onClick={() => scroll(1)} style={{ right:-17, opacity: edges.r ? 1 : 0, pointerEvents: edges.r ? "auto" : "none" }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
+    </div>
+  );
+};
+
+/* ── HORIZONTAL SCROLL SECTION ───────────────────────────── */
+const HScrollSection = ({ games, onClick, showDate = false }) => (
+  <ScrollRow count={games.length}>
+    {games.map(g => (
+      <a key={g.id} className="hcard" href={gameSlug(g)}
+        onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
+        <div className="hcard-img">
+          {g.cover
+            ? <img src={g.cover} alt={g.title} loading="lazy" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+            : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--c-text-4)", fontSize:12, padding:10, textAlign:"center" }}>{g.title}</div>
+          }
+          {!showDate && (g.rating || g.avgRating) && (
+            <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:700, color:rc(g.rating || g.avgRating), fontFamily:"var(--f-mono)" }}>
+              {g.rating || g.avgRating}
+            </div>
+          )}
+          {showDate && g.year && (
+            <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:500, color:"rgba(255,255,255,.75)", fontFamily:"var(--f-mono)" }}>
+              {g.year}
+            </div>
+          )}
+        </div>
+        <div style={{ fontSize:13, fontWeight:600, color:"rgba(255,255,255,.88)", fontFamily:"var(--f-ui)", lineHeight:1.3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+          {g.title}
+        </div>
+        {g.genre && <div style={{ fontSize:12, color:"var(--c-text-3)", fontFamily:"var(--f-body)", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.genre}</div>}
+      </a>
+    ))}
+  </ScrollRow>
+);
+
+/* ── SECTION HEADER ───────────────────────────────────────── */
+const SectionHead = ({ title, sub, right, big = false }) => (
+  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", gap:16, marginBottom: big ? 28 : 22 }}>
+    <div style={{ minWidth:0 }}>
+      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize: big ? "clamp(30px,4vw,44px)" : 26, color:"#fff", letterSpacing: big ? "-1px" : "-.4px", lineHeight:1 }}>{title}</h2>
+      {sub && <div style={{ fontSize:14, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:8 }}>{sub}</div>}
+    </div>
+    {right}
+  </div>
+);
+
+/* ── HERO SPOTLIGHT — crossfading artwork of the year's best games ── */
+const HeroSpotlight = ({ games, t, user, onOpen, onStart, onExplore, stats, bg = "#0c0b10" }) => {
+  const slides = useMemo(() => games.filter(g => g.art || g.cover).slice(0, 5), [games]);
+  const [idx, setIdx] = useState(0);
+  const [seen, setSeen] = useState(() => new Set([0, 1]));
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const upd = () => setReduced(mq.matches);
+    upd(); mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
+  const go = useCallback(i => {
+    const n = slides.length || 1;
+    const next = ((i % n) + n) % n;
+    setIdx(next);
+    setSeen(p => (p.has(next) && p.has((next + 1) % n) ? p : new Set([...p, next, (next + 1) % n])));
+  }, [slides.length]);
+  const cur = slides[idx];
+
+  return (
+    <section className="spot" style={{ "--spot-bg": bg }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {/* Background layers */}
+      <div className="spot-bg" aria-hidden="true">
+        {slides.map((g, i) => (
+          <div key={g.id} className={`spot-layer${i === idx ? " on" : ""}`}>
+            {seen.has(i) && (
+              <img src={g.art ? igdbImg(g.art, "t_1080p") : g.cover} alt="" decoding="async"
+                fetchPriority={i === 0 ? "high" : "low"} className={g.art ? "" : "spot-cover-fallback"} />
+            )}
+          </div>
+        ))}
+        <div className="spot-shade" />
+      </div>
+
+      <div className="spot-inner">
+        {/* Pitch */}
+        <div className="spot-pitch">
+          <h1 className="fu hero-h1">{t("heroTitle")}</h1>
+          <p className="fu">{t("heroDesc")}</p>
+          <div className="fu hero-btns" style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
+            {!user && <button className="btn" onClick={onStart} style={{ padding:"13px 26px", fontSize:15 }}>{t("startFree")}</button>}
+            <button className="btn-ghost spot-ghost" onClick={onExplore} style={{ padding:"12px 22px", fontSize:15 }}>{t("exploreGames")}</button>
+          </div>
+          {stats.length > 0 && (
+            <div className="hero-stats" style={{ display:"flex", gap:34, marginTop:40, flexWrap:"wrap" }}>
+              {stats.map((st, i) => (
+                <div key={i}>
+                  <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:22, color:"#fff", lineHeight:1, marginBottom:6 }}>{st.n}</div>
+                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-ui)" }}>{st.l}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Now showing */}
+        {cur && (
+          <div className="spot-panel">
+            <div key={cur.id} className="spot-info">
+              <div className="spot-kicker">{t("spotRank").replace("{n}", idx + 1)}</div>
+              <a href={gameSlug(cur)} className="spot-title" onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onOpen(cur); }}>{cur.title}</a>
+              <div className="spot-meta">
+                {cur.rating && <span style={{ color: rc(cur.rating) }}>{cur.rating}/10</span>}
+                {[cur.year, cur.genre].filter(Boolean).map(x => <span key={x}>{x}</span>)}
+              </div>
+            </div>
+            <div className="spot-thumbs">
+              {slides.map((g, i) => (
+                <button key={g.id} className={`spot-thumb${i === idx ? " on" : ""}`} onClick={() => go(i)} aria-label={g.title} title={g.title}>
+                  <img src={g.cover} alt="" loading="lazy" decoding="async" />
+                  <span className="spot-prog">
+                    {i === idx && !reduced && slides.length > 1 && (
+                      <span key={`${idx}`} className="spot-prog-fill" style={{ animationPlayState: paused ? "paused" : "running" }}
+                        onAnimationEnd={() => go(idx + 1)} />
+                    )}
+                    {i === idx && (reduced || slides.length < 2) && <span className="spot-prog-fill static" />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+/* ── TOP 10 OF THE YEAR — big outlined ranks ─────────────── */
+const TopTenRow = ({ games, onClick, userRatings }) => (
+  <ScrollRow className="t10-row" count={games.length}>
+    {games.map((g, i) => (
+      <a key={g.id} className="t10" href={gameSlug(g)}
+        onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
+        <span className="t10-n" aria-hidden="true">{i + 1}</span>
+        <div className="t10-col">
+          <div className="t10-cover">
+            <img src={g.cover} alt={g.title} loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+            {userRatings[g.id]?.rating && <div style={{ position:"absolute", top:6, right:6 }}><Ring value={userRatings[g.id].rating} size={34} /></div>}
+          </div>
+          <div className="t10-title">{g.title}</div>
+          <div className="t10-meta">
+            <span style={{ color: rc(g.rating) }}>{g.rating}/10</span>
+            <span>{g.genre || g.year}</span>
+          </div>
+        </div>
+      </a>
+    ))}
+  </ScrollRow>
+);
+
+/* ── RELEASE CALENDAR ─────────────────────────────────────── */
+const ReleaseCalendar = ({ games, onClick, t, lang }) => {
+  const [open, setOpen] = useState(false);
+  const [now] = useState(() => Date.now());
+  const groups = useMemo(() => {
+    const out = [];
+    const byKey = new Map();
+    games.forEach(g => {
+      if (!g.releaseTs) return;
+      const d = new Date(g.releaseTs * 1000);
+      // IGDB uses Dec 31 for "sometime this year"
+      const tbd = d.getUTCMonth() === 11 && d.getUTCDate() === 31;
+      const key = tbd ? `tbd-${d.getUTCFullYear()}` : `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+      if (!byKey.has(key)) {
+        const label = tbd
+          ? `${d.getUTCFullYear()} · ${t("calTBD")}`
+          : d.toLocaleDateString(lang, { month: "long", year: "numeric", timeZone: "UTC" });
+        const grp = { key, label: label.charAt(0).toUpperCase() + label.slice(1), tbd, items: [] };
+        byKey.set(key, grp); out.push(grp);
+      }
+      byKey.get(key).items.push({ g, d, tbd });
+    });
+    // TBD groups go last
+    return [...out.filter(x => !x.tbd), ...out.filter(x => x.tbd)];
+  }, [games, lang, t]);
+
+  let shown = 0;
+  const LIMIT = open ? Infinity : 8;
+  return (
+    <div>
+      {groups.map(grp => {
+        if (shown >= LIMIT) return null;
+        const items = grp.items.slice(0, LIMIT - shown);
+        shown += items.length;
+        return (
+          <div key={grp.key} className="cal-group">
+            <div className="cal-month"><span>{grp.label}</span><span className="cal-month-n">{grp.items.length}</span></div>
+            <div className="cal-grid">
+              {items.map(({ g, d, tbd }) => {
+                const days = Math.ceil((d.getTime() - now) / 86400000);
+                return (
+                  <a key={g.id} href={gameSlug(g)} className="cal-row" onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
+                    <div className="cal-date">
+                      {tbd ? <span className="cal-d" style={{ fontSize:15 }}>TBA</span> : <>
+                        <span className="cal-d">{d.getUTCDate()}</span>
+                        <span className="cal-m">{d.toLocaleDateString(lang, { month: "short", timeZone: "UTC" }).replace(".", "")}</span>
+                      </>}
+                    </div>
+                    <img src={g.cover} alt="" loading="lazy" decoding="async" className="cal-cover" />
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div className="cal-title">{g.title}</div>
+                      <div className="cal-plat">{(g.allPlatforms || []).slice(0, 3).map(p => p.split("(")[0].trim()).join(", ") || g.genre || ""}</div>
+                    </div>
+                    {!tbd && days >= 0 && <div suppressHydrationWarning className={`cal-count${days <= 30 ? " soon" : ""}`}>{days === 0 ? t("calToday") : `J-${days}`}</div>}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      {games.length > 8 && (
+        <button className="btn-ghost" onClick={() => setOpen(o => !o)} style={{ marginTop:18, fontSize:13, padding:"8px 16px" }}>
+          {open ? t("calLess") : t("calMore").replace("{n}", games.length)}
+        </button>
+      )}
     </div>
   );
 };
@@ -1106,7 +1389,7 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
             <span onClick={()=>rv.user_display && onUserClick(rv.user_display)} style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.72)", cursor:rv.user_display?"pointer":"default" }}
-              onMouseEnter={e=>{if(rv.user_display)e.currentTarget.style.color="#ff6b35";}}
+              onMouseEnter={e=>{if(rv.user_display)e.currentTarget.style.color="var(--accent-2)";}}
               onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.72)";}}>
               {rv.user_display || t("member")}
             </span>
@@ -1203,7 +1486,7 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
                   </div>
                   <div>
                     <span onClick={()=>rep.user_display && onUserClick(rep.user_display)} style={{ fontSize:12, fontFamily:"var(--f-ui)", fontWeight:700, color:"rgba(255,255,255,.6)", cursor:rep.user_display?"pointer":"default", marginRight:8 }}
-                      onMouseEnter={e=>{if(rep.user_display)e.currentTarget.style.color="#ff6b35";}}
+                      onMouseEnter={e=>{if(rep.user_display)e.currentTarget.style.color="var(--accent-2)";}}
                       onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.6)";}}>
                       {rep.user_display || t("member")}
                     </span>
@@ -1639,7 +1922,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             )}
             {g.pressRating && (
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <div style={{ width:52, height:52, borderRadius:"50%", background: g.pressRating >= 75 ? "rgba(255,209,102,.08)" : g.pressRating >= 60 ? "rgba(255,107,53,.08)" : "rgba(248,113,113,.08)", border:`1px solid ${g.pressRating >= 75 ? "rgba(255,209,102,.25)" : g.pressRating >= 60 ? "rgba(255,107,53,.25)" : "rgba(248,113,113,.25)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color: g.pressRating >= 75 ? "#ffd166" : g.pressRating >= 60 ? "#ff9a3c" : "#f87171" }}>
+                <div style={{ width:52, height:52, borderRadius:"50%", background:`color-mix(in srgb, ${rc(g.pressRating/10)} 10%, transparent)`, border:`1px solid color-mix(in srgb, ${rc(g.pressRating/10)} 32%, transparent)`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color: rc(g.pressRating/10) }}>
                   {g.pressRating}
                 </div>
                 <div>
@@ -3039,7 +3322,7 @@ const ActivityItem = ({ item, onClick, onUserClick }) => {
       </div>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:3 }}>
-          <span onClick={e=>{e.stopPropagation();if(item.user_display)onUserClick(item.user_display);}} style={{ fontWeight:700, fontSize:12, color:"#ff6b35", fontFamily:"var(--f-ui)", cursor:item.user_display?"pointer":"default", textDecoration:"none" }}
+          <span onClick={e=>{e.stopPropagation();if(item.user_display)onUserClick(item.user_display);}} style={{ fontWeight:700, fontSize:12, color:"var(--accent-2)", fontFamily:"var(--f-ui)", cursor:item.user_display?"pointer":"default", textDecoration:"none" }}
             onMouseEnter={e=>{if(item.user_display)e.currentTarget.style.textDecoration="underline";}}
             onMouseLeave={e=>{e.currentTarget.style.textDecoration="none";}}>
             {item.user_display || "Joueur"}
@@ -3059,7 +3342,7 @@ const ActivityItem = ({ item, onClick, onUserClick }) => {
 /* ═══════════════════════════════════════════════════════════
    MAIN
 ═══════════════════════════════════════════════════════════ */
-export default function HomeClient({ initialTopGames = [], initialNews = [], initialCommunityStats = null }) {
+export default function HomeClient({ initialSections = null, initialNews = [], initialCommunityStats = null }) {
   const [lang, setLang] = useState("fr");
   useEffect(() => { setLang(detectLang()); }, []);
 
@@ -3080,8 +3363,9 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   const [userStatus, setUserStatus]       = useState({});
   const [ratedGamesList, setRatedGamesList] = useState([]);
 
-  const [topGames, setTopGames]         = useState(initialTopGames);
-  const [loadingTop, setLoadingTop]     = useState(initialTopGames.length === 0);
+  const [topGames, setTopGames]         = useState(() => fmtList(initialSections?.top, true));
+  const [yearGames, setYearGames]       = useState(() => fmtList(initialSections?.yearBest, true));
+  const [loadingTop, setLoadingTop]     = useState(!initialSections?.yearBest?.length);
   const [searchQ, setSearchQ]           = useState("");
   const [suggestions, setSuggestions]   = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -3121,15 +3405,15 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   const [scrollToReview, setScrollToReview] = useState(false);
   const [profileUsername, setProfileUsername] = useState("");
   const [profileAvatar, setProfileAvatar]     = useState("");
-  const [trendingGames, setTrendingGames] = useState([]);
-  const [upcomingGames, setUpcomingGames] = useState([]);
+  const [trendingGames, setTrendingGames] = useState(() => fmtList(initialSections?.trending));
+  const [upcomingGames, setUpcomingGames] = useState(() => fmtList(initialSections?.upcoming));
   const [newsItems, setNewsItems] = useState(initialNews);
   const [newsLoading, setNewsLoading] = useState(initialNews.length === 0);
   const [newsIdx, setNewsIdx] = useState(0);
   const [newsVisible, setNewsVisible] = useState(true);
   const newsScrollRef = useRef(null);
   const newsPausedRef = useRef(false);
-  const [gemGames, setGemGames]           = useState([]);
+  const [gemGames, setGemGames]           = useState(() => fmtList(initialSections?.gems));
   const [communityStats, setCommunityStats] = useState(initialCommunityStats);
   const [activityFeed, setActivityFeed]     = useState([]);
   const [popularGames, setPopularGames]     = useState([]);
@@ -3160,10 +3444,10 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
     textLow:"rgba(28,25,23,.38)", textFaint:"rgba(28,25,23,.24)",
     border:"rgba(0,0,0,.09)", borderS:"rgba(0,0,0,.06)",
   } : {
-    bg:"#09080e", bgNav:"rgba(6,5,5,.9)", bgModal:"#131020",
+    bg:"#0c0b10", bgNav:"rgba(12,11,16,.86)", bgModal:"#131020",
     bgInput:"rgba(255,255,255,.03)", bgEl:"rgba(255,255,255,.018)",
-    text:"#ddd8d2", textHigh:"#ffffff", textMid:"rgba(255,255,255,.55)",
-    textLow:"rgba(255,255,255,.32)", textFaint:"rgba(255,255,255,.18)",
+    text:"#ddd8d2", textHigh:"#ffffff", textMid:"rgba(255,255,255,.66)",
+    textLow:"rgba(255,255,255,.5)", textFaint:"rgba(255,255,255,.3)",
     border:"rgba(255,255,255,.065)", borderS:"rgba(255,255,255,.048)",
   };
 
@@ -3276,16 +3560,17 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
 
   /* Home extra sections: trending, upcoming, gems, top + community stats */
   useEffect(() => {
-    fetch('/api/games/home').then(r=>r.json()).then(data => {
-      if (data.trending) setTrendingGames((data.trending||[]).map(formatGame).filter(g=>g.cover));
-      if (data.upcoming) setUpcomingGames((data.upcoming||[]).map(formatGame).filter(g=>g.cover));
-      if (data.gems)     setGemGames((data.gems||[]).map(formatGame).filter(g=>g.cover));
-      if (data.top && topGames.length === 0) {
-        const top = (data.top||[]).map(formatGame).filter(g=>g.cover && g.rating);
-        setTopGames(top);
-      }
-      setLoadingTop(false);
-    }).catch(()=>setLoadingTop(false));
+    // Server-rendered sections are used as-is; refetch only if missing or older than 30 min
+    const age = Date.now() / 1000 - (initialSections?.generatedAt || 0);
+    if (!initialSections?.yearBest?.length || age > 1800) {
+      fetch('/api/games/home').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(data => {
+        if (data.yearBest?.length) setYearGames(fmtList(data.yearBest, true));
+        if (data.trending?.length) setTrendingGames(fmtList(data.trending));
+        if (data.upcoming?.length) setUpcomingGames(fmtList(data.upcoming));
+        if (data.gems?.length)     setGemGames(fmtList(data.gems));
+        if (data.top?.length)      setTopGames(fmtList(data.top, true));
+      }).catch(() => {}).finally(() => setLoadingTop(false));
+    }
     supabase.rpc('get_community_stats')
       .then(({ data }) => {
         if (data) setCommunityStats({ ratings: data.ratings ?? 0, tracked: data.tracked ?? 0 });
@@ -3672,11 +3957,12 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   }, [userRatings]);
 
   const weeklyChallenge = useMemo(() => {
-    if (topGames.length === 0) return null;
+    const pool = gemGames.length ? gemGames : yearGames.length ? yearGames : topGames;
+    if (pool.length === 0) return null;
     const now = new Date();
     const weekNum = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
-    return topGames[weekNum % topGames.length] || topGames[0];
-  }, [topGames]);
+    return pool[weekNum % pool.length] || pool[0];
+  }, [gemGames, yearGames, topGames]);
 
   return (
     <div data-theme={theme} suppressHydrationWarning style={{ minHeight:"100vh", background:th.bg, color:th.text, fontFamily:"var(--f-body)" }}>
@@ -3737,7 +4023,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                               : <div style={{ width:30, height:40, borderRadius:5, background:"rgba(255,255,255,.06)", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>{n.type==="follow"?"👤":n.type==="reply"?"💬":"❤️"}</div>}
                             <div style={{ flex:1, minWidth:0 }}>
                               <div style={{ fontSize:12, color:th.textMid, fontFamily:"var(--f-ui)", fontWeight:600, lineHeight:1.4 }}>
-                                <span style={{ color:"#ff6b35" }}>{n.from_user || "Quelqu'un"}</span>
+                                <span style={{ color:"var(--accent-2)" }}>{n.from_user || "Quelqu'un"}</span>
                                 {n.type==="reply" ? " a répondu à ta critique" : n.type==="follow" ? " te suit maintenant" : " a liké ta critique"}
                               </div>
                               {n.game_title && <div style={{ fontSize:11, color:th.textLow, fontFamily:"var(--f-body)", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{n.game_title}</div>}
@@ -3767,103 +4053,53 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               </button>
             </>
           ) : (
-            <button className="btn" onClick={()=>setShowAuth(true)} style={{ padding:"8px 20px", fontSize:13 }}>{t("loginBtn")}</button>
+            <button className="btn btn-light" onClick={()=>setShowAuth(true)} style={{ padding:"8px 20px", fontSize:13 }}>{t("loginBtn")}</button>
           )}
         </div>
       </nav>
 
       {/* ══ HOME HERO ══ */}
       {tab==="home" && (
-        <section style={{ position:"relative", borderBottom:`1px solid ${th.borderS}`, background:"linear-gradient(180deg,rgba(255,107,53,.06) 0%,transparent 70%)" }}>
-          <div style={{ maxWidth:1180, margin:"0 auto", display:"flex", alignItems:"center", gap:48, padding:"0 22px" }}>
-            {/* Left: text */}
-            <div className="hero-txt" style={{ flex:1, minWidth:0, padding:"88px 0 80px" }}>
-              <h1 className="fu hero-h1" style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:"clamp(40px,5.4vw,72px)", lineHeight:.98, letterSpacing:"-1.5px", color:"#fff", marginBottom:22, maxWidth:620, textWrap:"balance" }}>
-                {t("heroTitle")}
-              </h1>
-              <p className="fu" style={{ fontSize:17, color:th.textMid, maxWidth:500, lineHeight:1.6, fontFamily:"var(--f-body)", marginBottom:34 }}>
-                {t("heroDesc")}
-              </p>
-
-              <div className="fu hero-btns" style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
-                {!user && <button className="btn" onClick={()=>setShowAuth(true)} style={{ padding:"13px 26px", fontSize:15 }}>{t("startFree")}</button>}
-                <button className="btn-ghost" onClick={()=>setTab("explore")} style={{ padding:"12px 22px", fontSize:15 }}>
-                  {t("exploreGames")}
-                </button>
-              </div>
-
-              {(communityStats?.ratings > 0 || (user && Object.keys(userRatings).length > 0)) && (
-                <div className="hero-stats" style={{ display:"flex", gap:34, marginTop:44, flexWrap:"wrap" }}>
-                  {[
-                    communityStats?.ratings > 0 && { n: communityStats.ratings.toLocaleString(lang), l: t("communityRatings") },
-                    communityStats?.tracked > 0 && { n: communityStats.tracked.toLocaleString(lang), l: t("communityTracked") },
-                    user && { n: Object.keys(userRatings).length, l: t("myRatings") },
-                  ].filter(Boolean).map((st, i) => (
-                    <div key={i} className="stat-mini">
-                      <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:22, color:"#fff", lineHeight:1, marginBottom:6 }}>{st.n}</div>
-                      <div style={{ fontSize:13, color:th.textLow, fontFamily:"var(--f-ui)" }}>{st.l}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Right: flat cover grid */}
-            {topGames.length >= 6 && (
-              <div className="hide-m fi" style={{ flex:"0 0 420px", display:"grid", gridTemplateColumns:"repeat(3,1fr)", alignItems:"start", gap:10, padding:"48px 0" }}>
-                {topGames.slice(0, 6).map((game, idx) => (
-                  <a key={game.id} href={gameSlug(game)} className="card"
-                    onClick={ev=>{ if(!isPlainClick(ev)) return; ev.preventDefault(); setSelected(game); }}
-                    style={{ display:"block", marginTop: idx % 3 === 1 ? 24 : 0 }}>
-                    <div style={{ position:"relative", paddingBottom:"140%" }}>
-                      <img src={game.cover} alt={game.title} decoding="async" fetchPriority={idx < 3 ? "high" : "auto"} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
-                    </div>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <HeroSpotlight games={yearGames.length ? yearGames : topGames} t={t} user={user} bg={theme === "light" ? "#0c0b10" : th.bg}
+          onOpen={setSelected} onStart={()=>setShowAuth(true)} onExplore={()=>setTab("explore")}
+          stats={[
+            communityStats?.ratings > 0 && { n: communityStats.ratings.toLocaleString(lang), l: t("communityRatings") },
+            communityStats?.tracked > 0 && { n: communityStats.tracked.toLocaleString(lang), l: t("communityTracked") },
+            user && Object.keys(userRatings).length > 0 && { n: Object.keys(userRatings).length, l: t("myRatings") },
+          ].filter(Boolean)} />
       )}
 
       <div className="main-container" style={{ maxWidth:1180, margin:"0 auto", padding:"0 22px 80px", position:"relative", zIndex:1 }}>
 
         {/* ══ HOME GRID ══ */}
         {tab==="home" && (
-          <div style={{ paddingTop:56 }}>
-            <div className="fu" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
-              <div className="sect-h">
-                <div>
-                  <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:"#fff", letterSpacing:-.4, lineHeight:1 }}>{t("topGames")}</h2>
-                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("topRated")}</div>
-                </div>
-              </div>
-              <button onClick={()=>setTab("explore")} className="btn-ghost" style={{ fontSize:13, padding:"7px 14px" }}>
-                {t("exploreAll")}
-              </button>
-            </div>
-            {loadingTop ? (
-              <div className="top-games-grid" style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr", gap:11 }}>
-                <div className="skel" style={{ height:290, borderRadius:18 }} />
-                <Skel /><Skel />
-              </div>
-            ) : topGames.length>0 ? (
-              <div className="top-games-grid" style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr", gap:11 }}>
-                {topGames.slice(0,3).map((g,i)=> i===0 ? <FeaturedCard key={g.id} game={g} onClick={setSelected}/> : <GameCard key={g.id} game={g} onClick={setSelected} rank={i+1} userRating={userRatings[g.id]?.rating}/>)}
-              </div>
-            ) : <div style={{ textAlign:"center", padding:"50px 0", color:"rgba(255,255,255,.2)", fontFamily:"var(--f-display)" }}>{t("loadError")}</div>}
+          <div style={{ paddingTop:64 }}>
+            {/* ── TOP OF THE YEAR ── */}
+            <section>
+              <SectionHead big title={t("yearTitle")} sub={t("yearSub")}
+                right={<button onClick={()=>setTab("explore")} className="btn-ghost hide-m" style={{ fontSize:13, padding:"7px 14px", flexShrink:0 }}>{t("exploreAll")}</button>} />
+              {loadingTop && yearGames.length === 0 ? (
+                <div style={{ display:"flex", gap:14, overflow:"hidden" }}>{[0,1,2,3,4].map(k => <div key={k} className="skel" style={{ flex:"0 0 170px", height:250, borderRadius:8 }} />)}</div>
+              ) : yearGames.length > 0 ? (
+                <TopTenRow games={yearGames} onClick={setSelected} userRatings={userRatings} />
+              ) : <div style={{ textAlign:"center", padding:"50px 0", color:"var(--c-text-4)", fontFamily:"var(--f-ui)" }}>{t("loadError")}</div>}
+            </section>
 
-            {topGames.length>3 && (
-              <div className="fu2" style={{ marginTop:11 }}>
-                <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(152px,1fr))", gap:11 }}>
-                  {topGames.slice(3,9).map((g,i)=><GameCard key={g.id} game={g} onClick={setSelected} rank={i+4} userRating={userRatings[g.id]?.rating}/>)}
-                </div>
-              </div>
-            )}
+            {/* ── TRENDING ── */}
+            {trendingGames.length > 0 && <section className="home-sec">
+              <SectionHead title={t("trendingTitle")} sub={t("trendingTag")} />
+              <HScrollSection games={trendingGames} onClick={setSelected} />
+            </section>}
 
+            {/* ── RELEASE CALENDAR ── */}
+            {upcomingGames.length > 0 && <section className="home-sec">
+              <SectionHead title={t("upcomingTitle")} sub={t("calSub")} />
+              <ReleaseCalendar games={upcomingGames} onClick={setSelected} t={t} lang={lang} />
+            </section>}
+
+            <div className="home-sec">
             {/* ── ACTUS GAMING ── */}
-            <div style={{ marginTop:56 }}>
-              <div className="sect-divider" style={{ marginTop:0, marginBottom:32 }} />
+            <div>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:20 }}>
                 <div>
                   <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1, margin:0 }}>Actus</h2>
@@ -3902,7 +4138,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                           </div>
                           <div style={{ padding:"12px 14px 14px" }}>
                             <div style={{ display:"flex", gap:8, fontSize:11, color:"var(--c-text-3)", fontFamily:"var(--f-mono)", marginBottom:7 }}>
-                              <span style={{ color:"rgba(255,255,255,.75)" }}>{item.source}</span>
+                              <span style={{ color:"var(--accent-2)", fontWeight:700 }}>{item.source}</span>
                               {dateStr && <span>{dateStr}</span>}
                             </div>
                             <p style={{ margin:0, fontFamily:"var(--f-ui)", fontWeight:600, fontSize:14, color:"rgba(255,255,255,.92)", lineHeight:1.35, display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{item.title}</p>
@@ -3921,11 +4157,14 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               )}
             </div>
 
+            
+            </div>
+
             {/* ── CHALLENGE DE LA SEMAINE ── */}
             {weeklyChallenge && (
               <div style={{ marginTop:56 }}>
                 <div className="sect-divider" style={{ marginTop:0, marginBottom:40 }} />
-                <div style={{ display:"flex", gap:20, alignItems:"center", background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderLeft:"3px solid #ff6b35", borderRadius:10, padding:"20px 24px" }}>
+                <div style={{ display:"flex", gap:20, alignItems:"center", background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderLeft:"3px solid var(--accent-2)", borderRadius:10, padding:"20px 24px" }}>
                   <div style={{ flexShrink:0, width:66, height:88, borderRadius:6, overflow:"hidden", background:"rgba(255,255,255,.05)" }}>
                     {weeklyChallenge.cover && <img src={weeklyChallenge.cover} alt={weeklyChallenge.title} style={{ width:"100%", height:"100%", objectFit:"cover" }} />}
                   </div>
@@ -3943,51 +4182,18 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               </div>
             )}
 
-            {/* ── TRENDING ── */}
-            {trendingGames.length > 0 && (
-              <div style={{ marginTop:72 }}>
-                <div className="sect-divider" style={{ marginTop:0, marginBottom:40 }} />
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
-                  <div className="sect-h">
-                    <div>
-                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("trendingTitle")}</h2>
-                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("trendingTag")}</div>
-                    </div>
-                  </div>
-                </div>
-                <HScrollSection games={trendingGames} onClick={setSelected} />
-              </div>
-            )}
-
-            {/* ── UPCOMING ── */}
-            {upcomingGames.length > 0 && (
-              <div style={{ marginTop:64 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
-                  <div className="sect-h">
-                    <div>
-                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("upcomingTitle")}</h2>
-                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("upcomingTag")}</div>
-                    </div>
-                  </div>
-                </div>
-                <HScrollSection games={upcomingGames} onClick={setSelected} showDate />
-              </div>
-            )}
-
+            
             {/* ── HIDDEN GEMS ── */}
-            {gemGames.length > 0 && (
-              <div style={{ marginTop:64 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
-                  <div className="sect-h">
-                    <div>
-                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("gemsTitle")}</h2>
-                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("gemsTag")}</div>
-                    </div>
-                  </div>
-                </div>
-                <HScrollSection games={gemGames} onClick={setSelected} />
-              </div>
-            )}
+            {gemGames.length > 0 && <section className="home-sec">
+              <SectionHead title={t("gemsTitle")} sub={t("gemsTag")} />
+              <HScrollSection games={gemGames} onClick={setSelected} />
+            </section>}
+
+            {/* ── ALL-TIME CLASSICS ── */}
+            {topGames.length > 0 && <section className="home-sec">
+              <SectionHead title={t("classicsTitle")} sub={t("classicsSub")} />
+              <HScrollSection games={topGames} onClick={setSelected} />
+            </section>}
 
             {/* ── POPULAR ON JOYSTICKLOG ── */}
             {popularGames.length > 0 && (
@@ -4349,7 +4555,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                     <div style={{ display:"flex", gap:10, overflowX:"auto", paddingBottom:6 }}>
                       {profileFavs.map(g => {
                         const r = userRatings[g.id]?.rating;
-                        const rCol = r >= 9 ? "#ffd166" : "#ff6b35";
+                        const rCol = rc(r);
                         const cover = g.cover ? (g.cover.startsWith("http") ? g.cover : `https:${g.cover.replace("t_thumb","t_cover_big")}`) : null;
                         return (
                           <div key={g.id} onClick={() => setSelected(g)} style={{ flexShrink:0, width:100, cursor:"pointer", position:"relative" }}>
