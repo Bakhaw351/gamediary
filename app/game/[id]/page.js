@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { getIgdbToken } from "../../api/games/igdb-token.js";
 import { fetchTop200Games, gameToSlug } from "../../../lib/igdb-top-games.js";
@@ -9,7 +12,8 @@ const BASE = "https://joystick-log.com";
 
 /* ── helpers ─────────────────────────────────────────────────── */
 function parseId(rawParam) {
-  return parseInt(rawParam.split("-")[0], 10);
+  const id = parseInt(String(rawParam).split("-")[0], 10);
+  return Number.isFinite(id) && id > 0 ? id : null;
 }
 
 function slugify(id, name) {
@@ -21,22 +25,37 @@ function coverUrl(url, size = "t_1080p") {
   return "https:" + url.replace(/t_[a-z_]+/, size);
 }
 
-async function fetchGame(igdbId) {
-  const token = await getIgdbToken();
-  const res = await fetch("https://api.igdb.com/v4/games", {
-    method: "POST",
-    headers: {
-      "Client-ID": process.env.TWITCH_CLIENT_ID,
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "text/plain",
-    },
-    body: `fields name,cover.url,first_release_date,genres.name,platforms.name,summary,rating,total_rating_count; where id = ${igdbId}; limit 1;`,
-  });
-  const data = await res.json();
-  return Array.isArray(data) ? data[0] : null;
-}
+/* One IGDB call per page (shared by generateMetadata + page), retried on rate limit.
+   Returns the game, null if IGDB says it doesn't exist, or TRANSIENT if IGDB kept failing. */
+const TRANSIENT = Symbol("transient");
+const fetchGame = cache(async (igdbId) => {
+  if (!igdbId) return null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const token = await getIgdbToken();
+      const res = await fetch("https://api.igdb.com/v4/games", {
+        method: "POST",
+        headers: {
+          "Client-ID": process.env.TWITCH_CLIENT_ID,
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "text/plain",
+        },
+        body: `fields name,cover.url,first_release_date,genres.name,platforms.name,summary,rating,total_rating_count; where id = ${igdbId}; limit 1;`,
+        next: { revalidate: 86400 },
+      });
+      if (res.status === 429 || res.status >= 500) throw new Error("IGDB " + res.status);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data) ? data[0] || null : null;
+    } catch {
+      await new Promise(r => setTimeout(r, 1200 * (attempt + 1) + Math.random() * 800));
+    }
+  }
+  return TRANSIENT;
+});
 
 async function fetchRatings(gameId) {
+  if (!gameId) return { count: 0, avg: null };
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -103,19 +122,7 @@ export default async function GamePage({ params }) {
     fetchRatings(igdbId),
   ]);
 
-  if (!game) {
-    return (
-      <html lang="fr">
-        <body style={{ background: "#09080e", color: "#fff", fontFamily: "sans-serif", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", margin: 0 }}>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🎮</div>
-            <h1 style={{ fontSize: 24, marginBottom: 12 }}>Jeu introuvable</h1>
-            <a href="/" style={{ color: "#ff6b35" }}>← Retour à JoystickLog</a>
-          </div>
-        </body>
-      </html>
-    );
-  }
+  if (!game) notFound();
 
   const cover = coverUrl(game.cover?.url, "t_1080p");
   const coverThumb = coverUrl(game.cover?.url, "t_cover_big");
@@ -149,104 +156,92 @@ export default async function GamePage({ params }) {
   };
 
   return (
-    <html lang="fr">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <style>{`
-          *{box-sizing:border-box;margin:0;padding:0}
-          body{background:#09080e;color:#ddd8d2;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
-          .wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px}
-          .back{color:rgba(255,107,53,.8);text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.5px;display:inline-flex;align-items:center;gap:6px;margin-bottom:36px;transition:color .15s}
-          .back:hover{color:#ff6b35}
-          .hero{display:flex;gap:36px;align-items:flex-start;margin-bottom:40px}
-          .cover{flex-shrink:0;width:180px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);aspect-ratio:3/4;background:#1a1825}
-          .cover img{width:100%;height:100%;object-fit:cover;display:block}
-          .meta{flex:1;padding-top:6px}
-          .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-          .tag{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.45);font-weight:600;letter-spacing:.3px}
-          h1{font-size:clamp(22px,4vw,38px);font-weight:800;color:#fff;line-height:1.1;letter-spacing:-.5px;margin-bottom:12px}
-          .year{font-size:14px;color:rgba(255,255,255,.35);margin-bottom:20px}
-          .ratings{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-          .rating-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 18px;text-align:center;min-width:90px}
-          .rating-val{font-size:26px;font-weight:900;color:#ff6b35;line-height:1}
-          .rating-lbl{font-size:10px;color:rgba(255,255,255,.3);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
-          .summary{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7;margin-bottom:32px;max-width:620px}
-          .platforms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
-          .platform{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 12px;font-size:11px;color:rgba(255,255,255,.4);font-weight:600}
-          .cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#ff6b35,#ffd166);color:#0a0600;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:12px;font-size:15px;transition:opacity .18s;letter-spacing:-.1px}
-          .cta:hover{opacity:.88}
-          .divider{height:1px;background:rgba(255,255,255,.06);margin:40px 0}
-          .section-title{font-size:11px;font-weight:700;color:rgba(255,107,53,.6);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
-          @media(max-width:580px){.hero{flex-direction:column}.cover{width:140px}}
-        `}</style>
-      </head>
-      <body>
-        <div className="wrap">
-          <a href="/" className="back">← JoystickLog</a>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <style>{`
+        body{background:#0c0b10;color:#e4e0da;min-height:100vh}
+        .gp-wrap{max-width:920px;margin:0 auto;padding:28px 22px 80px;font-family:var(--f-body)}
+        .gp-back{color:rgba(255,255,255,.7);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin-bottom:40px;transition:color .15s}
+        .gp-back:hover{color:#fff}
+        .gp-logo{font-family:var(--f-display);font-weight:800;font-size:19px;font-stretch:88%;color:#fff}
+        .gp-logo span{color:#ff6b35}
+        .gp-hero{display:flex;gap:36px;align-items:flex-start;margin-bottom:44px}
+        .gp-cover{flex-shrink:0;width:200px;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);aspect-ratio:3/4;background:#16141c;border:1px solid rgba(255,255,255,.08)}
+        .gp-cover img{width:100%;height:100%;object-fit:cover;display:block}
+        .gp-meta{flex:1;padding-top:4px;min-width:0}
+        .gp-sub{font-family:var(--f-mono);font-size:13px;color:rgba(255,255,255,.6);margin-bottom:12px}
+        .gp-wrap h1{font-family:var(--f-display);font-stretch:88%;font-size:clamp(30px,5vw,52px);font-weight:800;color:#fff;line-height:1.02;letter-spacing:-.8px;margin-bottom:24px;text-wrap:balance}
+        .gp-ratings{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:30px}
+        .gp-rv{font-family:var(--f-mono);font-size:28px;font-weight:700;color:#fff;line-height:1}
+        .gp-rl{font-size:13px;color:rgba(255,255,255,.45);margin-top:6px}
+        .gp-cta{display:inline-flex;align-items:center;gap:8px;background:#ff6b35;color:#160800;font-weight:700;padding:13px 24px;border-radius:8px;font-size:15px;transition:background .15s}
+        .gp-cta:hover{background:#ff7d4d}
+        .gp-h2{font-family:var(--f-display);font-stretch:88%;font-size:22px;font-weight:800;color:#fff;margin:0 0 14px}
+        .gp-summary{font-size:16px;color:rgba(255,255,255,.72);line-height:1.7;margin-bottom:40px;max-width:680px}
+        .gp-chips{display:flex;gap:8px;flex-wrap:wrap}
+        .gp-chip{border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:5px 12px;font-size:13px;color:rgba(255,255,255,.7);font-weight:500}
+        .gp-sep{height:1px;background:rgba(255,255,255,.07);margin:0 0 36px}
+        @media(max-width:600px){.gp-hero{flex-direction:column;gap:24px}.gp-cover{width:150px}}
+      `}</style>
+      <main className="gp-wrap">
+        <Link href="/" className="gp-back">
+          <span aria-hidden="true">←</span>
+          <span className="gp-logo">Joystick<span>Log</span></span>
+        </Link>
 
-          <div className="hero">
-            {coverThumb && (
-              <div className="cover">
-                <img src={coverThumb} alt={game.name} width="180" height="240" />
-              </div>
-            )}
-            <div className="meta">
-              {genres.length > 0 && (
-                <div className="tags">
-                  {genres.map(g => <span key={g} className="tag">{g}</span>)}
-                </div>
-              )}
-              <h1>{game.name}</h1>
-              {year && <div className="year">{year}</div>}
+        <div className="gp-hero">
+          {coverThumb && (
+            <div className="gp-cover">
+              <img src={coverThumb} alt={game.name} width="200" height="267" />
+            </div>
+          )}
+          <div className="gp-meta">
+            <div className="gp-sub">{[year, ...genres.slice(0, 3)].filter(Boolean).join("  ·  ")}</div>
+            <h1>{game.name}</h1>
 
-              <div className="ratings">
+            {(count > 0 || igdbRating) && (
+              <div className="gp-ratings">
                 {count > 0 && (
-                  <div className="rating-box">
-                    <div className="rating-val">{avg}/10</div>
-                    <div className="rating-lbl">JoystickLog</div>
-                    <div style={{ fontSize: 10, color: "rgba(255,255,255,.2)", marginTop: 4 }}>{count} note{count > 1 ? "s" : ""}</div>
+                  <div>
+                    <div className="gp-rv">{avg}<span style={{ fontSize: 15, color: "rgba(255,255,255,.4)" }}>/10</span></div>
+                    <div className="gp-rl">JoystickLog · {count} note{count > 1 ? "s" : ""}</div>
                   </div>
                 )}
                 {igdbRating && (
-                  <div className="rating-box">
-                    <div className="rating-val" style={{ color: "#ffd166" }}>{igdbRating}</div>
-                    <div className="rating-lbl">IGDB</div>
-                    {game.total_rating_count && (
-                      <div style={{ fontSize: 10, color: "rgba(255,255,255,.2)", marginTop: 4 }}>{game.total_rating_count} votes</div>
-                    )}
+                  <div>
+                    <div className="gp-rv">{igdbRating}<span style={{ fontSize: 15, color: "rgba(255,255,255,.4)" }}>/100</span></div>
+                    <div className="gp-rl">IGDB{game.total_rating_count ? ` · ${game.total_rating_count} votes` : ""}</div>
                   </div>
                 )}
               </div>
+            )}
 
-              <a href={`/?game=${igdbId}`} className="cta">
-                Voir les avis →
-              </a>
-            </div>
+            <Link href={`/?game=${igdbId}`} className="gp-cta">
+              Noter ce jeu
+            </Link>
           </div>
-
-          {game.summary && (
-            <>
-              <div className="divider" />
-              <div className="section-title">À propos</div>
-              <p className="summary">{game.summary}</p>
-            </>
-          )}
-
-          {platforms.length > 0 && (
-            <>
-              <div className="section-title">Plateformes</div>
-              <div className="platforms">
-                {platforms.map(p => <span key={p} className="platform">{p}</span>)}
-              </div>
-            </>
-          )}
         </div>
-      </body>
-    </html>
+
+        {game.summary && (
+          <>
+            <div className="gp-sep" />
+            <h2 className="gp-h2">À propos</h2>
+            <p className="gp-summary">{game.summary}</p>
+          </>
+        )}
+
+        {platforms.length > 0 && (
+          <>
+            <h2 className="gp-h2">Plateformes</h2>
+            <div className="gp-chips">
+              {platforms.map(p => <span key={p} className="gp-chip">{p}</span>)}
+            </div>
+          </>
+        )}
+      </main>
+    </>
   );
 }

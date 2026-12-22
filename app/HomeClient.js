@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useRef, useMemo, memo } from "react";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -36,10 +37,10 @@ const ALL_TAGS = ["Open World","RPG","Action","Aventure","Platformer","Roguelike
 const gameSlug = (g) => "/game/" + g.id + "-" + (g.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const STATUS_CONFIG = {
-  wishlist:  { label: "Envie de jouer", icon: "🔖", color: "#a78bfa" },
-  playing:   { label: "En cours",       icon: "🎮", color: "#ff6b35" },
-  completed: { label: "Terminé",        icon: "🏆", color: "#ffd166" },
-  dropped:   { label: "Abandonné",      icon: "💀", color: "#f87171" },
+  wishlist:  { label: "Envie de jouer", icon: "+", color: "#a78bfa" },
+  playing:   { label: "En cours",       icon: "▶", color: "#ff6b35" },
+  completed: { label: "Terminé",        icon: "✓", color: "#7dd3a0" },
+  dropped:   { label: "Abandonné",      icon: "✕", color: "#f87171" },
 };
 
 const RATING_LABELS = {
@@ -73,8 +74,8 @@ const TRANSLATIONS = {
     badge:"Votre journal JoystickLog",
     heroRate:"Notez", heroCritic:"Critiquez", heroShare:"Partagez",
     heroTagline:"De la Game Boy à la PS5, chaque jeu a marqué ta vie — fait par un gamer, pour les gamers.",
-    heroDesc:"Des millions de jeux, une seule app pour cataloguer ton histoire gaming. De la Game Boy à la PS5.",
-    startFree:"Commencer gratuitement →", exploreGames:"Explorer les jeux",
+    heroTitle:"Tous les jeux auxquels tu as joué, au même endroit.", heroDesc:"Note tes jeux, écris ce que tu en as pensé et garde une trace de ta ludothèque — de la Game Boy à la PS5.",
+    startFree:"Créer mon journal", exploreGames:"Parcourir les jeux",
     igdbGames:"Jeux IGDB", free:"Gratuit", myRatings:"Mes notes", myList:"Ma liste",
     topRated:"Les mieux notés", topGames:"Top jeux", exploreAll:"Tout explorer →", loadError:"Chargement impossible.",
     scrollHint:"Défiler",
@@ -89,7 +90,7 @@ const TRANSLATIONS = {
     gamesRated:"Jeux notés", inMyList:"Dans ma liste", wantToPlay:"Envie de jouer", avgRating:"Note moyenne",
     wishlistSection:"Envie de jouer", collection:"Collection",
     noRated:"Aucun jeu noté", startExplore:"Commence à explorer et noter des jeux", exploreArrow:"Explorer les jeux →",
-    welcomeBack:"Bon retour 👋", joinJoystickLog:"Rejoindre JoystickLog",
+    welcomeBack:"Bon retour", joinJoystickLog:"Rejoindre JoystickLog",
     accessCollection:"Accède à ta collection", freeForever:"Gratuit, pour toujours",
     loginTab:"Connexion", signupTab:"Inscription",
     usernamePlaceholder:"Nom d'utilisateur", passwordPlaceholder:"Mot de passe (6 min)",
@@ -148,8 +149,8 @@ const TRANSLATIONS = {
     badge:"Your JoystickLog",
     heroRate:"Rate", heroCritic:"Review", heroShare:"Share",
     heroTagline:"From Game Boy to PS5, every game left its mark — made by a gamer, for gamers.",
-    heroDesc:"Millions of games, one app to catalog your gaming history. From Game Boy to PS5.",
-    startFree:"Get started for free →", exploreGames:"Explore games",
+    heroTitle:"Every game you've played, in one place.", heroDesc:"Rate your games, write down what you thought and keep track of your backlog — from Game Boy to PS5.",
+    startFree:"Start my log", exploreGames:"Browse games",
     igdbGames:"IGDB Games", free:"Free", myRatings:"My ratings", myList:"My list",
     topRated:"Top rated", topGames:"Top games", exploreAll:"Explore all →", loadError:"Failed to load.",
     scrollHint:"Scroll",
@@ -164,7 +165,7 @@ const TRANSLATIONS = {
     gamesRated:"Games rated", inMyList:"In my list", wantToPlay:"Want to play", avgRating:"Avg rating",
     wishlistSection:"Want to play", collection:"Collection",
     noRated:"No games rated yet", startExplore:"Start exploring and rating games", exploreArrow:"Explore games →",
-    welcomeBack:"Welcome back 👋", joinJoystickLog:"Join JoystickLog",
+    welcomeBack:"Welcome back", joinJoystickLog:"Join JoystickLog",
     accessCollection:"Access your collection", freeForever:"Free, forever",
     loginTab:"Login", signupTab:"Sign up",
     usernamePlaceholder:"Username", passwordPlaceholder:"Password (6 min)",
@@ -223,8 +224,8 @@ const TRANSLATIONS = {
     badge:"Dein Gaming-Tagebuch",
     heroRate:"Bewerten", heroCritic:"Rezensieren", heroShare:"Teilen",
     heroTagline:"Von Game Boy bis PS5 — jedes Spiel hat eine Spur hinterlassen. Gemacht von einem Gamer, für Gamer.",
-    heroDesc:"Millionen Spiele, eine App für deine Gaming-Geschichte. Von Game Boy bis PS5.",
-    startFree:"Kostenlos starten →", exploreGames:"Spiele entdecken",
+    heroTitle:"Jedes Spiel, das du gespielt hast – an einem Ort.", heroDesc:"Bewerte deine Spiele, halte fest, was du davon hältst, und behalte deinen Backlog im Blick – von Game Boy bis PS5.",
+    startFree:"Mein Tagebuch starten", exploreGames:"Spiele durchsuchen",
     igdbGames:"IGDB-Spiele", free:"Kostenlos", myRatings:"Meine Bewertungen", myList:"Meine Liste",
     topRated:"Am besten bewertet", topGames:"Top Spiele", exploreAll:"Alle anzeigen →", loadError:"Laden fehlgeschlagen.",
     scrollHint:"Scrollen",
@@ -238,7 +239,7 @@ const TRANSLATIONS = {
     gamesRated:"Bewertete Spiele", inMyList:"In meiner Liste", wantToPlay:"Möchte spielen", avgRating:"Durchschnitt",
     wishlistSection:"Möchte spielen", collection:"Sammlung",
     noRated:"Noch keine Spiele bewertet", startExplore:"Entdecke und bewerte Spiele", exploreArrow:"Spiele entdecken →",
-    welcomeBack:"Willkommen zurück 👋", joinJoystickLog:"JoystickLog beitreten",
+    welcomeBack:"Willkommen zurück", joinJoystickLog:"JoystickLog beitreten",
     accessCollection:"Zugriff auf deine Sammlung", freeForever:"Kostenlos, für immer",
     loginTab:"Anmelden", signupTab:"Registrieren",
     usernamePlaceholder:"Benutzername", passwordPlaceholder:"Passwort (min. 6)",
@@ -291,8 +292,8 @@ const TRANSLATIONS = {
     badge:"Tu diario gamer",
     heroRate:"Valora", heroCritic:"Critica", heroShare:"Comparte",
     heroTagline:"De Game Boy a PS5, cada juego dejó su huella — hecho por un gamer, para gamers.",
-    heroDesc:"Millones de juegos, una app para catalogar tu historia gamer. De Game Boy a PS5.",
-    startFree:"Empezar gratis →", exploreGames:"Explorar juegos",
+    heroTitle:"Todos los juegos que has jugado, en un solo lugar.", heroDesc:"Puntúa tus juegos, escribe lo que te parecieron y lleva el control de tu colección, de Game Boy a PS5.",
+    startFree:"Crear mi diario", exploreGames:"Ver juegos",
     igdbGames:"Juegos IGDB", free:"Gratis", myRatings:"Mis valoraciones", myList:"Mi lista",
     topRated:"Mejor valorados", topGames:"Top juegos", exploreAll:"Explorar todo →", loadError:"Error al cargar.",
     scrollHint:"Desplazar",
@@ -306,7 +307,7 @@ const TRANSLATIONS = {
     gamesRated:"Juegos valorados", inMyList:"En mi lista", wantToPlay:"Quiero jugar", avgRating:"Nota media",
     wishlistSection:"Quiero jugar", collection:"Colección",
     noRated:"Sin juegos valorados", startExplore:"Empieza a explorar y valorar juegos", exploreArrow:"Explorar juegos →",
-    welcomeBack:"Bienvenido de vuelta 👋", joinJoystickLog:"Unirse a JoystickLog",
+    welcomeBack:"Bienvenido de vuelta", joinJoystickLog:"Unirse a JoystickLog",
     accessCollection:"Accede a tu colección", freeForever:"Gratis, para siempre",
     loginTab:"Iniciar sesión", signupTab:"Registrarse",
     usernamePlaceholder:"Nombre de usuario", passwordPlaceholder:"Contraseña (mín. 6)",
@@ -359,8 +360,8 @@ const TRANSLATIONS = {
     badge:"Seu diário gamer",
     heroRate:"Avalie", heroCritic:"Critique", heroShare:"Compartilhe",
     heroTagline:"Do Game Boy ao PS5, cada jogo deixou sua marca — feito por um gamer, para gamers.",
-    heroDesc:"Milhões de jogos, um app para catalogar sua história gamer. Do Game Boy ao PS5.",
-    startFree:"Começar gratuitamente →", exploreGames:"Explorar jogos",
+    heroTitle:"Todos os jogos que você já jogou, num só lugar.", heroDesc:"Avalie seus jogos, escreva o que achou e acompanhe sua coleção — do Game Boy ao PS5.",
+    startFree:"Criar meu diário", exploreGames:"Ver jogos",
     igdbGames:"Jogos IGDB", free:"Grátis", myRatings:"Minhas notas", myList:"Minha lista",
     topRated:"Mais bem avaliados", topGames:"Top jogos", exploreAll:"Explorar tudo →", loadError:"Falha ao carregar.",
     scrollHint:"Rolar",
@@ -374,7 +375,7 @@ const TRANSLATIONS = {
     gamesRated:"Jogos avaliados", inMyList:"Na minha lista", wantToPlay:"Quero jogar", avgRating:"Nota média",
     wishlistSection:"Quero jogar", collection:"Coleção",
     noRated:"Nenhum jogo avaliado", startExplore:"Comece a explorar e avaliar jogos", exploreArrow:"Explorar jogos →",
-    welcomeBack:"Bem-vindo de volta 👋", joinJoystickLog:"Entrar no JoystickLog",
+    welcomeBack:"Bem-vindo de volta", joinJoystickLog:"Entrar no JoystickLog",
     accessCollection:"Acesse sua coleção", freeForever:"Grátis, para sempre",
     loginTab:"Entrar", signupTab:"Cadastrar",
     usernamePlaceholder:"Nome de usuário", passwordPlaceholder:"Senha (mín. 6)",
@@ -480,223 +481,186 @@ const PLATFORM_IDS = {
 
 /* ── CSS ─────────────────────────────────────────────────── */
 const CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
   :root{
-    --c-bg:#09080e;--c-nav:rgba(6,5,5,.9);--c-modal:#131020;
-    --c-input:rgba(255,255,255,.03);--c-el:rgba(255,255,255,.018);
-    --c-text:#ddd8d2;--c-text-2:rgba(255,255,255,.55);--c-text-3:rgba(255,255,255,.32);--c-text-4:rgba(255,255,255,.18);
-    --c-border:rgba(255,255,255,.065);--c-border-s:rgba(255,255,255,.048);
-    --c-card-a:#131020;--c-card-b:#0e0c18;--c-skel-a:#0f0d18;--c-skel-b:#1a1726;
+    --c-bg:#0c0b10;--c-nav:rgba(12,11,16,.94);--c-modal:#16141c;
+    --c-input:rgba(255,255,255,.04);--c-el:rgba(255,255,255,.025);
+    --c-text:#e4e0da;--c-text-2:rgba(255,255,255,.62);--c-text-3:rgba(255,255,255,.42);--c-text-4:rgba(255,255,255,.24);
+    --c-border:rgba(255,255,255,.08);--c-border-s:rgba(255,255,255,.06);
+    --c-card-a:#16141c;--c-card-b:#121017;--c-skel-a:#141219;--c-skel-b:#1c1a22;
+    --ease:cubic-bezier(.2,.7,.2,1);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
-  body{background:var(--c-bg);color:var(--c-text);font-family:'Plus Jakarta Sans',sans-serif;}
-  ::-webkit-scrollbar{width:5px;}
+  body{background:var(--c-bg);color:var(--c-text);font-family:var(--f-body);}
+  ::selection{background:rgba(255,107,53,.35);color:#fff;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff6b35,#7a2800);border-radius:99px;}
-  textarea,input,button{font-family:'Space Grotesk',sans-serif;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px;border:2px solid var(--c-bg);}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);}
+  textarea,input,button{font-family:var(--f-ui);}
+  img{-webkit-user-drag:none;}
 
-  @keyframes fadeUp   {from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+  /* Display font: slightly condensed Archivo for headings */
+  h1,h2,h3,.section-title,[style*="--f-display"]{font-stretch:88%;}
+
+  @keyframes fadeUp   {from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes slideUp  {from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
   @keyframes fadeIn   {from{opacity:0;}to{opacity:1;}}
-  @keyframes scaleIn  {from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
-  @keyframes pulse    {0%,100%{opacity:.3;}50%{opacity:1;}}
+  @keyframes scaleIn  {from{opacity:0;transform:scale(.97);}to{opacity:1;transform:none;}}
+  @keyframes pulse    {0%,100%{opacity:.4;}50%{opacity:1;}}
   @keyframes spin     {to{transform:rotate(360deg);}}
   @keyframes shimmer  {from{background-position:-700px 0;}to{background-position:700px 0;}}
-  @keyframes shine    {from{left:-80%;}to{left:130%;}}
-  @keyframes float    {0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
-  @keyframes bgDrift  {0%{transform:translateY(0);}33%{transform:translateY(-18px);}66%{transform:translateY(10px);}100%{transform:translateY(0);}}
-  @keyframes jacketDrift{0%{transform:translateY(0) rotate(var(--rot));}50%{transform:translateY(-14px) rotate(var(--rot));}100%{transform:translateY(0) rotate(var(--rot));}}
-  @keyframes marquee  {from{transform:translateX(0);}to{transform:translateX(-50%);}}
-  @keyframes marqueeR {from{transform:translateX(-50%);}to{transform:translateX(0);}}
-  @keyframes gradText {0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
-  @keyframes bounceY  {0%,100%{transform:translateX(-50%) translateY(0);}60%{transform:translateX(-50%) translateY(8px);}}
-  @keyframes popIn    {from{transform:scale(0) rotate(-12deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
-  @keyframes revealLine{from{transform:scaleX(0);}to{transform:scaleX(1);}}
-  @keyframes gradientShift{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
-  @keyframes joystickTilt{0%,100%{transform:rotate(0deg);}25%{transform:rotate(18deg);}75%{transform:rotate(-18deg);}}
-  .jacket-item,.cover-bg-item{will-change:transform;transform:translateZ(0);}
-  @media (prefers-reduced-motion: reduce) {
-    .jacket-item,.cover-bg-item,.hf1,.hf2,.hf3{animation:none!important;}
-  }
-  @media (max-width: 768px) {
-    .jacket-item{display:none!important;}
-    .cover-bg-item img{filter:none!important;}
-    .cover-bg-item{animation:none!important;}
-    .grad-text{animation:none!important;background-position:0% 50%;}
-    .marquee-track{animation-duration:120s!important;}
-    .marquee-track-r{animation-duration:140s!important;}
-    .btn::after{animation:none!important;}
+  @keyframes popIn    {from{transform:scale(.6);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes joystickTilt{0%,100%{transform:rotate(0deg);}25%{transform:rotate(14deg);}75%{transform:rotate(-14deg);}}
+
+  .fu,.fu2,.fu3,.fu4{animation:fadeUp .35s var(--ease) both;}
+  .fi{animation:fadeIn .3s ease both;}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
   }
 
-  .fu  {animation:fadeUp .65s cubic-bezier(.22,1,.36,1) both;}
-  .fu2 {animation:fadeUp .65s .12s cubic-bezier(.22,1,.36,1) both;}
-  .fu3 {animation:fadeUp .65s .22s cubic-bezier(.22,1,.36,1) both;}
-  .fu4 {animation:fadeUp .65s .34s cubic-bezier(.22,1,.36,1) both;}
-  .fi  {animation:fadeIn .45s ease both;}
-  .hf1{animation:float 5.2s ease-in-out infinite;}
-  .hf2{animation:float 6.1s ease-in-out infinite .9s;}
-  .hf3{animation:float 5.7s ease-in-out infinite 1.7s;}
-
-  /* ── Cards ──────────────────────────────────────── */
+  /* ── Cards ── */
   .card{
-    cursor:pointer;border-radius:18px;overflow:hidden;
-    background:linear-gradient(160deg,var(--c-card-a) 0%,var(--c-card-b) 100%);
+    cursor:pointer;border-radius:10px;overflow:hidden;
+    background:var(--c-card-a);
     border:1px solid var(--c-border-s);
-    transition:transform .42s cubic-bezier(.34,1.4,.64,1),box-shadow .42s,border-color .3s;
+    transition:transform .2s var(--ease),border-color .2s;
     position:relative;
   }
-  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ff6b35 30%,#ffd166 70%,transparent);opacity:0;transition:opacity .35s;z-index:4;}
-  .card::after{content:'';position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.055) 0%,transparent 42%);opacity:0;transition:opacity .35s;z-index:1;pointer-events:none;border-radius:18px;}
-  .card:hover{transform:translateY(-14px) scale(1.035);border-color:rgba(255,107,53,.3);box-shadow:0 48px 100px rgba(0,0,0,.82),0 0 0 1px rgba(255,107,53,.08),0 0 80px rgba(255,107,53,.07);}
-  .card:hover::before,.card:hover::after{opacity:1;}
-  .card img{transition:transform .7s cubic-bezier(.4,0,.2,1),filter .35s;}
-  .card:hover img{transform:scale(1.09);filter:brightness(1.09) saturate(1.18);}
-  .card-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(0,0,0,.6) 0%,transparent 70%);opacity:0;transition:opacity .3s;z-index:2;}
-  .card:hover .card-play{opacity:1;}
-  .play-btn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:1.5px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:16px;transform:scale(.62);transition:transform .36s cubic-bezier(.34,1.4,.64,1),background .22s;}
-  .card:hover .play-btn{transform:scale(1);}
-  .play-btn:hover{background:rgba(255,107,53,.22)!important;border-color:rgba(255,107,53,.55)!important;}
+  .card img{transition:transform .4s var(--ease);}
+  @media (hover:hover){
+    .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18);}
+    .card:hover img{transform:scale(1.03);}
+    .card:hover .card-play{opacity:1;}
+    .card:hover .play-btn{transform:none;}
+  }
+  .card:active{transform:translateY(-1px);}
+  .card-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);opacity:0;transition:opacity .2s;z-index:2;}
+  .play-btn{width:44px;height:44px;border-radius:50%;background:rgba(12,11,16,.8);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transform:scale(.9);transition:transform .2s var(--ease),background .15s;}
+  .play-btn:hover{background:var(--accent)!important;border-color:var(--accent)!important;}
 
-  .row{background:var(--c-el);border:1px solid var(--c-border-s);border-radius:14px;transition:background .22s,border-color .22s,transform .22s;cursor:pointer;}
-  .row:hover{background:rgba(255,107,53,.05);border-color:rgba(255,107,53,.2);transform:translateX(6px);}
+  .row{background:var(--c-el);border:1px solid var(--c-border-s);border-radius:10px;transition:background .15s,border-color .15s;cursor:pointer;}
+  .row:hover{background:rgba(255,255,255,.045);border-color:var(--c-border);}
 
-  /* ── Buttons ────────────────────────────────────── */
-  .btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff6b35 0%,#ff9040 50%,#ffd166 100%);background-size:200% 100%;color:#130600;border:none;border-radius:13px;padding:12px 28px;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,box-shadow .25s,background-position .45s;letter-spacing:.3px;box-shadow:0 4px 32px rgba(255,107,53,.35);}
-  .btn::after{content:'';position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);animation:shine 3s infinite;}
-  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 52px rgba(255,107,53,.54);background-position:100% 0;}
-  .btn:active{transform:translateY(0);}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
-  .btn:disabled::after{display:none;}
-  .btn-ghost{background:transparent;border:1px solid var(--c-border);color:var(--c-text-3);cursor:pointer;border-radius:13px;padding:12px 24px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;transition:all .22s;display:inline-flex;align-items:center;}
-  .btn-ghost:hover{border-color:var(--c-text-2);color:var(--c-text);background:var(--c-el);}
+  /* ── Buttons ── */
+  .btn{background:var(--accent);color:#160800;border:none;border-radius:8px;padding:12px 24px;font-family:var(--f-ui);font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,transform .1s;}
+  .btn:hover{background:#ff7d4d;}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-ghost{background:transparent;border:1px solid var(--c-border);color:var(--c-text-2);cursor:pointer;border-radius:8px;padding:12px 22px;font-family:var(--f-ui);font-weight:600;font-size:14px;transition:border-color .15s,color .15s,background .15s;display:inline-flex;align-items:center;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.25);color:var(--c-text);}
 
-  /* ── Inputs ─────────────────────────────────────── */
-  .inp{background:var(--c-input);border:1px solid var(--c-border);border-radius:13px;color:var(--c-text);padding:13px 17px;font-size:14px;width:100%;outline:none;transition:border-color .22s,background .22s,box-shadow .22s;}
-  .inp:focus{border-color:rgba(255,107,53,.55);background:var(--c-input);box-shadow:0 0 0 3px rgba(255,107,53,.1);}
+  /* ── Inputs ── */
+  .inp{background:var(--c-input);border:1px solid var(--c-border);border-radius:8px;color:var(--c-text);padding:12px 14px;font-size:14px;width:100%;outline:none;transition:border-color .15s;}
+  .inp:focus{border-color:rgba(255,107,53,.6);}
   .inp::placeholder{color:var(--c-text-4);}
 
-  /* ── Skeleton ───────────────────────────────────── */
-  .skel{background:linear-gradient(90deg,var(--c-skel-a) 25%,var(--c-skel-b) 50%,var(--c-skel-a) 75%);background-size:700px 100%;animation:shimmer 2.2s infinite;border-radius:10px;}
+  /* ── Skeleton ── */
+  .skel{background:linear-gradient(90deg,var(--c-skel-a) 25%,var(--c-skel-b) 50%,var(--c-skel-a) 75%);background-size:700px 100%;animation:shimmer 1.6s linear infinite;border-radius:8px;}
 
-  /* ── Nav ────────────────────────────────────────── */
-  .nav-btn{background:transparent;border:none;padding:9px 20px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:color .2s;color:var(--c-text-3);letter-spacing:.2px;position:relative;}
-  .nav-btn::after{content:'';position:absolute;bottom:-2px;left:50%;right:50%;height:2px;background:linear-gradient(90deg,#ff6b35,#ffd166);border-radius:2px;transition:left .28s cubic-bezier(.4,0,.2,1),right .28s cubic-bezier(.4,0,.2,1),opacity .2s;opacity:0;}
-  .nav-btn:hover{color:var(--c-text-2);}
+  /* ── Nav ── */
+  .nav-btn{background:transparent;border:none;padding:8px 14px;font-family:var(--f-ui);font-weight:600;font-size:14px;cursor:pointer;transition:color .15s;color:var(--c-text-3);position:relative;}
+  .nav-btn::after{content:'';position:absolute;bottom:-1px;left:14px;right:14px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .2s var(--ease);}
+  .nav-btn:hover{color:var(--c-text);}
   .nav-btn.active{color:var(--c-text);}
-  .nav-btn.active::after{left:20px;right:20px;opacity:1;}
+  .nav-btn.active::after{transform:scaleX(1);}
   .nav-center{display:flex;}
+  .nav-icon{width:34px;height:34px;border-radius:8px;background:transparent;border:1px solid var(--c-border);color:var(--c-text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s;}
+  .nav-icon:hover{color:var(--c-text);border-color:rgba(255,255,255,.22);}
 
-  /* ── Chips & Tags ───────────────────────────────── */
-  .chip{background:var(--c-el);border:1px solid var(--c-border);border-radius:99px;padding:5px 16px;font-size:12px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .22s;color:var(--c-text-3);white-space:nowrap;}
-  .chip:hover{border-color:rgba(255,107,53,.4);color:#ff6b35;background:rgba(255,107,53,.07);}
-  .chip.on{background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(255,209,102,.08));border-color:rgba(255,107,53,.44);color:#ffd166;box-shadow:0 0 20px rgba(255,107,53,.15);}
-  .tag{background:var(--c-el);border:1px solid var(--c-border);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .22s;color:var(--c-text-3);position:relative;overflow:hidden;}
-  .tag::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,53,.08),rgba(255,209,102,.04));opacity:0;transition:opacity .22s;}
-  .tag:hover{border-color:rgba(255,107,53,.32);color:#ff9a3c;transform:translateY(-2px);}
-  .tag:hover::after{opacity:1;}
-  .tag.on{background:linear-gradient(135deg,rgba(255,107,53,.13),rgba(255,209,102,.07));border-color:rgba(255,107,53,.44);color:#ffd166;box-shadow:0 4px 24px rgba(255,107,53,.1),inset 0 1px 0 rgba(255,255,255,.07);}
-  .tag.on::after{opacity:1;}
+  /* ── Chips & Tags ── */
+  .chip{background:transparent;border:1px solid var(--c-border);border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;font-family:var(--f-ui);cursor:pointer;transition:border-color .15s,color .15s,background .15s;color:var(--c-text-3);white-space:nowrap;}
+  .chip:hover{border-color:rgba(255,255,255,.22);color:var(--c-text);}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#160800;}
+  .tag{background:transparent;border:1px solid var(--c-border);border-radius:6px;padding:8px 14px;font-size:13px;font-weight:600;font-family:var(--f-ui);cursor:pointer;transition:border-color .15s,color .15s,background .15s;color:var(--c-text-2);}
+  .tag:hover{border-color:rgba(255,255,255,.24);color:var(--c-text);}
+  .tag.on{background:rgba(255,107,53,.14);border-color:rgba(255,107,53,.6);color:#ffb08f;}
 
-  .spin{width:18px;height:18px;border:2px solid rgba(255,107,53,.14);border-top-color:#ff6b35;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
-  .status-btn{border:none;border-radius:12px;padding:9px 17px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:6px;letter-spacing:.1px;}
-  .status-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.35);}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+  .status-btn{border:none;border-radius:8px;padding:9px 15px;font-family:var(--f-ui);font-weight:600;font-size:13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;display:flex;align-items:center;gap:6px;}
 
-  /* ── Section headers ────────────────────────────── */
-  .section-label{font-size:10px;color:rgba(255,107,53,.6);font-weight:700;font-family:'Space Grotesk',sans-serif;letter-spacing:3.5px;text-transform:uppercase;margin-bottom:8px;}
-  .section-title{font-family:'Syne',sans-serif;font-weight:800;font-size:34px;color:var(--c-text);letter-spacing:-1.2px;line-height:1.02;}
+  /* ── Section headers ── */
+  .section-label{font-size:13px;color:var(--c-text-3);font-weight:500;font-family:var(--f-ui);margin-bottom:6px;}
+  .section-title{font-family:var(--f-display);font-weight:800;font-size:32px;color:var(--c-text);letter-spacing:-.5px;line-height:1.05;}
   .sect-h{display:flex;align-items:center;gap:14px;}
-  .sect-h::before{content:'';width:3px;height:26px;background:linear-gradient(to bottom,#ff6b35,#ffd166);border-radius:99px;flex-shrink:0;box-shadow:0 0 14px rgba(255,107,53,.55);}
 
-  /* ── Horizontal scroll cards ─────────────────────── */
-  .hcard{flex-shrink:0;width:152px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.4,.64,1);}
-  .hcard:hover{transform:translateY(-8px);}
-  .hcard-img{border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:rgba(255,255,255,.04);margin-bottom:10px;box-shadow:0 10px 32px rgba(0,0,0,.55);position:relative;}
-  .hcard:hover .hcard-img{box-shadow:0 22px 56px rgba(0,0,0,.75),0 0 24px rgba(255,107,53,.1);}
+  /* ── Horizontal scroll cards ── */
+  .hscroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  .hscroll::-webkit-scrollbar{display:none;}
+  .hcard{flex-shrink:0;width:148px;cursor:pointer;scroll-snap-align:start;}
+  .hcard-img{border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:rgba(255,255,255,.04);margin-bottom:9px;position:relative;border:1px solid var(--c-border-s);transition:border-color .2s,transform .2s var(--ease);}
+  @media (hover:hover){.hcard:hover .hcard-img{border-color:rgba(255,255,255,.2);transform:translateY(-3px);}}
+  .hs-arrow{position:absolute;top:38%;transform:translateY(-50%);z-index:10;width:34px;height:34px;border-radius:50%;background:#1a1820;border:1px solid var(--c-border);color:var(--c-text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s,opacity .15s;}
+  .hs-arrow:hover{border-color:rgba(255,255,255,.3);color:#fff;}
+  @media (hover:none){.hs-arrow{display:none!important;}}
 
-  /* ── Section divider ─────────────────────────────── */
-  .sect-divider{height:1px;background:linear-gradient(90deg,transparent,var(--c-border) 20%,var(--c-border) 80%,transparent);margin:64px 0;}
+  /* ── Section divider ── */
+  .sect-divider{height:1px;background:var(--c-border-s);margin:56px 0;}
 
-  /* ── Gradient text ──────────────────────────────── */
-  .grad-text{background:linear-gradient(135deg,#fff 0%,#ff6b35 38%,#ffd166 72%,#ffe5a0 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradText 5s ease infinite;}
-  @keyframes gradText{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+  /* ── Accent word (was animated gradient) ── */
+  .grad-text{color:var(--accent);}
 
-  /* ── Marquee ────────────────────────────────────── */
-  .marquee-wrap{overflow:hidden;white-space:nowrap;}
-  .marquee-track{display:inline-flex;gap:28px;animation:marquee 80s linear infinite;will-change:transform;}
-  .marquee-track-r{display:inline-flex;gap:28px;animation:marqueeR 95s linear infinite;will-change:transform;}
-  .marquee-wrap:hover .marquee-track,.marquee-wrap:hover .marquee-track-r{animation-play-state:paused;}
-
-  /* ── Cinematic game page ────────────────────────── */
+  /* ── Cinematic game page ── */
   .cinematic-hero{position:relative;height:100vh;min-height:620px;overflow:hidden;display:flex;align-items:flex-end;}
-  .cinematic-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.3) saturate(1.5);transform:scale(1.05);transition:transform 8s ease;}
-  .cinematic-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(9,8,14,1) 0%,rgba(9,8,14,.82) 35%,rgba(9,8,14,.08) 72%,transparent 100%);}
-  .cinematic-overlay-2{position:absolute;inset:0;background:linear-gradient(to right,rgba(9,8,14,.92) 0%,rgba(9,8,14,.12) 60%,transparent 100%);}
+  .cinematic-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.32);transform:scale(1.03);transition:transform 6s ease;}
+  .cinematic-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--c-bg) 0%,rgba(12,11,16,.8) 35%,rgba(12,11,16,.1) 72%,transparent 100%);}
+  .cinematic-overlay-2{position:absolute;inset:0;background:linear-gradient(to right,rgba(12,11,16,.9) 0%,rgba(12,11,16,.1) 60%,transparent 100%);}
   .yt-bg-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
-  .yt-bg-wrap iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:none;opacity:.62;}
+  .yt-bg-wrap iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:none;opacity:.6;}
 
-  /* ── Stat cards ─────────────────────────────────── */
-  .stat-card{background:var(--c-el);border:1px solid var(--c-border-s);border-radius:18px;padding:22px 26px;min-width:120px;transition:all .28s;position:relative;overflow:hidden;}
-  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,53,.4),transparent);opacity:0;transition:opacity .28s;}
-  .stat-card:hover{background:rgba(255,107,53,.04);border-color:rgba(255,107,53,.15);transform:translateY(-4px);box-shadow:0 20px 52px rgba(0,0,0,.15);}
-  .stat-card:hover::before{opacity:1;}
-  .stat-mini{background:var(--c-el);border:1px solid var(--c-border-s);border-radius:16px;padding:18px 22px;text-align:center;transition:all .26s;cursor:default;}
-  .stat-mini:hover{background:rgba(255,107,53,.06);border-color:rgba(255,107,53,.2);transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.12);}
+  /* ── Stat cards ── */
+  .stat-card{background:var(--c-el);border:1px solid var(--c-border-s);border-radius:10px;padding:20px 22px;min-width:120px;}
+  .stat-mini{padding:2px 0;text-align:left;cursor:default;}
 
-  /* ── Profile ────────────────────────────────────── */
-  .profile-banner{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,rgba(255,107,53,.07) 0%,rgba(255,209,102,.03) 50%,rgba(167,139,250,.04) 100%);border:1px solid rgba(255,255,255,.07);padding:34px 30px 30px;}
-  .profile-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ff6b35,#ffd166 55%,#a78bfa);}
-  .bounce{animation:bounceY 2s ease-in-out infinite;}
-  .glass-panel{background:var(--c-el);border:1px solid var(--c-border);border-radius:22px;backdrop-filter:blur(14px);}
+  /* ── Profile ── */
+  .profile-banner{position:relative;border-radius:12px;overflow:hidden;background:var(--c-el);border:1px solid var(--c-border-s);padding:28px 26px;}
+  .glass-panel{background:var(--c-el);border:1px solid var(--c-border);border-radius:12px;}
   .gp-grid{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:start;}
 
-  /* ── Activity feed ──────────────────────────────── */
-  .activity-item{display:flex;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--c-border-s);background:var(--c-el);transition:all .22s;cursor:pointer;}
-  .activity-item:hover{background:rgba(255,107,53,.04);border-color:rgba(255,107,53,.15);transform:translateX(4px);}
+  /* ── Activity feed ── */
+  .activity-item{display:flex;gap:14px;padding:14px;border-radius:10px;border:1px solid var(--c-border-s);background:var(--c-el);transition:background .15s,border-color .15s;cursor:pointer;}
+  .activity-item:hover{background:rgba(255,255,255,.045);border-color:var(--c-border);}
 
   @media(max-width:900px){.gp-grid{grid-template-columns:1fr!important;}}
 
-  /* ── Footer ──────────────────────────────────────────────── */
-  .site-footer{border-top:1px solid var(--c-border);padding:48px 0 40px;margin-top:80px;}
-  .site-footer a,.site-footer button{color:var(--c-text-3);background:none;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.2px;text-decoration:none;transition:color .18s;padding:0;}
+  /* ── Footer ── */
+  .site-footer{border-top:1px solid var(--c-border-s);padding:40px 0 36px;margin-top:80px;}
+  .site-footer a,.site-footer button{color:var(--c-text-3);background:none;border:none;cursor:pointer;font-family:var(--f-ui);font-size:13px;font-weight:500;text-decoration:none;transition:color .15s;padding:0;}
   .site-footer a:hover,.site-footer button:hover{color:var(--c-text);}
-  .legal-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
-  .legal-modal{background:var(--c-modal);border:1px solid var(--c-border);border-radius:22px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;padding:36px 38px;}
+  .legal-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease;}
+  .legal-modal{background:var(--c-modal);border:1px solid var(--c-border);border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;padding:32px 34px;}
   @media(max-width:640px){.site-footer{margin-bottom:80px;}.legal-modal{padding:24px 20px;}}
 
-  /* ── Mobile bottom nav ───────────────────────────────────── */
-  .mob-nav-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--c-nav);backdrop-filter:blur(28px) saturate(180%);border-top:1px solid var(--c-border);padding-bottom:env(safe-area-inset-bottom,0);}
-  .mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:8px 4px;color:var(--c-text-3);transition:color .18s;font-family:'Space Grotesk',sans-serif;}
-  .mob-nav-btn.active{color:#ff6b35;}
+  /* ── Mobile bottom nav ── */
+  .mob-nav-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(12,11,16,.97);border-top:1px solid var(--c-border);padding-bottom:env(safe-area-inset-bottom,0);}
+  .mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:9px 4px 8px;color:var(--c-text-3);transition:color .15s;font-family:var(--f-ui);}
+  .mob-nav-btn.active{color:var(--accent);}
   .mob-nav-btn svg{display:block;margin-bottom:1px;}
-  .mob-nav-btn span{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+  .mob-nav-btn span{font-size:11px;font-weight:600;}
 
   @media(max-width:768px){
     .hide-m{display:none!important;}
     .g2{grid-template-columns:repeat(2,1fr)!important;}
-    /* ── Nav ── */
     .nav-center{display:none!important;}
-    .nav-btn{padding:8px 10px!important;font-size:12px!important;}
+    .nav-btn{padding:8px 10px!important;font-size:13px!important;}
     .mob-nav-bar{display:flex!important;}
-    .top-nav{padding:0 16px!important;height:58px!important;}
-    /* ── Layout ── */
-    .main-container{padding:0 14px 96px!important;}
-    /* ── Hero ── */
-    .hero-txt{padding:48px 5% 52px!important;}
-    .hero-h1{font-size:clamp(34px,9vw,60px)!important;letter-spacing:-1.5px!important;line-height:.9!important;}
+    .top-nav{padding:0 16px!important;height:56px!important;}
+    .main-container{padding:0 16px 96px!important;}
+    .hero-txt{padding:44px 20px 48px!important;}
+    .hero-h1{font-size:clamp(36px,10vw,56px)!important;letter-spacing:-1px!important;}
     .hero-btns{flex-direction:column!important;align-items:stretch!important;gap:10px!important;}
     .hero-btns>*{width:100%!important;text-align:center!important;justify-content:center!important;}
-    .hero-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin-top:28px!important;}
-    /* ── Cards grid ── */
+    .hero-stats{gap:22px!important;margin-top:32px!important;}
     .top-games-grid{grid-template-columns:1fr 1fr!important;}
     .top-games-grid>:first-child{grid-column:1/-1!important;}
-    /* ── Explore ── */
     .explore-hdr{flex-direction:column!important;align-items:stretch!important;}
     .explore-search{width:100%!important;}
     .explore-search input{width:100%!important;}
-    /* ── Misc ── */
-    .section-title{font-size:24px!important;}
-    .stat-mini{padding:12px 14px!important;}
+    .section-title{font-size:26px!important;}
+    .news-grid{grid-template-columns:1fr!important;}
   }
+  @media(min-width:769px) and (max-width:1000px){.news-grid{grid-template-columns:repeat(2,1fr)!important;}}
 `;
 
 /* ── RING ──────────────────────────────────────────────────── */
@@ -707,14 +671,13 @@ const Ring = ({ value, size = 52 }) => {
   const fill = value ? (value / 10) * circ : 0;
   return (
     <svg width={size} height={size} style={{ flexShrink: 0 }}>
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth={3} />
+      <circle cx={size/2} cy={size/2} r={r} fill="rgba(12,11,16,.82)" stroke="rgba(255,255,255,.1)" strokeWidth={3} />
       {value && <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={3}
         strokeDasharray={`${fill} ${circ}`} strokeLinecap="round"
-        transform={`rotate(-90 ${size/2} ${size/2})`}
-        style={{ filter:`drop-shadow(0 0 5px ${color}88)` }} />}
+        transform={`rotate(-90 ${size/2} ${size/2})`} />}
       <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central"
         fill={value ? color : "rgba(255,255,255,.2)"}
-        fontSize={size < 44 ? 10 : 12} fontWeight="800" fontFamily="'Syne',sans-serif">
+        fontSize={size < 44 ? 11 : 13} fontWeight="700" style={{ fontFamily:"var(--f-mono)" }}>
         {value || "—"}
       </text>
     </svg>
@@ -732,124 +695,58 @@ const Skel = () => (
   </div>
 );
 
-/* ── COVER BACKGROUND ────────────────────────────────────── */
-const BG_SLOTS = [
-  { top:'-12%',   left:'-16%',   size:380, rot:'-10deg', dur:'32s', delay:'0s'   },
-  { top:'4%',     right:'-15%',  size:340, rot:'7deg',   dur:'40s', delay:'-14s' },
-  { top:'38%',    left:'-10%',   size:300, rot:'5deg',   dur:'50s', delay:'-30s' },
-  { top:'33%',    right:'-10%',  size:280, rot:'-4deg',  dur:'38s', delay:'-18s' },
-  { bottom:'-8%', left:'-14%',   size:340, rot:'4deg',   dur:'36s', delay:'-22s' },
-  { bottom:'-10%',right:'-15%',  size:360, rot:'-6deg',  dur:'44s', delay:'-8s'  },
-];
-const CoverBackground = ({ covers }) => {
-  if (!covers?.length) return null;
-  return (
-    <div style={{ position:'fixed', inset:0, pointerEvents:'none', zIndex:0, overflow:'hidden', contain:'strict' }}>
-      {BG_SLOTS.map((p, i) => {
-        const src = covers[i % covers.length];
-        if (!src) return null;
-        const s = { position:'absolute', width:p.size, opacity:0.12, animation:`bgDrift ${p.dur} ease-in-out infinite ${p.delay}`, overflow:'hidden', borderRadius:24 };
-        if (p.top)    s.top    = p.top;
-        if (p.bottom) s.bottom = p.bottom;
-        if (p.left)   s.left   = p.left;
-        if (p.right)  s.right  = p.right;
-        return (
-          <div key={i} className="cover-bg-item" style={s}>
-            <img src={src} alt="" style={{ width:'100%', display:'block', borderRadius:24, transform:`rotate(${p.rot})`, filter:'blur(20px)' }} />
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
-/* ── JACKET WALL — visible covers floating in bg ─────────── */
-const JACKET_SLOTS = [
-  { top:'6%',    left:'1%',    w:78,  rot:'-9deg',  dur:'58s', delay:'0s'    },
-  { top:'38%',   left:'0.5%',  w:70,  rot:'5deg',   dur:'50s', delay:'-22s'  },
-  { top:'70%',   left:'1.5%',  w:74,  rot:'-5deg',  dur:'63s', delay:'-37s'  },
-  { top:'5%',    right:'1%',   w:76,  rot:'7deg',   dur:'52s', delay:'-10s'  },
-  { top:'40%',   right:'0.5%', w:72,  rot:'-6deg',  dur:'60s', delay:'-30s'  },
-  { top:'72%',   right:'1.5%', w:68,  rot:'4deg',   dur:'47s', delay:'-42s'  },
-];
-const JacketWall = ({ covers }) => {
-  if (!covers?.length) return null;
-  return (
-    <div style={{ position:'fixed', inset:0, pointerEvents:'none', zIndex:0, overflow:'hidden', contain:'strict' }}>
-      {JACKET_SLOTS.map((p, i) => {
-        const src = covers[i % covers.length];
-        if (!src) return null;
-        const s = {
-          position:'absolute', width:p.w,
-          opacity:0.14,
-          '--rot': p.rot,
-          animation:`jacketDrift ${p.dur} ease-in-out infinite ${p.delay}`,
-          transform:`rotate(${p.rot})`,
-        };
-        if (p.top)    s.top    = p.top;
-        if (p.bottom) s.bottom = p.bottom;
-        if (p.left)   s.left   = p.left;
-        if (p.right)  s.right  = p.right;
-        return (
-          <div key={i} className="jacket-item" style={s}>
-            <img src={src} alt="" style={{ width:'100%', display:'block', borderRadius:10, boxShadow:'0 8px 24px rgba(0,0,0,.6)' }} />
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+/* Let the browser handle ctrl/cmd/shift/middle clicks on game links (new tab etc.) */
+const isPlainClick = ev => ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
 
 /* ── HORIZONTAL SCROLL SECTION ───────────────────────────── */
-const HScrollSection = ({ games, onClick, accent = "#ff6b35", showDate = false }) => {
+const HScrollSection = ({ games, onClick, showDate = false }) => {
   const scrollRef = useRef(null);
+  const [edges, setEdges] = useState({ l: false, r: true });
+  const updateEdges = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const l = el.scrollLeft > 4;
+    const r = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges(p => (p.l === l && p.r === r ? p : { l, r }));
+  }, []);
+  useEffect(() => { updateEdges(); }, [games.length, updateEdges]);
   const scroll = dir => {
-    if (scrollRef.current) scrollRef.current.scrollBy({ left: dir * 480, behavior: "smooth" });
+    const el = scrollRef.current;
+    if (el) el.scrollBy({ left: dir * Math.max(300, el.clientWidth * 0.8), behavior: "smooth" });
   };
   return (
     <div style={{ position:"relative" }}>
-      {/* Arrow left */}
-      <button onClick={() => scroll(-1)} style={{ position:"absolute", left:-18, top:"38%", transform:"translateY(-50%)", zIndex:10, width:34, height:34, borderRadius:"50%", background:"rgba(15,12,24,.92)", border:"1px solid rgba(255,255,255,.12)", color:"rgba(255,255,255,.7)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 18px rgba(0,0,0,.6)", transition:"all .18s" }}
-        onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.5)";e.currentTarget.style.color="#ff6b35";}}
-        onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.12)";e.currentTarget.style.color="rgba(255,255,255,.7)";}}>
+      <button className="hs-arrow" aria-label="Précédent" onClick={() => scroll(-1)} style={{ left:-17, opacity: edges.l ? 1 : 0, pointerEvents: edges.l ? "auto" : "none" }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      {/* Scroll track */}
-      <div ref={scrollRef} style={{ display:"flex", gap:14, overflowX:"auto", paddingBottom:12, scrollbarWidth:"none", msOverflowStyle:"none" }}>
+      <div ref={scrollRef} className="hscroll" onScroll={updateEdges}>
         {games.map(g => (
           <a key={g.id} className="hcard" href={gameSlug(g)}
-            onClick={ev=>{ ev.preventDefault(); onClick(g); }}
-            onMouseDown={ev=>{ if(ev.button===1){ ev.preventDefault(); window.open(gameSlug(g),'_blank'); } }}
-            style={{ textDecoration:"none" }}>
+            onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(g); }}>
             <div className="hcard-img">
               {g.cover
-                ? <img src={g.cover} alt={g.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
-                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:32 }}>🎮</div>
+                ? <img src={g.cover} alt={g.title} loading="lazy" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--c-text-4)", fontSize:12, padding:10, textAlign:"center" }}>{g.title}</div>
               }
-              <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%)", pointerEvents:"none" }} />
-              {!showDate && g.rating && (
-                <div style={{ position:"absolute", bottom:8, left:8, background:"rgba(0,0,0,.6)", backdropFilter:"blur(8px)", borderRadius:6, padding:"2px 8px", fontSize:10, fontWeight:800, color:accent, fontFamily:"'Syne',sans-serif", border:`1px solid ${accent}44`, display:"flex", alignItems:"center", gap:4 }}>
-                  <span>★ {g.rating}</span>
-                  <span style={{ fontSize:8, color:"rgba(255,255,255,.35)", fontWeight:700, letterSpacing:.5 }}>IGDB</span>
+              {!showDate && (g.rating || g.avgRating) && (
+                <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:700, color:rc(g.rating || g.avgRating), fontFamily:"var(--f-mono)" }}>
+                  {g.rating || g.avgRating}
                 </div>
               )}
               {showDate && g.year && (
-                <div style={{ position:"absolute", bottom:8, left:8, background:"rgba(0,0,0,.6)", backdropFilter:"blur(8px)", borderRadius:6, padding:"2px 8px", fontSize:10, fontWeight:700, color:"rgba(255,255,255,.6)", fontFamily:"'Space Grotesk',sans-serif" }}>
+                <div style={{ position:"absolute", bottom:7, left:7, background:"rgba(12,11,16,.85)", borderRadius:4, padding:"2px 6px", fontSize:11, fontWeight:500, color:"rgba(255,255,255,.75)", fontFamily:"var(--f-mono)" }}>
                   {g.year}
                 </div>
               )}
             </div>
-            <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.82)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.35 }}>
-              {g.title.length>22?g.title.slice(0,22)+"…":g.title}
+            <div style={{ fontSize:13, fontWeight:600, color:"rgba(255,255,255,.88)", fontFamily:"var(--f-ui)", lineHeight:1.3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+              {g.title}
             </div>
-            {g.genre && <div style={{ fontSize:10, color:"rgba(255,255,255,.26)", fontFamily:"'Plus Jakarta Sans',sans-serif", marginTop:3 }}>{g.genre}</div>}
+            {g.genre && <div style={{ fontSize:12, color:"var(--c-text-3)", fontFamily:"var(--f-body)", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.genre}</div>}
           </a>
         ))}
       </div>
-      {/* Arrow right */}
-      <button onClick={() => scroll(1)} style={{ position:"absolute", right:-18, top:"38%", transform:"translateY(-50%)", zIndex:10, width:34, height:34, borderRadius:"50%", background:"rgba(15,12,24,.92)", border:"1px solid rgba(255,255,255,.12)", color:"rgba(255,255,255,.7)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 18px rgba(0,0,0,.6)", transition:"all .18s" }}
-        onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.5)";e.currentTarget.style.color="#ff6b35";}}
-        onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.12)";e.currentTarget.style.color="rgba(255,255,255,.7)";}}>
+      <button className="hs-arrow" aria-label="Suivant" onClick={() => scroll(1)} style={{ right:-17, opacity: edges.r ? 1 : 0, pointerEvents: edges.r ? "auto" : "none" }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
@@ -857,47 +754,39 @@ const HScrollSection = ({ games, onClick, accent = "#ff6b35", showDate = false }
 };
 
 /* ── GAME CARD ────────────────────────────────────────────── */
-const GameCard = memo(({ game, onClick, rank, userRating }) => {
+const GameCard = memo(function GameCard({ game, onClick, rank, userRating }) {
   const [e, setE] = useState(false);
+  const title = game.title || "";
   return (
     <a className="card" href={gameSlug(game)}
-      onClick={ev => { ev.preventDefault(); onClick(game); }}
-      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(gameSlug(game), '_blank'); } }}
+      onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(game); }}
       style={{ textDecoration:"none", display:"block" }}>
-      <div style={{ position:"relative", paddingBottom:"148%", background:"#09090d" }}>
+      <div style={{ position:"relative", paddingBottom:"148%", background:"#121017" }}>
         {game.cover && !e
-          ? <img src={game.cover} onError={() => setE(true)} alt={game.title} loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
-          : <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:8, background:"linear-gradient(135deg,#0d0e12,#111318)" }}>
-              <span style={{ fontSize:32 }}>🎮</span>
-              <span style={{ color:"rgba(255,255,255,.15)", fontSize:10, textAlign:"center", padding:"0 10px", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.3 }}>{game.title}</span>
+          ? <img src={game.cover} onError={() => setE(true)} alt={title} loading="lazy" decoding="async" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
+          : <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", padding:"0 12px" }}>
+              <span style={{ color:"var(--c-text-4)", fontSize:12, textAlign:"center", fontFamily:"var(--f-ui)", lineHeight:1.3 }}>{title}</span>
             </div>
         }
 
-        {/* Rich bottom gradient */}
-        <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(5,6,10,1) 0%,rgba(5,6,10,.7) 32%,rgba(5,6,10,.12) 58%,transparent 82%)" }} />
+        <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(12,11,16,.95) 0%,rgba(12,11,16,.55) 30%,transparent 58%)" }} />
 
-        {/* Hover play */}
         <div className="card-play">
           <div className="play-btn">{game.videoId ? "▶" : "+"}</div>
         </div>
 
-        {/* Top-left badge */}
-        {rank
-          ? <div style={{ position:"absolute", top:10, left:10, background:"linear-gradient(135deg,#ff6b35,#ffd166)", color:"#030401", borderRadius:7, padding:"2px 9px", fontSize:10, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", boxShadow:"0 2px 12px rgba(255,107,53,.4)" }}>#{rank}</div>
-          : game.videoId && <div style={{ position:"absolute", top:10, left:10, background:"rgba(0,0,0,.52)", backdropFilter:"blur(8px)", border:"1px solid rgba(255,255,255,.1)", borderRadius:6, padding:"2px 8px", fontSize:9, color:"rgba(255,255,255,.6)", fontFamily:"'Space Grotesk',sans-serif", display:"flex", alignItems:"center", gap:3, letterSpacing:.4 }}>▶ trailer</div>
-        }
-        {userRating && <div style={{ position:"absolute", top:8, right:8 }}><Ring value={userRating} size={38} /></div>}
+        {rank && (
+          <div style={{ position:"absolute", top:8, left:8, background:"rgba(12,11,16,.85)", color:"#fff", borderRadius:4, padding:"2px 7px", fontSize:11, fontWeight:700, fontFamily:"var(--f-mono)" }}>{rank}</div>
+        )}
+        {userRating && <div style={{ position:"absolute", top:7, right:7, zIndex:3 }}><Ring value={userRating} size={36} /></div>}
 
-        {/* Info overlaid at bottom — poster style */}
-        <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"0 11px 13px" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:5 }}>
-            <span style={{ background:"rgba(255,255,255,.09)", borderRadius:5, padding:"1px 7px", fontSize:9, fontWeight:700, color:"rgba(255,255,255,.38)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:.3 }}>
-              {game.platform ? (game.platform.length > 11 ? game.platform.slice(0,11)+"…" : game.platform) : "—"}
-            </span>
-            <span style={{ fontSize:9, color:"rgba(255,255,255,.25)", fontFamily:"'DM Sans',sans-serif" }}>{game.year}</span>
+        <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"0 11px 11px", zIndex:3 }}>
+          <div style={{ fontSize:13, fontWeight:600, color:"#fff", fontFamily:"var(--f-ui)", lineHeight:1.25, display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>
+            {title}
           </div>
-          <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.92)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.28, letterSpacing:"-.1px" }}>
-            {(game.title||"").length > 24 ? (game.title||"").slice(0,24)+"…" : (game.title||"")}
+          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, fontSize:11, color:"rgba(255,255,255,.5)", fontFamily:"var(--f-mono)", whiteSpace:"nowrap", overflow:"hidden" }}>
+            <span>{game.year}</span>
+            {game.platform && <span style={{ overflow:"hidden", textOverflow:"ellipsis" }}>· {game.platform.split("(")[0].trim()}</span>}
           </div>
         </div>
       </div>
@@ -909,40 +798,27 @@ const GameCard = memo(({ game, onClick, rank, userRating }) => {
 const FeaturedCard = ({ game, onClick }) => {
   const [e, setE] = useState(false);
   return (
-    <a className="card" href={gameSlug(game)} style={{ borderRadius:20, textDecoration:"none", display:"block" }}
-      onClick={ev => { ev.preventDefault(); onClick(game); }}
-      onMouseDown={ev => { if (ev.button === 1) { ev.preventDefault(); window.open(gameSlug(game), '_blank'); } }}>
+    <a className="card" href={gameSlug(game)} style={{ textDecoration:"none", display:"block" }}
+      onClick={ev => { if (!isPlainClick(ev)) return; ev.preventDefault(); onClick(game); }}>
       <div style={{ position:"relative", height:400 }}>
         {game.cover && !e
-          ? <img src={game.cover} onError={() => setE(true)} alt={game.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-          : <div style={{ height:"100%", background:"#111318", display:"flex", alignItems:"center", justifyContent:"center", fontSize:56 }}>🎮</div>}
+          ? <img src={game.cover} onError={() => setE(true)} alt={game.title} fetchPriority="high" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+          : <div style={{ height:"100%", background:"#121017" }} />}
 
-        {/* Layered gradients for depth */}
-        <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(5,6,10,1) 0%,rgba(5,6,10,.65) 38%,rgba(5,6,10,.08) 68%,transparent 100%)" }} />
-        <div style={{ position:"absolute", inset:0, background:"linear-gradient(to right,rgba(5,6,10,.38) 0%,transparent 55%)" }} />
+        <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(12,11,16,.97) 0%,rgba(12,11,16,.6) 36%,transparent 70%)" }} />
 
         <div className="card-play">
-          <div className="play-btn" style={{ width:60, height:60, fontSize:22 }}>{game.videoId ? "▶" : "+"}</div>
+          <div className="play-btn" style={{ width:54, height:54, fontSize:18 }}>{game.videoId ? "▶" : "+"}</div>
         </div>
 
-        {/* Badges */}
-        <div style={{ position:"absolute", top:14, left:14 }}>
-          <span style={{ background:"linear-gradient(135deg,#ff6b35,#ffd166)", color:"#030401", borderRadius:9, padding:"4px 13px", fontSize:11, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", boxShadow:"0 4px 18px rgba(255,107,53,.45)", letterSpacing:"-.1px" }}>#1</span>
-        </div>
+        <div style={{ position:"absolute", top:10, left:10, background:"var(--accent)", color:"#160800", borderRadius:4, padding:"3px 8px", fontSize:12, fontWeight:700, fontFamily:"var(--f-mono)" }}>1</div>
+        {game.rating && <div style={{ position:"absolute", top:9, right:9, zIndex:3 }}><Ring value={game.rating} size={42} /></div>}
 
-        {/* Content overlay */}
-        <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"0 20px 24px" }}>
-          {game.tags?.length > 0 && (
-            <div style={{ display:"flex", gap:6, marginBottom:10, flexWrap:"wrap" }}>
-              {game.tags.slice(0,2).map(t => (
-                <span key={t} style={{ background:"rgba(255,255,255,.07)", border:"1px solid rgba(255,255,255,.09)", color:"rgba(255,255,255,.45)", borderRadius:6, padding:"2px 9px", fontSize:10, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, letterSpacing:.2 }}>{t}</span>
-              ))}
-            </div>
-          )}
-          <div style={{ fontSize:11, color:"rgba(255,255,255,.32)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:500, marginBottom:7, letterSpacing:.2 }}>
-            {game.platform?.split("(")[0]?.trim()} · {game.year}
+        <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"0 20px 22px", zIndex:3 }}>
+          <div style={{ fontSize:12, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-mono)", marginBottom:8 }}>
+            {[game.year, game.platform?.split("(")[0]?.trim(), ...(game.tags || []).slice(0, 2)].filter(Boolean).join("  ·  ")}
           </div>
-          <div style={{ fontSize:22, fontWeight:700, color:"#fff", fontFamily:"'Syne',sans-serif", lineHeight:1.1, letterSpacing:"-.4px" }}>{game.title}</div>
+          <div style={{ fontSize:28, fontWeight:800, color:"#fff", fontFamily:"var(--f-display)", lineHeight:1.05, letterSpacing:"-.4px" }}>{game.title}</div>
         </div>
       </div>
     </a>
@@ -1042,13 +918,13 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
   };
 
   return (
-    <div onClick={onClose} style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(0,0,0,.82)", backdropFilter:"blur(18px)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
+    <div onClick={onClose} style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(6,5,9,.86)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
       <div onClick={e => e.stopPropagation()} style={{ width:"100%", maxWidth:420, borderRadius:22, background:"var(--c-modal)", border:"1px solid var(--c-border)", overflow:"hidden", animation:"scaleIn .28s cubic-bezier(.34,1.3,.64,1)", boxShadow:"0 60px 120px rgba(0,0,0,.7), 0 0 80px rgba(255,107,53,.06)" }}>
-        <div style={{ height:3, background:"linear-gradient(90deg,#ff6b35 0%,#ffd166 55%,#a78bfa 100%)" }} />
+        <div style={{ height:3, background:"#ff6b35" }} />
         <div style={{ padding:"26px 26px 30px" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:22 }}>
             <div>
-              <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:21, color:"var(--c-text)", marginBottom:3 }}>
+              <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:21, color:"var(--c-text)", marginBottom:3 }}>
                 {forgotMode ? t("forgotTitle") : mode === "login" ? t("welcomeBack") : t("joinJoystickLog")}
               </h2>
               <p style={{ color:"var(--c-text-3)", fontSize:13 }}>
@@ -1062,7 +938,7 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
             <div style={{ display:"flex", gap:5, marginBottom:18, background:"var(--c-el)", borderRadius:10, padding:4 }}>
               {[["login",t("loginTab")],["signup",t("signupTab")]].map(([m,l]) => (
                 <button key={m} onClick={() => { setMode(m); setErr(""); setOk(""); }}
-                  style={{ flex:1, background:mode===m?"rgba(255,107,53,.13)":"transparent", color:mode===m?"#ffd166":"var(--c-text-3)", border:mode===m?"1px solid rgba(255,107,53,.28)":"1px solid transparent", borderRadius:7, padding:"8px", fontSize:13, fontFamily:"'Syne',sans-serif", fontWeight:700, cursor:"pointer", transition:"all .15s" }}>{l}</button>
+                  style={{ flex:1, background:mode===m?"rgba(255,107,53,.13)":"transparent", color:mode===m?"#ffd166":"var(--c-text-3)", border:mode===m?"1px solid rgba(255,107,53,.28)":"1px solid transparent", borderRadius:7, padding:"8px", fontSize:13, fontFamily:"var(--f-display)", fontWeight:700, cursor:"pointer", transition:"all .15s" }}>{l}</button>
               ))}
             </div>
           )}
@@ -1081,7 +957,7 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
                   onKeyDown={e => e.key==="Enter" && submit()} />
                 {mode === "login" && (
                   <button onClick={() => { setForgotMode(true); setErr(""); setOk(""); }}
-                    style={{ background:"none", border:"none", color:"rgba(255,107,53,.6)", cursor:"pointer", fontSize:12, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, textAlign:"left", padding:0, transition:"color .15s" }}
+                    style={{ background:"none", border:"none", color:"rgba(255,107,53,.6)", cursor:"pointer", fontSize:12, fontFamily:"var(--f-ui)", fontWeight:600, textAlign:"left", padding:0, transition:"color .15s" }}
                     onMouseEnter={e=>e.currentTarget.style.color="#ff6b35"}
                     onMouseLeave={e=>e.currentTarget.style.color="rgba(255,107,53,.6)"}>
                     {t("forgotPw")}
@@ -1107,7 +983,7 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
                 </button>
               )}
               <button onClick={() => { setForgotMode(false); setErr(""); setOk(""); }}
-                style={{ background:"none", border:"none", color:"rgba(255,255,255,.28)", cursor:"pointer", fontSize:13, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, padding:"6px 0", transition:"color .15s", textAlign:"left" }}
+                style={{ background:"none", border:"none", color:"rgba(255,255,255,.28)", cursor:"pointer", fontSize:13, fontFamily:"var(--f-ui)", fontWeight:600, padding:"6px 0", transition:"color .15s", textAlign:"left" }}
                 onMouseEnter={e=>e.currentTarget.style.color="rgba(255,255,255,.65)"}
                 onMouseLeave={e=>e.currentTarget.style.color="rgba(255,255,255,.28)"}>
                 {t("backToLogin")}
@@ -1122,13 +998,13 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
 
               <div style={{ display:"flex", alignItems:"center", gap:10, margin:"14px 0 2px" }}>
                 <div style={{ flex:1, height:1, background:"var(--c-border)" }} />
-                <span style={{ fontSize:11, color:"var(--c-text-3)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, letterSpacing:1 }}>OU</span>
+                <span style={{ fontSize:11, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:600, letterSpacing:1 }}>OU</span>
                 <div style={{ flex:1, height:1, background:"var(--c-border)" }} />
               </div>
 
               <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:2 }}>
                 <button onClick={() => supabase.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } })}
-                  style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
+                  style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                   onMouseEnter={e=>e.currentTarget.style.borderColor="#ff6b35"}
                   onMouseLeave={e=>e.currentTarget.style.borderColor="var(--c-border)"}>
                   <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -1136,7 +1012,7 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
                 </button>
 
                 <button onClick={() => supabase.auth.signInWithOAuth({ provider:"discord", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } })}
-                  style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
+                  style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                   onMouseEnter={e=>e.currentTarget.style.borderColor="#5865F2"}
                   onMouseLeave={e=>e.currentTarget.style.borderColor="var(--c-border)"}>
                   <svg width="18" height="14" viewBox="0 0 71 55" fill="none"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.7.4a40.8 40.8 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.2 0A40.5 40.5 0 0 0 25.9.4 58.5 58.5 0 0 0 11.4 4.9C1.6 19.4-1 33.5.3 47.4a59 59 0 0 0 18 9.1 44.5 44.5 0 0 0 3.8-6.2 38.4 38.4 0 0 1-6-2.9l1.5-1.1a42.2 42.2 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6 2.9 44.4 44.4 0 0 0 3.8 6.2 58.8 58.8 0 0 0 18-9.1c1.5-15.6-2.6-29.6-10.8-42.4ZM23.7 39c-3.5 0-6.4-3.2-6.4-7.1s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 3.9-2.9 7.1-6.4 7.1Zm23.5 0c-3.5 0-6.4-3.2-6.4-7.1s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 3.9-2.8 7.1-6.4 7.1Z" fill="#5865F2"/></svg>
@@ -1171,16 +1047,16 @@ const ResetPasswordModal = ({ onClose, t }) => {
   };
 
   return (
-    <div style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(0,0,0,.82)", backdropFilter:"blur(18px)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
+    <div style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(6,5,9,.86)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
       <div style={{ width:"100%", maxWidth:420, borderRadius:22, background:"rgba(9,7,7,.98)", border:"1px solid rgba(255,255,255,.07)", overflow:"hidden", animation:"scaleIn .28s cubic-bezier(.34,1.3,.64,1)", boxShadow:"0 60px 120px rgba(0,0,0,.9)" }}>
-        <div style={{ height:3, background:"linear-gradient(90deg,#ff6b35 0%,#ffd166 55%,#a78bfa 100%)" }} />
+        <div style={{ height:3, background:"#ff6b35" }} />
         <div style={{ padding:"26px 26px 30px" }}>
-          <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:21, color:"#fff", marginBottom:6 }}>{t("resetPwTitle")}</h2>
+          <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:21, color:"#fff", marginBottom:6 }}>{t("resetPwTitle")}</h2>
           <p style={{ color:"rgba(255,255,255,.28)", fontSize:13, marginBottom:22 }}>{t("resetPwDesc")}</p>
           {ok ? (
             <div style={{ textAlign:"center", padding:"20px 0" }}>
               <div style={{ width:52, height:52, borderRadius:14, background:"rgba(74,222,128,.1)", border:"1px solid rgba(74,222,128,.25)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24, margin:"0 auto 14px" }}>✓</div>
-              <div style={{ color:"#4ade80", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:15 }}>{t("resetPwDone")}</div>
+              <div style={{ color:"#4ade80", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:15 }}>{t("resetPwDone")}</div>
             </div>
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
@@ -1222,28 +1098,28 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
       <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:rv.comment?12:10 }}>
         <div onClick={()=>rv.user_display && onUserClick(rv.user_display)}
           onMouseDown={ev=>{ if(ev.button===1&&rv.user_display){ ev.preventDefault(); window.open(`${window.location.origin}?user=${encodeURIComponent(rv.user_display)}`,'_blank'); } }}
-          style={{ width:38, height:38, borderRadius:11, background:`linear-gradient(135deg,${col},${col}88)`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:13, color:"#0a0600", flexShrink:0, cursor:rv.user_display?"pointer":"default", transition:"opacity .15s" }}
+          style={{ width:38, height:38, borderRadius:11, background:col, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:13, color:"#0a0600", flexShrink:0, cursor:rv.user_display?"pointer":"default", transition:"opacity .15s" }}
           onMouseEnter={e=>{if(rv.user_display)e.currentTarget.style.opacity=".75";}}
           onMouseLeave={e=>{e.currentTarget.style.opacity="1";}}>
           {initials}
         </div>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-            <span onClick={()=>rv.user_display && onUserClick(rv.user_display)} style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.72)", cursor:rv.user_display?"pointer":"default" }}
+            <span onClick={()=>rv.user_display && onUserClick(rv.user_display)} style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.72)", cursor:rv.user_display?"pointer":"default" }}
               onMouseEnter={e=>{if(rv.user_display)e.currentTarget.style.color="#ff6b35";}}
               onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.72)";}}>
               {rv.user_display || t("member")}
             </span>
-            <span style={{ background:`${col}18`, border:`1px solid ${col}40`, borderRadius:6, padding:"1px 9px", fontSize:11, color:col, fontFamily:"'Syne',sans-serif", fontWeight:800 }}>{rv.rating}/10</span>
-            <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"'DM Sans',sans-serif" }}>{RATING_LABELS[rv.rating]}</span>
+            <span style={{ background:`${col}18`, border:`1px solid ${col}40`, borderRadius:6, padding:"1px 9px", fontSize:11, color:col, fontFamily:"var(--f-display)", fontWeight:800 }}>{rv.rating}/10</span>
+            <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"var(--f-body)" }}>{RATING_LABELS[rv.rating]}</span>
           </div>
         </div>
         {isOwn && !editing && (
           <button onClick={()=>{ setEditText(rv.comment||""); setEditing(true); }}
-            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:8, padding:"4px 10px", cursor:"pointer", fontSize:11, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, flexShrink:0, transition:"all .15s" }}
+            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:8, padding:"4px 10px", cursor:"pointer", fontSize:11, color:"rgba(255,255,255,.3)", fontFamily:"var(--f-ui)", fontWeight:600, flexShrink:0, transition:"all .15s" }}
             onMouseEnter={e=>{e.currentTarget.style.color="#ff6b35";e.currentTarget.style.borderColor="rgba(255,107,53,.3)";}}
             onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.3)";e.currentTarget.style.borderColor="rgba(255,255,255,.07)";}}>
-            ✏️ Modifier
+            Modifier
           </button>
         )}
       </div>
@@ -1251,11 +1127,11 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
       {editing ? (
         <div style={{ paddingLeft:50, marginBottom:12 }}>
           <textarea value={editText} onChange={e=>setEditText(e.target.value)} maxLength={2000} rows={3}
-            style={{ width:"100%", background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,107,53,.35)", borderRadius:10, color:"#fff", padding:"10px 12px", fontSize:13, fontFamily:"'DM Sans',sans-serif", outline:"none", resize:"vertical", boxSizing:"border-box" }}
+            style={{ width:"100%", background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,107,53,.35)", borderRadius:10, color:"#fff", padding:"10px 12px", fontSize:13, fontFamily:"var(--f-body)", outline:"none", resize:"vertical", boxSizing:"border-box" }}
             autoFocus />
           <div style={{ display:"flex", gap:8, marginTop:6 }}>
             <button onClick={saveEdit} disabled={editSaving}
-              style={{ background:"rgba(255,107,53,.15)", border:"1px solid rgba(255,107,53,.35)", borderRadius:8, color:"#ff6b35", cursor:"pointer", padding:"6px 16px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:12 }}>
+              style={{ background:"rgba(255,107,53,.15)", border:"1px solid rgba(255,107,53,.35)", borderRadius:8, color:"#ff6b35", cursor:"pointer", padding:"6px 16px", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:12 }}>
               {editSaving ? "…" : "Sauvegarder"}
             </button>
             <button onClick={()=>setEditing(false)}
@@ -1265,13 +1141,13 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
           </div>
         </div>
       ) : rv.comment ? (
-        <p style={{ color:"rgba(255,255,255,.48)", fontSize:13, lineHeight:1.75, fontFamily:"'DM Sans',sans-serif", fontStyle:"italic", margin:"0 0 12px", paddingLeft:50 }}>"{rv.comment}"</p>
+        <p style={{ color:"rgba(255,255,255,.48)", fontSize:13, lineHeight:1.75, fontFamily:"var(--f-body)", fontStyle:"italic", margin:"0 0 12px", paddingLeft:50 }}>“{rv.comment}”</p>
       ) : null}
       {/* Actions bar */}
       <div style={{ display:"flex", gap:6, flexWrap:"wrap", paddingLeft:50, alignItems:"center" }}>
         <button onClick={() => onLike(rv.user_id)}
-          style={{ background: liked ? "rgba(239,68,68,.14)" : "rgba(255,255,255,.03)", border:`1px solid ${liked ? "rgba(239,68,68,.45)" : "rgba(255,255,255,.07)"}`, borderRadius:20, padding:"4px 12px", cursor:"pointer", fontSize:13, display:"flex", alignItems:"center", gap:5, transition:"all .18s", lineHeight:1, color: liked ? "#ef4444" : "rgba(255,255,255,.35)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>
-          <span style={{ fontSize:15 }}>{liked ? "❤️" : "🤍"}</span>
+          style={{ background: liked ? "rgba(239,68,68,.14)" : "rgba(255,255,255,.03)", border:`1px solid ${liked ? "rgba(239,68,68,.45)" : "rgba(255,255,255,.07)"}`, borderRadius:20, padding:"4px 12px", cursor:"pointer", fontSize:13, display:"flex", alignItems:"center", gap:5, transition:"all .18s", lineHeight:1, color: liked ? "#ef4444" : "rgba(255,255,255,.35)", fontFamily:"var(--f-ui)", fontWeight:700 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
           {likeCount > 0 && <span style={{ fontSize:12 }}>{likeCount}</span>}
         </button>
         <div style={{ width:1, height:18, background:"rgba(255,255,255,.07)", flexShrink:0 }} />
@@ -1282,14 +1158,14 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
             <button key={emoji} onClick={() => onReact(rv.user_id, emoji)}
               style={{ background: active ? "rgba(255,107,53,.14)" : "rgba(255,255,255,.03)", border:`1px solid ${active ? "rgba(255,107,53,.35)" : "rgba(255,255,255,.07)"}`, borderRadius:20, padding:"4px 10px", cursor:"pointer", fontSize:14, display:"flex", alignItems:"center", gap:5, transition:"all .18s", lineHeight:1 }}>
               {emoji}
-              {count > 0 && <span style={{ fontSize:11, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color: active ? "#ff6b35" : "rgba(255,255,255,.35)" }}>{count}</span>}
+              {count > 0 && <span style={{ fontSize:11, fontFamily:"var(--f-ui)", fontWeight:700, color: active ? "#ff6b35" : "rgba(255,255,255,.35)" }}>{count}</span>}
             </button>
           );
         })}
         <div style={{ width:1, height:18, background:"rgba(255,255,255,.07)", flexShrink:0 }} />
         {!isOwn && (
           <button onClick={onReplyToggle}
-            style={{ background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, padding:"4px 12px", cursor:"pointer", fontSize:12, color:"rgba(255,255,255,.4)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, transition:"all .18s" }}
+            style={{ background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, padding:"4px 12px", cursor:"pointer", fontSize:12, color:"rgba(255,255,255,.4)", fontFamily:"var(--f-ui)", fontWeight:600, transition:"all .18s" }}
             onMouseEnter={e=>{e.currentTarget.style.color="#ff6b35";e.currentTarget.style.borderColor="rgba(255,107,53,.3)";}}
             onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.4)";e.currentTarget.style.borderColor="rgba(255,255,255,.07)";}}>
             ↩ Répondre
@@ -1302,9 +1178,9 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
           <input value={replyText} onChange={e=>onReplyChange(e.target.value)}
             onKeyDown={e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); onReplySubmit(); } if(e.key==="Escape") onReplyCancel(); }}
             placeholder="Votre réponse… (max 500 car.)" maxLength={500}
-            style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,107,53,.3)", borderRadius:10, color:"#fff", padding:"8px 12px", fontSize:13, fontFamily:"'Space Grotesk',sans-serif", outline:"none" }}
+            style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,107,53,.3)", borderRadius:10, color:"#fff", padding:"8px 12px", fontSize:13, fontFamily:"var(--f-ui)", outline:"none" }}
             autoFocus />
-          <button onClick={onReplySubmit} style={{ background:"rgba(255,107,53,.15)", border:"1px solid rgba(255,107,53,.35)", borderRadius:10, color:"#ff6b35", cursor:"pointer", padding:"0 14px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13 }}>↵</button>
+          <button onClick={onReplySubmit} style={{ background:"rgba(255,107,53,.15)", border:"1px solid rgba(255,107,53,.35)", borderRadius:10, color:"#ff6b35", cursor:"pointer", padding:"0 14px", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13 }}>↵</button>
           <button onClick={onReplyCancel} style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", borderRadius:10, color:"rgba(255,255,255,.35)", cursor:"pointer", padding:"0 12px", fontSize:13 }}>✕</button>
         </div>
       )}
@@ -1312,7 +1188,7 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
       {rvReplies.length > 0 && (
         <div style={{ paddingLeft:50, marginTop:10 }}>
           <button onClick={()=>setShowReplies(v=>!v)}
-            style={{ background:"none", border:"none", color:"rgba(255,107,53,.7)", cursor:"pointer", fontSize:12, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, padding:0, transition:"color .15s" }}
+            style={{ background:"none", border:"none", color:"rgba(255,107,53,.7)", cursor:"pointer", fontSize:12, fontFamily:"var(--f-ui)", fontWeight:700, padding:0, transition:"color .15s" }}
             onMouseEnter={e=>e.currentTarget.style.color="#ff6b35"}
             onMouseLeave={e=>e.currentTarget.style.color="rgba(255,107,53,.7)"}>
             {showReplies ? "▲ Masquer" : `▼ Voir les réponses (${rvReplies.length})`}
@@ -1322,16 +1198,16 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
               {rvReplies.map((rep,i) => (
                 <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
                   <div onClick={()=>rep.user_display && onUserClick(rep.user_display)}
-                    style={{ width:26, height:26, borderRadius:8, background:"rgba(255,107,53,.18)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontFamily:"'Syne',sans-serif", fontWeight:800, color:"#ff6b35", flexShrink:0, cursor:rep.user_display?"pointer":"default" }}>
+                    style={{ width:26, height:26, borderRadius:8, background:"rgba(255,107,53,.18)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontFamily:"var(--f-display)", fontWeight:800, color:"#ff6b35", flexShrink:0, cursor:rep.user_display?"pointer":"default" }}>
                     {rep.user_display?.slice(0,2).toUpperCase()||"?"}
                   </div>
                   <div>
-                    <span onClick={()=>rep.user_display && onUserClick(rep.user_display)} style={{ fontSize:12, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:"rgba(255,255,255,.6)", cursor:rep.user_display?"pointer":"default", marginRight:8 }}
+                    <span onClick={()=>rep.user_display && onUserClick(rep.user_display)} style={{ fontSize:12, fontFamily:"var(--f-ui)", fontWeight:700, color:"rgba(255,255,255,.6)", cursor:rep.user_display?"pointer":"default", marginRight:8 }}
                       onMouseEnter={e=>{if(rep.user_display)e.currentTarget.style.color="#ff6b35";}}
                       onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.6)";}}>
                       {rep.user_display || t("member")}
                     </span>
-                    <span style={{ fontSize:13, color:"rgba(255,255,255,.45)", fontFamily:"'DM Sans',sans-serif" }}>{rep.content}</span>
+                    <span style={{ fontSize:13, color:"rgba(255,255,255,.45)", fontFamily:"var(--f-body)" }}>{rep.content}</span>
                   </div>
                 </div>
               ))}
@@ -1429,7 +1305,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
       .catch(e => { if (e.name !== 'AbortError') console.warn('Translation error:', e); })
       .finally(() => setTranslating(false));
     return () => ctrl.abort();
-  }, [game.id, lang]);
+  }, [fullGame.summary, lang]);
 
   const containsBanned = (text) => {
     const low = text.toLowerCase();
@@ -1623,7 +1499,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
       ({ error: err } = await supabase.from("game_status").upsert({
         user_id: user.id, game_id: game.id, status: newStatus,
         game_title: game.title, game_cover: game.cover,
-        game_platform: game.platform, game_year: String(game.year),
+        game_platform: g.platform, game_year: String(g.year),
       }, { onConflict: "user_id,game_id" }));
     } else {
       ({ error: err } = await supabase.from("game_status").delete().eq("user_id", user.id).eq("game_id", game.id));
@@ -1669,38 +1545,22 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   };
 
   return (
-    <div style={{ position:"fixed", inset:0, zIndex:999, background:"#060708", overflowY:"auto", animation:"fadeIn .3s" }} onScroll={handleScroll}>
+    <div style={{ position:"fixed", inset:0, zIndex:999, background:"var(--c-bg)", overflowY:"auto", overscrollBehavior:"contain", animation:"fadeIn .2s ease" }} onScroll={handleScroll}>
       
       {/* Close button */}
-      <button onClick={onClose} style={{ position:"fixed", top:20, left:20, zIndex:1001, background:"rgba(0,0,0,.65)", backdropFilter:"blur(10px)", border:"1px solid rgba(255,255,255,.12)", borderRadius:99, width:42, height:42, display:"flex", alignItems:"center", justifyContent:"center", color:"rgba(255,255,255,.7)", cursor:"pointer", fontSize:18, transition:"all .2s" }}
-        onMouseEnter={e => { e.currentTarget.style.background="rgba(255,255,255,.1)"; e.currentTarget.style.color="#fff"; }}
-        onMouseLeave={e => { e.currentTarget.style.background="rgba(0,0,0,.65)"; e.currentTarget.style.color="rgba(255,255,255,.7)"; }}>
-        ←
-      </button>
-
-      {/* Share button */}
-      <button onClick={async () => {
-        const shareUrl = `https://joystick-log.com?game=${game.id}`;
-        const shareData = { title: game.title, text: `Découvre ${game.title} sur JoystickLog !`, url: shareUrl };
-        try {
-          if (navigator.share && navigator.canShare?.(shareData)) { await navigator.share(shareData); }
-          else { await navigator.clipboard.writeText(shareUrl); alert("Lien copié !"); }
-        } catch {}
-      }} style={{ position:"fixed", top:20, left:72, zIndex:1001, background:"rgba(0,0,0,.65)", backdropFilter:"blur(10px)", border:"1px solid rgba(255,255,255,.12)", borderRadius:99, width:42, height:42, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", transition:"all .2s" }}
-        onMouseEnter={e => { e.currentTarget.style.background="rgba(255,255,255,.1)"; }}
-        onMouseLeave={e => { e.currentTarget.style.background="rgba(0,0,0,.65)"; }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-        </svg>
+      <button onClick={onClose} aria-label="Retour" title="Retour (Échap)" style={{ position:"fixed", top:14, left:16, zIndex:1001, background:"rgba(12,11,16,.8)", border:"1px solid rgba(255,255,255,.14)", borderRadius:8, height:36, padding:"0 12px 0 10px", display:"flex", alignItems:"center", gap:6, color:"rgba(255,255,255,.85)", cursor:"pointer", fontSize:13, fontWeight:600, fontFamily:"var(--f-ui)", transition:"background .15s" }}
+        onMouseEnter={e => { e.currentTarget.style.background="rgba(40,38,46,.95)"; }}
+        onMouseLeave={e => { e.currentTarget.style.background="rgba(12,11,16,.8)"; }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Retour
       </button>
 
       {/* Sticky mini header */}
-      <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:1000, height:62, display:"flex", alignItems:"center", padding:"0 80px", background: scrolled ? "rgba(6,7,8,.92)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid rgba(255,255,255,.05)" : "none", transition:"all .3s" }}>
+      <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:1000, height:64, display:"flex", alignItems:"center", padding:"0 120px", background: scrolled ? "rgba(12,11,16,.96)" : "transparent", borderBottom: `1px solid ${scrolled ? "rgba(255,255,255,.06)" : "transparent"}`, transition:"background .2s, border-color .2s", pointerEvents: scrolled ? "auto" : "none" }}>
         {scrolled && (
           <div style={{ display:"flex", alignItems:"center", gap:14 }}>
             {game.cover && <div style={{ width:32, height:42, borderRadius:5, overflow:"hidden" }}><img src={game.cover} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} /></div>}
-            <span style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:16, color:"#fff" }}>{game.title}</span>
+            <span style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:16, color:"#fff" }}>{game.title}</span>
           </div>
         )}
       </div>
@@ -1720,11 +1580,13 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
               />
             </div>
             {/* Mute toggle */}
-            <button onClick={()=>setMuted(m=>!m)} style={{ position:"absolute", bottom:28, right:28, zIndex:10, width:38, height:38, borderRadius:"50%", background:"rgba(0,0,0,.45)", backdropFilter:"blur(12px)", border:"1px solid rgba(255,255,255,.12)", color:"rgba(255,255,255,.75)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, transition:"all .2s" }}
+            <button onClick={()=>setMuted(m=>!m)} style={{ position:"absolute", bottom:28, right:28, zIndex:10, width:38, height:38, borderRadius:"50%", background:"rgba(0,0,0,.45)", border:"1px solid rgba(255,255,255,.12)", color:"rgba(255,255,255,.75)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, transition:"all .2s" }}
               title={muted?t("enableSound"):t("muteSound")}
-              onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,107,53,.25)";e.currentTarget.style.borderColor="rgba(255,107,53,.5)";e.currentTarget.style.color="#fff";}}
-              onMouseLeave={e=>{e.currentTarget.style.background="rgba(0,0,0,.45)";e.currentTarget.style.borderColor="rgba(255,255,255,.12)";e.currentTarget.style.color="rgba(255,255,255,.75)";}}>
-              {muted ? "🔇" : "🔊"}
+              onMouseEnter={e=>{e.currentTarget.style.color="#fff";}}
+              onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,.75)";}}>
+              {muted
+                ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>}
             </button>
           </>
         ) : (
@@ -1735,27 +1597,22 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
         <div className="cinematic-overlay" />
         <div className="cinematic-overlay-2" />
 
-        <div style={{ position:"relative", zIndex:2, padding:"0 48px 56px", maxWidth:900, width:"100%", animation:"slideUp .6s .2s cubic-bezier(.4,0,.2,1) both" }}>
+        <div style={{ position:"relative", zIndex:2, padding:"0 48px 56px", maxWidth:900, width:"100%", animation:"slideUp .45s .05s cubic-bezier(.2,.7,.2,1) both" }}>
           {/* Badges */}
           <div style={{ display:"flex", gap:10, marginBottom:18, flexWrap:"wrap", alignItems:"center" }}>
-            <span style={{ background:"rgba(255,107,53,.15)", color:"#ffd166", border:"1px solid rgba(255,107,53,.3)", borderRadius:99, padding:"4px 14px", fontSize:12, fontFamily:"'Syne',sans-serif", fontWeight:700 }}>
-              {game.platform ? game.platform.split("(")[0]?.trim() : t("multi")}
+            <span style={{ fontSize:13, fontFamily:"var(--f-mono)", color:"rgba(255,255,255,.7)" }}>
+              {[g.year !== "—" ? g.year : null, g.platform ? g.platform.split("(")[0]?.trim() : null, ...(fullGame.tags||[]).slice(0,3)].filter(Boolean).join("  ·  ")}
             </span>
-            <span style={{ color:"rgba(255,255,255,.4)", fontSize:13, fontFamily:"'DM Sans',sans-serif" }}>{game.year}</span>
-            {fullGame.genre && <span style={{ color:"rgba(255,255,255,.4)", fontSize:13 }}>· {fullGame.genre}</span>}
-            {(fullGame.tags||[]).slice(0,3).map(t => (
-              <span key={t} style={{ background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.1)", color:"rgba(255,255,255,.45)", borderRadius:6, padding:"3px 10px", fontSize:11 }}>#{t}</span>
-            ))}
           </div>
 
           {/* Title */}
-          <h1 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:"clamp(32px,5vw,68px)", lineHeight:.92, letterSpacing:"-2px", color:"#fff", marginBottom:20, textShadow:"0 2px 40px rgba(0,0,0,.8)" }}>
+          <h1 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:"clamp(32px,5vw,68px)", lineHeight:.92, letterSpacing:"-1px", color:"#fff", marginBottom:20, textWrap:"balance" }}>
             {game.title}
           </h1>
 
           {/* Summary */}
           {fullGame.summary && (
-            <p style={{ fontSize:15, color:"rgba(255,255,255,.5)", maxWidth:560, lineHeight:1.75, fontFamily:"'DM Sans',sans-serif", marginBottom:28 }}>
+            <p style={{ fontSize:16, color:"rgba(255,255,255,.65)", maxWidth:560, lineHeight:1.6, fontFamily:"var(--f-body)", marginBottom:28 }}>
               {(() => { const s = translatedSummary || fullGame.summary; return s.length > 240 ? s.slice(0,240)+"…" : s; })()}
             </p>
           )}
@@ -1766,30 +1623,30 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                 <Ring value={userRatings[game.id]?.rating} size={52} />
                 <div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"'DM Sans',sans-serif" }}>{t("myRating")}</div>
-                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"'DM Sans',sans-serif" }}>{t("savedLabel")}</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"var(--f-body)" }}>{t("myRating")}</div>
+                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-body)" }}>{t("savedLabel")}</div>
                 </div>
               </div>
             )}
             {communityReviews.length > 0 && (
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <div style={{ width:52, height:52, borderRadius:"50%", background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"#ffd166" }}>{communityReviews.length}</div>
+                <div style={{ width:52, height:52, borderRadius:"50%", background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"#ffd166" }}>{communityReviews.length}</div>
                 <div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"'DM Sans',sans-serif" }}>{t("communityReviews")}</div>
-                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"'DM Sans',sans-serif" }}>{t("ofCommunity")}</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"var(--f-body)" }}>{t("communityReviews")}</div>
+                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-body)" }}>{t("ofCommunity")}</div>
                 </div>
               </div>
             )}
-            {game.pressRating && (
+            {g.pressRating && (
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <div style={{ width:52, height:52, borderRadius:"50%", background: game.pressRating >= 75 ? "rgba(255,209,102,.08)" : game.pressRating >= 60 ? "rgba(255,107,53,.08)" : "rgba(248,113,113,.08)", border:`1px solid ${game.pressRating >= 75 ? "rgba(255,209,102,.25)" : game.pressRating >= 60 ? "rgba(255,107,53,.25)" : "rgba(248,113,113,.25)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color: game.pressRating >= 75 ? "#ffd166" : game.pressRating >= 60 ? "#ff9a3c" : "#f87171" }}>
-                  {game.pressRating}
+                <div style={{ width:52, height:52, borderRadius:"50%", background: g.pressRating >= 75 ? "rgba(255,209,102,.08)" : g.pressRating >= 60 ? "rgba(255,107,53,.08)" : "rgba(248,113,113,.08)", border:`1px solid ${g.pressRating >= 75 ? "rgba(255,209,102,.25)" : g.pressRating >= 60 ? "rgba(255,107,53,.25)" : "rgba(248,113,113,.25)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color: g.pressRating >= 75 ? "#ffd166" : g.pressRating >= 60 ? "#ff9a3c" : "#f87171" }}>
+                  {g.pressRating}
                 </div>
                 <div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"'DM Sans',sans-serif" }}>Score presse</div>
-                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"'DM Sans',sans-serif" }}>{game.pressCount} média{game.pressCount > 1 ? "s" : ""}</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,.3)", fontFamily:"var(--f-body)" }}>Score presse</div>
+                  <div style={{ fontSize:13, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-body)" }}>{g.pressCount} média{g.pressCount > 1 ? "s" : ""}</div>
                   <a href={`https://www.metacritic.com/search/${encodeURIComponent(game.title)}/`} target="_blank" rel="noopener noreferrer"
-                    style={{ fontSize:11, color:"rgba(255,107,53,.7)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, textDecoration:"none", display:"inline-flex", alignItems:"center", gap:3, marginTop:3, transition:"color .15s" }}
+                    style={{ fontSize:11, color:"rgba(255,107,53,.7)", fontFamily:"var(--f-ui)", fontWeight:700, textDecoration:"none", display:"inline-flex", alignItems:"center", gap:3, marginTop:3, transition:"color .15s" }}
                     onMouseEnter={e=>e.currentTarget.style.color="#ff6b35"}
                     onMouseLeave={e=>e.currentTarget.style.color="rgba(255,107,53,.7)"}>
                     Voir sur Metacritic →
@@ -1805,9 +1662,9 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
               const on = currentStatus === key;
               return (
                 <button key={key} className="status-btn" onClick={() => setStatus(key)}
-                  style={{ background: on ? `${cfg.color}22` : "rgba(255,255,255,.07)", color: on ? cfg.color : "rgba(255,255,255,.5)", border:`1px solid ${on ? cfg.color+"55" : "rgba(255,255,255,.12)"}`, boxShadow: on ? `0 0 14px ${cfg.color}33` : "none" }}>
-                  <span>{cfg.icon}</span>
-                  <span style={{ fontFamily:"'Syne',sans-serif" }}>{t(`s_${key}`)}</span>
+                  aria-pressed={on} style={{ background: on ? cfg.color : "rgba(255,255,255,.06)", color: on ? "#120a05" : "rgba(255,255,255,.75)", border:`1px solid ${on ? cfg.color : "rgba(255,255,255,.12)"}` }}>
+                  <span style={{ fontSize:12, width:12, textAlign:"center" }}>{cfg.icon}</span>
+                  <span>{t(`s_${key}`)}</span>
                   {statusLoading && on && <div className="spin" style={{ width:12, height:12, borderWidth:2 }} />}
                 </button>
               );
@@ -1817,19 +1674,17 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             {user && userLists?.length > 0 && (
               <div style={{ position:"relative" }}>
                 <button onClick={()=>setShowListMenu(m=>!m)}
-                  style={{ background:"rgba(255,255,255,.07)", border:"1px solid rgba(255,255,255,.12)", borderRadius:11, padding:"9px 17px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer", color:"rgba(255,255,255,.5)", display:"flex", alignItems:"center", gap:6, transition:"all .2s" }}
-                  onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.4)";e.currentTarget.style.color="#ffd166";}}
-                  onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.12)";e.currentTarget.style.color="rgba(255,255,255,.5)";}}>
-                  📋 {addedToList ? `✓ ${addedToList}` : t("addToList")}
+                  className="btn-ghost" style={{ padding:"9px 15px", fontSize:13, gap:6 }}>
+                  {addedToList ? `✓ ${addedToList}` : `+ ${t("addToList")}`}
                 </button>
                 {showListMenu && (
                   <div style={{ position:"absolute", top:"calc(100% + 8px)", left:0, zIndex:50, background:"#161210", border:"1px solid rgba(255,255,255,.1)", borderRadius:12, padding:6, minWidth:180, boxShadow:"0 20px 50px rgba(0,0,0,.7)" }}>
                     {userLists.map(list => (
                       <button key={list.id} onClick={()=>addToList(list.id, list.name)}
-                        style={{ display:"block", width:"100%", textAlign:"left", background:"none", border:"none", color:"rgba(255,255,255,.7)", padding:"9px 14px", borderRadius:8, cursor:"pointer", fontSize:13, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, transition:"all .15s" }}
+                        style={{ display:"block", width:"100%", textAlign:"left", background:"none", border:"none", color:"rgba(255,255,255,.7)", padding:"9px 14px", borderRadius:8, cursor:"pointer", fontSize:13, fontFamily:"var(--f-ui)", fontWeight:600, transition:"all .15s" }}
                         onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,107,53,.1)";e.currentTarget.style.color="#fff";}}
                         onMouseLeave={e=>{e.currentTarget.style.background="none";e.currentTarget.style.color="rgba(255,255,255,.7)";}}>
-                        📋 {list.name}
+                        {list.name}
                       </button>
                     ))}
                   </div>
@@ -1848,9 +1703,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                     setShowShareMenu(m => !m);
                   }
                 }}
-                style={{ background:"rgba(255,255,255,.07)", border:"1px solid rgba(255,255,255,.12)", borderRadius:11, padding:"9px 17px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer", color:"rgba(255,255,255,.5)", display:"flex", alignItems:"center", gap:6, transition:"all .2s" }}
-                onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.4)";e.currentTarget.style.color="#ffd166";}}
-                onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.12)";e.currentTarget.style.color="rgba(255,255,255,.5)";}}>
+                className="btn-ghost" style={{ padding:"9px 15px", fontSize:13, gap:6 }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 {t("share")}
               </button>
@@ -1858,10 +1711,10 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                 <div style={{ position:"absolute", top:"calc(100% + 8px)", right:0, zIndex:50, background:"#161210", border:"1px solid rgba(255,255,255,.1)", borderRadius:12, padding:6, minWidth:190, boxShadow:"0 20px 50px rgba(0,0,0,.7)" }}>
                   {[
                     { icon:"𝕏", label: t("shareX"), action: () => { window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${game.title} — ${window.location.origin}?game=${game.id}`)}`,'_blank'); setShowShareMenu(false); }},
-                    { icon:"🔗", label: linkCopied ? t("linkCopied") : t("copyLink"), action: () => { navigator.clipboard.writeText(`${window.location.origin}?game=${game.id}`); setLinkCopied(true); setTimeout(()=>setLinkCopied(false),2000); setShowShareMenu(false); }},
+                    { icon:"⧉", label: linkCopied ? t("linkCopied") : t("copyLink"), action: () => { navigator.clipboard.writeText(`${window.location.origin}?game=${game.id}`); setLinkCopied(true); setTimeout(()=>setLinkCopied(false),2000); setShowShareMenu(false); }},
                   ].map(item => (
                     <button key={item.label} onClick={item.action}
-                      style={{ display:"flex", alignItems:"center", gap:10, width:"100%", textAlign:"left", background:"none", border:"none", color:"rgba(255,255,255,.7)", padding:"9px 14px", borderRadius:8, cursor:"pointer", fontSize:13, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, transition:"all .15s" }}
+                      style={{ display:"flex", alignItems:"center", gap:10, width:"100%", textAlign:"left", background:"none", border:"none", color:"rgba(255,255,255,.7)", padding:"9px 14px", borderRadius:8, cursor:"pointer", fontSize:13, fontFamily:"var(--f-ui)", fontWeight:600, transition:"all .15s" }}
                       onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,107,53,.1)";e.currentTarget.style.color="#fff";}}
                       onMouseLeave={e=>{e.currentTarget.style.background="none";e.currentTarget.style.color="rgba(255,255,255,.7)";}}>
                       <span style={{ fontSize:15 }}>{item.icon}</span>{item.label}
@@ -1880,9 +1733,9 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
           {/* ── LEFT SIDEBAR ── */}
           <div>
-            {/* Cover with ember glow */}
+            {/* Cover */}
             {game.cover && (
-              <div style={{ borderRadius:18, overflow:"hidden", border:"1px solid rgba(255,255,255,.09)", boxShadow:"0 40px 90px rgba(0,0,0,.85), 0 0 70px rgba(255,107,53,.1)", marginBottom:20 }}>
+              <div style={{ borderRadius:10, overflow:"hidden", border:"1px solid rgba(255,255,255,.09)", boxShadow:"0 24px 60px rgba(0,0,0,.6)", marginBottom:20 }}>
                 <div style={{ paddingBottom:"140%", position:"relative" }}>
                   <img src={game.cover} alt={game.title} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
                 </div>
@@ -1891,9 +1744,9 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
             {/* Ma note sidebar */}
             <div style={{ background: myR ? "rgba(255,107,53,.06)" : "rgba(255,255,255,.025)", border:`1px solid ${myR ? "rgba(255,107,53,.22)" : "rgba(255,255,255,.06)"}`, borderRadius:14, padding:"14px 10px", textAlign:"center", transition:"all .3s", marginBottom:18 }}>
-              <div style={{ fontSize:9, color: myR ? "rgba(255,107,53,.7)" : "rgba(255,255,255,.22)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:2, textTransform:"uppercase", marginBottom:10 }}>{t("myRating")}</div>
+              <div style={{ fontSize:13, color: myR ? "rgba(255,107,53,.7)" : "rgba(255,255,255,.22)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0, marginBottom:10 }}>{t("myRating")}</div>
               <Ring value={myR || null} size={52} />
-              <div style={{ fontSize:10, color:"rgba(255,255,255,.22)", fontFamily:"'DM Sans',sans-serif", marginTop:8 }}>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,.22)", fontFamily:"var(--f-body)", marginTop:8 }}>
                 {myR ? RATING_LABELS[myR] : "—"}
               </div>
             </div>
@@ -1904,9 +1757,9 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                 const on = currentStatus === key;
                 return (
                   <button key={key} className="status-btn" onClick={() => setStatus(key)}
-                    style={{ width:"100%", justifyContent:"flex-start", background: on ? `${cfg.color}18` : "rgba(255,255,255,.04)", color: on ? cfg.color : "rgba(255,255,255,.38)", border:`1px solid ${on ? cfg.color+"44" : "rgba(255,255,255,.07)"}`, boxShadow: on ? `0 0 18px ${cfg.color}22` : "none", padding:"10px 14px", borderRadius:12, fontSize:13 }}>
-                    <span style={{ fontSize:15, marginRight:8 }}>{cfg.icon}</span>
-                    <span style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>{t(`s_${key}`)}</span>
+                    aria-pressed={on} style={{ width:"100%", justifyContent:"flex-start", background: on ? `${cfg.color}1f` : "transparent", color: on ? cfg.color : "rgba(255,255,255,.55)", border:`1px solid ${on ? cfg.color+"66" : "rgba(255,255,255,.08)"}`, padding:"10px 14px", borderRadius:8, fontSize:13 }}>
+                    <span style={{ fontSize:12, width:14, textAlign:"center", marginRight:6 }}>{cfg.icon}</span>
+                    <span style={{ fontFamily:"var(--f-ui)", fontWeight:600 }}>{t(`s_${key}`)}</span>
                     {statusLoading && on && <div className="spin" style={{ width:12, height:12, borderWidth:2, marginLeft:"auto" }} />}
                     {on && !statusLoading && <span style={{ marginLeft:"auto", fontSize:10, opacity:.6 }}>✓</span>}
                   </button>
@@ -1916,38 +1769,34 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
             {/* ── Affiliate buy button ── */}
             <div style={{ marginTop:14 }}>
-              <div style={{ fontSize:9, color:"rgba(255,255,255,.18)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:2, textTransform:"uppercase", marginBottom:8 }}>Acheter</div>
+              <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0, marginBottom:8 }}>Acheter</div>
               <a
                 href={`https://www.instant-gaming.com/fr/rechercher/?query=${encodeURIComponent(game.title)}&igr=gamer-f4e324`}
                 target="_blank" rel="noopener noreferrer sponsored"
-                style={{ display:"flex", alignItems:"center", gap:10, background:"linear-gradient(135deg,rgba(0,180,80,.12),rgba(0,220,100,.06))", border:"1px solid rgba(0,200,80,.25)", borderRadius:12, padding:"11px 14px", textDecoration:"none", transition:"all .22s", cursor:"pointer", marginBottom:8 }}
-                onMouseEnter={e=>{ e.currentTarget.style.background="linear-gradient(135deg,rgba(0,180,80,.22),rgba(0,220,100,.12))"; e.currentTarget.style.borderColor="rgba(0,200,80,.5)"; e.currentTarget.style.transform="translateY(-2px)"; }}
-                onMouseLeave={e=>{ e.currentTarget.style.background="linear-gradient(135deg,rgba(0,180,80,.12),rgba(0,220,100,.06))"; e.currentTarget.style.borderColor="rgba(0,200,80,.25)"; e.currentTarget.style.transform=""; }}>
+                className="row" style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", textDecoration:"none", marginBottom:6 }}>
                 <svg width="20" height="20" viewBox="0 0 40 40" fill="none" style={{ flexShrink:0 }}>
                   <rect width="40" height="40" rx="8" fill="#00c853"/>
-                  <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle" fontSize="20" fill="white">⚡</text>
+                  <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fontSize="17" fontWeight="700" fill="white">IG</text>
                 </svg>
                 <div>
-                  <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.85)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2 }}>Instant Gaming</div>
-                  <div style={{ fontSize:10, color:"rgba(0,200,80,.7)", fontFamily:"'Space Grotesk',sans-serif", marginTop:1 }}>Meilleur prix →</div>
+                  <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.85)", fontFamily:"var(--f-ui)", lineHeight:1.2 }}>Instant Gaming</div>
+                  <div style={{ fontSize:11, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:1 }}>Voir les prix</div>
                 </div>
               </a>
               <a
                 href={`https://www.amazon.fr/s?k=${encodeURIComponent(game.title)}&i=videogames&tag=joysticklog-21&ref=sr_nr_n_1`}
                 target="_blank" rel="noopener noreferrer sponsored"
-                style={{ display:"flex", alignItems:"center", gap:10, background:"linear-gradient(135deg,rgba(255,153,0,.1),rgba(255,180,0,.05))", border:"1px solid rgba(255,153,0,.22)", borderRadius:12, padding:"11px 14px", textDecoration:"none", transition:"all .22s", cursor:"pointer" }}
-                onMouseEnter={e=>{ e.currentTarget.style.background="linear-gradient(135deg,rgba(255,153,0,.2),rgba(255,180,0,.1))"; e.currentTarget.style.borderColor="rgba(255,153,0,.48)"; e.currentTarget.style.transform="translateY(-2px)"; }}
-                onMouseLeave={e=>{ e.currentTarget.style.background="linear-gradient(135deg,rgba(255,153,0,.1),rgba(255,180,0,.05))"; e.currentTarget.style.borderColor="rgba(255,153,0,.22)"; e.currentTarget.style.transform=""; }}>
+                className="row" style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", textDecoration:"none" }}>
                 <svg width="20" height="20" viewBox="0 0 40 40" fill="none" style={{ flexShrink:0 }}>
                   <rect width="40" height="40" rx="8" fill="#ff9900"/>
                   <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle" fontSize="18" fill="white">a</text>
                 </svg>
                 <div>
-                  <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.85)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2 }}>Amazon.fr</div>
-                  <div style={{ fontSize:10, color:"rgba(255,153,0,.75)", fontFamily:"'Space Grotesk',sans-serif", marginTop:1 }}>Voir sur Amazon →</div>
+                  <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,.85)", fontFamily:"var(--f-ui)", lineHeight:1.2 }}>Amazon.fr</div>
+                  <div style={{ fontSize:11, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:1 }}>Voir les prix</div>
                 </div>
               </a>
-              <div style={{ fontSize:8.5, color:"rgba(255,255,255,.12)", fontFamily:"'DM Sans',sans-serif", marginTop:6, lineHeight:1.5 }}>
+              <div style={{ fontSize:11, color:"var(--c-text-4)", fontFamily:"var(--f-body)", marginTop:8, lineHeight:1.5 }}>
                 Liens affiliés — commission sans surcoût pour toi.
               </div>
             </div>
@@ -1957,16 +1806,14 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
           <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
 
             {/* ── RATING CARD ── */}
-            <div ref={reviewRef} style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, overflow:"hidden" }}>
-              {/* Card top accent */}
-              <div style={{ height:2, background: saved ? `linear-gradient(90deg,${rc(myR)},${rc(myR)}88,transparent)` : "linear-gradient(90deg,rgba(255,255,255,.06),transparent)" }} />
+            <div ref={reviewRef} style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
               <div style={{ padding:"24px 26px 26px" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-                  <div style={{ fontSize:10, color:"rgba(255,107,53,.65)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>
+                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>
                     {saved ? t("reviewPublished") : user ? t("myReview") : t("rateGame")}
                   </div>
                   {saved && (
-                    <button onClick={() => setSaved(false)} style={{ background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.09)", borderRadius:8, color:"rgba(255,255,255,.35)", cursor:"pointer", fontSize:11, padding:"5px 12px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, transition:"all .15s" }}
+                    <button onClick={() => setSaved(false)} style={{ background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.09)", borderRadius:8, color:"rgba(255,255,255,.35)", cursor:"pointer", fontSize:11, padding:"5px 12px", fontFamily:"var(--f-ui)", fontWeight:600, transition:"all .15s" }}
                       onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.35)";e.currentTarget.style.color="#ff6b35";}}
                       onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.09)";e.currentTarget.style.color="rgba(255,255,255,.35)";}}>
                       {t("editBtn")}
@@ -1978,12 +1825,12 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                   <>
                     {/* Big number preview */}
                     <div style={{ display:"flex", alignItems:"flex-end", gap:14, marginBottom:22 }}>
-                      <div style={{ fontFamily:"'Syne',sans-serif", fontSize:80, fontWeight:800, lineHeight:1, color: (hovR||myR) ? rc(hovR||myR) : "rgba(255,255,255,.07)", transition:"color .12s", filter:(hovR||myR) ? `drop-shadow(0 0 28px ${rc(hovR||myR)}66)` : "none" }}>
+                      <div style={{ fontFamily:"var(--f-display)", fontSize:80, fontWeight:800, lineHeight:1, color: (hovR||myR) ? rc(hovR||myR) : "rgba(255,255,255,.07)", transition:"color .12s", fontFamily:"var(--f-mono)", letterSpacing:"-3px" }}>
                         {hovR || myR || "?"}
                       </div>
                       <div style={{ paddingBottom:12 }}>
-                        <div style={{ fontSize:18, color:"rgba(255,255,255,.12)", fontFamily:"'Syne',sans-serif", fontWeight:700, lineHeight:1, marginBottom:5 }}>/10</div>
-                        <div style={{ fontSize:14, color:(hovR||myR) ? rc(hovR||myR) : "rgba(255,255,255,.18)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, transition:"color .12s", minWidth:120 }}>
+                        <div style={{ fontSize:18, color:"rgba(255,255,255,.12)", fontFamily:"var(--f-display)", fontWeight:700, lineHeight:1, marginBottom:5 }}>/10</div>
+                        <div style={{ fontSize:14, color:(hovR||myR) ? rc(hovR||myR) : "rgba(255,255,255,.18)", fontFamily:"var(--f-ui)", fontWeight:600, transition:"color .12s", minWidth:120 }}>
                           {(hovR||myR) ? t(`r${hovR||myR}`) : t("choose")}
                         </div>
                       </div>
@@ -2000,7 +1847,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                             onMouseEnter={() => setHovR(v)}
                             onMouseLeave={() => setHovR(0)}
                             title={`${v} — ${RATING_LABELS[v]}`}
-                            style={{ flex:1, height:`${barH}%`, borderRadius:"4px 4px 0 0", background: on ? `linear-gradient(to top,${col},${col}bb)` : "rgba(255,255,255,.06)", cursor:"pointer", transition:"all .18s cubic-bezier(.34,1.4,.64,1)", transform:hovR===v?"scaleY(1.1)":"scaleY(1)", transformOrigin:"bottom", boxShadow:on?`0 -4px 16px ${col}44`:"none" }}
+                            style={{ flex:1, height:`${barH}%`, borderRadius:"4px 4px 0 0", background: on ? col : "rgba(255,255,255,.07)", cursor:"pointer", transition:"background .12s, transform .12s", transform:hovR===v?"scaleY(1.04)":"none", transformOrigin:"bottom" }}
                           />
                         );
                       })}
@@ -2010,7 +1857,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                     <div style={{ display:"flex", gap:5, marginBottom:20, padding:"0 2px" }}>
                       {Array.from({length:10},(_,i) => {
                         const v=i+1, on=v<=(hovR||myR);
-                        return <div key={v} style={{ flex:1, textAlign:"center", fontSize:10, fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", color: on ? rc(v) : "rgba(255,255,255,.14)", transition:"color .12s" }}>{v}</div>;
+                        return <div key={v} style={{ flex:1, textAlign:"center", fontSize:10, fontWeight:700, fontFamily:"var(--f-ui)", color: on ? rc(v) : "rgba(255,255,255,.14)", transition:"color .12s" }}>{v}</div>;
                       })}
                     </div>
 
@@ -2019,12 +1866,12 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                       placeholder={user ? t("reviewPlaceholder") : t("loginToReview")}
                       disabled={!user}
                       rows={4}
-                      style={{ width:"100%", background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:12, color:"rgba(255,255,255,.8)", padding:"14px 16px", fontSize:14, resize:"none", outline:"none", transition:"border-color .18s, background .18s", lineHeight:1.65, fontFamily:"'DM Sans',sans-serif", opacity:user?1:.45 }}
+                      style={{ width:"100%", background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:12, color:"rgba(255,255,255,.8)", padding:"14px 16px", fontSize:14, resize:"none", outline:"none", transition:"border-color .18s, background .18s", lineHeight:1.65, fontFamily:"var(--f-body)", opacity:user?1:.45 }}
                       onFocus={e=>{e.target.style.borderColor="rgba(255,107,53,.4)";e.target.style.background="rgba(255,255,255,.045)";}}
                       onBlur={e=>{e.target.style.borderColor="rgba(255,255,255,.07)";e.target.style.background="rgba(255,255,255,.03)";}}
                     />
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:12 }}>
-                      <span style={{ fontSize:11, color:"rgba(255,255,255,.16)", fontFamily:"'Space Grotesk',sans-serif" }}>{txt.length}/500</span>
+                      <span style={{ fontSize:11, color:"rgba(255,255,255,.16)", fontFamily:"var(--f-ui)" }}>{txt.length}/500</span>
                       <button className="btn" onClick={publish} disabled={loading||(!myR&&!!user)} style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 28px" }}>
                         {loading && <div className="spin" style={{ width:14, height:14, borderWidth:2 }} />}
                         {loading ? t("publishing") : user ? `${t("publishBtn")}${myR ? ` · ${myR}/10` : ""}` : t("loginBtn2")}
@@ -2034,10 +1881,10 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                 ) : (
                   /* ── Review card ── */
                   <div style={{ animation:"fadeIn .3s" }}>
-                    <div style={{ display:"flex", alignItems:"center", gap:20, marginBottom:20, padding:"18px 20px", background:`linear-gradient(135deg,${rc(myR)}0e,${rc(myR)}06)`, border:`1px solid ${rc(myR)}28`, borderRadius:14 }}>
-                      <div style={{ fontFamily:"'Syne',sans-serif", fontSize:64, fontWeight:800, lineHeight:1, color:rc(myR), filter:`drop-shadow(0 0 22px ${rc(myR)}55)`, flexShrink:0 }}>{myR}</div>
+                    <div style={{ display:"flex", alignItems:"center", gap:20, marginBottom:20, padding:"18px 20px", background:"rgba(255,255,255,.03)", border:"1px solid var(--c-border-s)", borderRadius:10 }}>
+                      <div style={{ fontFamily:"var(--f-display)", fontSize:64, fontWeight:800, lineHeight:1, color:rc(myR), flexShrink:0, fontFamily:"var(--f-mono)", letterSpacing:"-2px" }}>{myR}</div>
                       <div>
-                        <div style={{ fontFamily:"'Syne',sans-serif", fontSize:22, fontWeight:800, color:"#fff", marginBottom:4 }}>{RATING_LABELS[myR]}</div>
+                        <div style={{ fontFamily:"var(--f-display)", fontSize:22, fontWeight:800, color:"#fff", marginBottom:4 }}>{RATING_LABELS[myR]}</div>
                         <div style={{ display:"flex", gap:4 }}>
                           {Array.from({length:10},(_,i) => (
                             <div key={i} style={{ width:20, height:4, borderRadius:2, background: i<myR ? rc(myR) : "rgba(255,255,255,.08)", transition:"background .2s" }} />
@@ -2047,7 +1894,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                     </div>
                     {txt && (
                       <blockquote style={{ margin:0, padding:"16px 20px 16px 20px", borderLeft:`3px solid ${rc(myR)}55`, background:"rgba(255,255,255,.02)", borderRadius:"0 12px 12px 0" }}>
-                        <p style={{ color:"rgba(255,255,255,.55)", fontSize:14, lineHeight:1.75, fontFamily:"'DM Sans',sans-serif", fontStyle:"italic", margin:0 }}>"{txt}"</p>
+                        <p style={{ color:"rgba(255,255,255,.75)", fontSize:15, lineHeight:1.65, fontFamily:"var(--f-body)", margin:0, whiteSpace:"pre-wrap" }}>{txt}</p>
                       </blockquote>
                     )}
                   </div>
@@ -2057,16 +1904,16 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
             {/* ── SYNOPSIS ── */}
             {fullGame.summary && (
-              <div style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, padding:"22px 26px" }}>
+              <div style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, padding:"22px 26px" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
-                  <div style={{ fontSize:10, color:"rgba(255,107,53,.65)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>{t("synopsis")}</div>
+                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>{t("synopsis")}</div>
                   {translating && <div className="spin" style={{ width:12, height:12, borderWidth:1.5 }} />}
                 </div>
-                <p style={{ color:"rgba(255,255,255,.52)", fontSize:14, lineHeight:1.85, fontFamily:"'DM Sans',sans-serif", margin:0 }}>
+                <p style={{ color:"rgba(255,255,255,.72)", fontSize:15, lineHeight:1.7, fontFamily:"var(--f-body)", margin:0 }}>
                   {(() => { const s = translatedSummary || fullGame.summary || ""; return expanded || s.length <= 300 ? s : s.slice(0,300)+"…"; })()}
                 </p>
                 {(translatedSummary || fullGame.summary || "").length > 300 && (
-                  <button onClick={() => setExpanded(!expanded)} style={{ background:"none", border:"none", color:"rgba(255,107,53,.7)", cursor:"pointer", fontSize:13, padding:"10px 0 0", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>
+                  <button onClick={() => setExpanded(!expanded)} style={{ background:"none", border:"none", color:"rgba(255,107,53,.7)", cursor:"pointer", fontSize:13, padding:"10px 0 0", fontFamily:"var(--f-ui)", fontWeight:600 }}>
                     {expanded ? t("readLess") : t("readMore")}
                   </button>
                 )}
@@ -2076,16 +1923,15 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             {/* ── INFO GRID ── */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
               {[
-                { icon:"🖥", label:t("platform"), value: (() => { const p = (fullGame.allPlatforms?.length > 0 ? fullGame.allPlatforms : [fullGame.platform]).filter(Boolean); const shown = p.slice(0,5).map(x=>x?.split("(")[0]?.trim()).filter(Boolean).join(", "); return p.length > 5 ? shown + ` +${p.length-5}` : shown; })() },
-                { icon:"📅", label:t("releaseYear"), value:fullGame.year },
-                { icon:"🎭", label:t("mainGenre"), value:fullGame.genre },
-                { icon:"💬", label:t("communityCount"), value:communityReviews.length > 0 ? `${communityReviews.length} ${t("avisCount")}` : t("beFirst") },
-              ].map(({ icon, label, value }) => (
-                <div key={label} className="stat-card" style={{ display:"flex", alignItems:"center", gap:14 }}>
-                  <div style={{ width:40, height:40, borderRadius:11, background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0 }}>{icon}</div>
+                { label:t("platform"), value: (() => { const p = (fullGame.allPlatforms?.length > 0 ? fullGame.allPlatforms : [fullGame.platform]).filter(Boolean); const shown = p.slice(0,5).map(x=>x?.split("(")[0]?.trim()).filter(Boolean).join(", "); return p.length > 5 ? shown + ` +${p.length-5}` : shown; })() },
+                { label:t("releaseYear"), value:fullGame.year },
+                { label:t("mainGenre"), value:fullGame.genre },
+                { label:t("communityCount"), value:communityReviews.length > 0 ? `${communityReviews.length} ${t("avisCount")}` : t("beFirst") },
+              ].map(({ label, value }) => (
+                <div key={label} className="stat-card" style={{ padding:"14px 16px" }}>
                   <div>
-                    <div style={{ fontSize:10, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:3 }}>{label}</div>
-                    <div style={{ fontSize:14, color:"rgba(255,255,255,.78)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>{value}</div>
+                    <div style={{ fontSize:12, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginBottom:4 }}>{label}</div>
+                    <div style={{ fontSize:14, color:"rgba(255,255,255,.88)", fontFamily:"var(--f-ui)", fontWeight:600 }}>{value || "—"}</div>
                   </div>
                 </div>
               ))}
@@ -2095,21 +1941,20 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             {(fullGame.tags?.length > 0) && (
               <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                 {(fullGame.tags||[]).map(t => (
-                  <span key={t} style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", color:"rgba(255,255,255,.38)", borderRadius:8, padding:"6px 14px", fontSize:12, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, letterSpacing:.3 }}>#{t}</span>
+                  <span key={t} style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", color:"rgba(255,255,255,.38)", borderRadius:6, padding:"5px 12px", fontSize:12, fontFamily:"var(--f-ui)", fontWeight:600 }}>{t}</span>
                 ))}
               </div>
             )}
 
             {/* ── SÉRIE ── */}
             {series.length > 0 && (
-              <div style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, overflow:"hidden" }}>
-                <div style={{ height:2, background:"linear-gradient(90deg,#ffd166,#ff9a3c 55%,transparent)" }} />
+              <div style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
                 <div style={{ padding:"22px 26px 26px" }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
                     <div className="sect-h">
-                      <span style={{ fontSize:10, color:"rgba(255,209,102,.8)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>Série</span>
+                      <span style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>Série</span>
                     </div>
-                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>{series.length} jeu{series.length>1?"x":""}</span>
+                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>{series.length} jeu{series.length>1?"x":""}</span>
                   </div>
                   <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(90px,1fr))", gap:10 }}>
                     {series.map(g => {
@@ -2122,11 +1967,11 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                           <div style={{ borderRadius:10, overflow:"hidden", border:"1px solid rgba(255,255,255,.08)", marginBottom:6, paddingBottom:"140%", position:"relative", background:"#0d0b09" }}>
                             {cover
                               ? <img src={cover} alt={g.name} loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
-                              : <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>🎮</div>
+                              : <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }} />
                             }
                           </div>
-                          <div style={{ fontSize:11, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:"rgba(255,255,255,.7)", lineHeight:1.2, marginBottom:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.name}</div>
-                          {year && <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"'DM Sans',sans-serif" }}>{year}</div>}
+                          <div style={{ fontSize:11, fontFamily:"var(--f-ui)", fontWeight:700, color:"rgba(255,255,255,.7)", lineHeight:1.2, marginBottom:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.name}</div>
+                          {year && <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"var(--f-body)" }}>{year}</div>}
                         </div>
                       );
                     })}
@@ -2137,14 +1982,13 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
             {/* ── DÉRIVÉS (DLC / Extensions) ── */}
             {dlcs.length > 0 && (
-              <div style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, overflow:"hidden" }}>
-                <div style={{ height:2, background:"linear-gradient(90deg,#a78bfa,#ff6b35 55%,transparent)" }} />
+              <div style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
                 <div style={{ padding:"22px 26px 26px" }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
                     <div className="sect-h">
-                      <span style={{ fontSize:10, color:"rgba(167,139,250,.8)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>{t("dlcSection")}</span>
+                      <span style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>{t("dlcSection")}</span>
                     </div>
-                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>{dlcs.length} {dlcs.length>1?t("contents"):t("content")}</span>
+                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>{dlcs.length} {dlcs.length>1?t("contents"):t("content")}</span>
                   </div>
                   <div style={{ display:"flex", gap:10, overflowX:"auto", paddingBottom:6 }}>
                     {dlcs.map(dlc => {
@@ -2156,14 +2000,14 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                           <div style={{ width:100, height:134, borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"1px solid rgba(167,139,250,.15)", position:"relative" }}>
                             {cover
                               ? <img src={cover} alt={dlc.name} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                              : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }}>🎮</div>
+                              : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }} />
                             }
                             <div style={{ position:"absolute", bottom:5, left:5, right:5 }}>
-                              <span style={{ background:"rgba(167,139,250,.88)", borderRadius:5, padding:"1px 6px", fontSize:9, color:"#fff", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>{typeLabel}</span>
+                              <span style={{ background:"rgba(12,11,16,.85)", borderRadius:4, padding:"1px 6px", fontSize:9, color:"#fff", fontFamily:"var(--f-ui)", fontWeight:700 }}>{typeLabel}</span>
                             </div>
                           </div>
-                          <div style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{dlc.name}</div>
-                          {year && <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"'DM Sans',sans-serif", textAlign:"center" }}>{year}</div>}
+                          <div style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"var(--f-ui)", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{dlc.name}</div>
+                          {year && <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"var(--f-body)", textAlign:"center" }}>{year}</div>}
                         </div>
                       );
                     })}
@@ -2174,14 +2018,13 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
             {/* ── ÉDITIONS ── */}
             {editions.length > 0 && (
-              <div style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, overflow:"hidden" }}>
-                <div style={{ height:2, background:"linear-gradient(90deg,#ffd166,#a78bfa 55%,transparent)" }} />
+              <div style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
                 <div style={{ padding:"22px 26px 26px" }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
                     <div className="sect-h">
-                      <span style={{ fontSize:10, color:"rgba(255,209,102,.8)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>Éditions</span>
+                      <span style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>Éditions</span>
                     </div>
-                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>{editions.length} édition{editions.length>1?"s":""}</span>
+                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>{editions.length} édition{editions.length>1?"s":""}</span>
                   </div>
                   <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                     {editions.map(ed => {
@@ -2196,8 +2039,8 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                             : <div style={{ width:42, height:56, borderRadius:8, background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0 }}>🎮</div>
                           }
                           <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.82)", marginBottom:4, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{ed.name}</div>
-                            {year && <span style={{ fontSize:11, color:"rgba(255,255,255,.22)", fontFamily:"'DM Sans',sans-serif" }}>{year}</span>}
+                            <div style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.82)", marginBottom:4, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{ed.name}</div>
+                            {year && <span style={{ fontSize:11, color:"rgba(255,255,255,.22)", fontFamily:"var(--f-body)" }}>{year}</span>}
                           </div>
                         </div>
                       );
@@ -2208,21 +2051,20 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             )}
 
             {/* ── AVIS COMMUNAUTÉ ── */}
-            <div style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:20, overflow:"hidden" }}>
-              <div style={{ height:2, background:"linear-gradient(90deg,#ffd166,#ff6b35 55%,transparent)" }} />
+            <div style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
               <div style={{ padding:"22px 26px 26px" }}>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
                   <div className="sect-h">
-                    <span style={{ fontSize:10, color:"rgba(255,209,102,.75)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:3, textTransform:"uppercase" }}>{t("communitySection")}</span>
+                    <span style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>{t("communitySection")}</span>
                   </div>
                   {communityReviews.length > 0 && (
-                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>{communityReviews.length} {t("avisCount")}</span>
+                    <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>{communityReviews.length} {t("avisCount")}</span>
                   )}
                 </div>
 
                 {communityReviews.length === 0 ? (
-                  <div style={{ textAlign:"center", padding:"28px 0", color:"rgba(255,255,255,.15)", fontFamily:"'DM Sans',sans-serif" }}>
-                    <div style={{ fontSize:32, marginBottom:10 }}>✍️</div>
+                  <div style={{ textAlign:"center", padding:"28px 0", color:"rgba(255,255,255,.15)", fontFamily:"var(--f-body)" }}>
+                    
                     <div style={{ fontSize:13 }}>{t("noReviews").split("\n").map((l,i)=><span key={i}>{l}{i===0&&<br/>}</span>)}</div>
                   </div>
                 ) : (
@@ -2502,8 +2344,8 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
           }
         </div>
         <div>
-          <div style={{ color:"var(--c-text)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13 }}>Avatar actuel</div>
-          <div style={{ color:"var(--c-text-3)", fontSize:11, fontFamily:"'DM Sans',sans-serif", marginTop:2 }}>Clique sur un avatar pour le sélectionner</div>
+          <div style={{ color:"var(--c-text)", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13 }}>Avatar actuel</div>
+          <div style={{ color:"var(--c-text-3)", fontSize:11, fontFamily:"var(--f-body)", marginTop:2 }}>Clique sur un avatar pour le sélectionner</div>
         </div>
       </div>
 
@@ -2511,7 +2353,7 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
       <div style={{ display:"flex", gap:4, marginBottom:12, background:"rgba(255,255,255,.04)", borderRadius:10, padding:4 }}>
         {[["free","🎮 Gratuits (32)"],["locked","🏆 Débloquables (33)"]].map(([id,label])=>(
           <button key={id} onClick={()=>setTab(id)}
-            style={{ flex:1, padding:"7px 8px", borderRadius:8, border:tab===id?"1px solid rgba(255,107,53,.3)":"1px solid transparent", background:tab===id?"rgba(255,107,53,.1)":"transparent", color:tab===id?"#ffd166":"var(--c-text-3)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer", transition:"all .15s" }}>
+            style={{ flex:1, padding:"7px 8px", borderRadius:8, border:tab===id?"1px solid rgba(255,107,53,.3)":"1px solid transparent", background:tab===id?"rgba(255,107,53,.1)":"transparent", color:tab===id?"#ffd166":"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:12, cursor:"pointer", transition:"all .15s" }}>
             {label}
           </button>
         ))}
@@ -2523,7 +2365,7 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
           {Object.entries(RARITY).map(([key, r]) => (
             <div key={key} style={{ display:"flex", alignItems:"center", gap:4, padding:"3px 9px", borderRadius:99, border:`1px solid ${r.border}22`, background:`${r.border}11` }}>
               <span style={{ fontSize:10 }}>{r.badge}</span>
-              <span style={{ fontSize:10, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:r.border }}>{r.label}</span>
+              <span style={{ fontSize:10, fontFamily:"var(--f-ui)", fontWeight:700, color:r.border }}>{r.label}</span>
             </div>
           ))}
         </div>
@@ -2552,10 +2394,10 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
                   <div style={{ background:"#1a1025", border:`1px solid ${r ? r.border : "rgba(255,255,255,.15)"}`, borderRadius:10, padding:"9px 12px", boxShadow:`0 8px 32px rgba(0,0,0,.7), 0 0 16px ${r ? r.glow : "transparent"}` }}>
                     <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:5 }}>
                       {r && <span style={{ fontSize:12 }}>{r.badge}</span>}
-                      <span style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:12, color:r ? r.border : "#fff" }}>{av.label}</span>
-                      {r && <span style={{ fontSize:9, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:r.border, marginLeft:"auto", opacity:.8 }}>{r.label}</span>}
+                      <span style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:12, color:r ? r.border : "#fff" }}>{av.label}</span>
+                      {r && <span style={{ fontSize:9, fontFamily:"var(--f-ui)", fontWeight:700, color:r.border, marginLeft:"auto", opacity:.8 }}>{r.label}</span>}
                     </div>
-                    <div style={{ fontSize:11, fontFamily:"'DM Sans',sans-serif", color:"rgba(255,255,255,.55)", lineHeight:1.4 }}>
+                    <div style={{ fontSize:11, fontFamily:"var(--f-body)", color:"rgba(255,255,255,.55)", lineHeight:1.4 }}>
                       {unlocked ? "✅ Débloqué !" : `🔒 ${av.hint}`}
                     </div>
                   </div>
@@ -2581,7 +2423,7 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
                 {!unlocked && (
                   <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3, background:"rgba(0,0,0,.45)", zIndex:2 }}>
                     <span style={{ fontSize:16 }}>🔒</span>
-                    {r && <span style={{ fontSize:8, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:r.border, letterSpacing:.5 }}>{r.label.toUpperCase()}</span>}
+                    {r && <span style={{ fontSize:8, fontFamily:"var(--f-ui)", fontWeight:700, color:r.border, letterSpacing:.5 }}>{r.label.toUpperCase()}</span>}
                   </div>
                 )}
                 {/* Selected dot */}
@@ -2590,7 +2432,7 @@ const AvatarGallery = ({ avatarUrl, setAvatarUrl, userRatings, userStatus }) => 
                 )}
               </div>
 
-              <span style={{ fontSize:10, color: selected ? "#ffd166" : r && unlocked ? r.border : "rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, textAlign:"center", letterSpacing:.3, transition:"color .15s" }}>
+              <span style={{ fontSize:10, color: selected ? "#ffd166" : r && unlocked ? r.border : "rgba(255,255,255,.3)", fontFamily:"var(--f-ui)", fontWeight:700, textAlign:"center", letterSpacing:.3, transition:"color .15s" }}>
                 {av.label}
               </span>
             </div>
@@ -2698,20 +2540,20 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
     { id:"danger",  icon:"⚠️", label:t("settings_tab_danger") },
   ];
 
-  const inputStyle = { width:"100%", background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"10px 14px", fontSize:14, fontFamily:"'Space Grotesk',sans-serif", outline:"none", boxSizing:"border-box", transition:"border-color .15s" };
-  const labelStyle = { fontSize:11, color:"rgba(255,255,255,.35)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:6, display:"block" };
+  const inputStyle = { width:"100%", background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"10px 14px", fontSize:14, fontFamily:"var(--f-ui)", outline:"none", boxSizing:"border-box", transition:"border-color .15s" };
+  const labelStyle = { fontSize:11, color:"rgba(255,255,255,.35)", fontFamily:"var(--f-ui)", fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", marginBottom:6, display:"block" };
   const fieldWrap  = { marginBottom:16 };
 
   return (
-    <div onClick={onClose} style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(0,0,0,.85)", backdropFilter:"blur(20px)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
+    <div onClick={onClose} style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(0,0,0,.85)", display:"flex", alignItems:"center", justifyContent:"center", padding:20, animation:"fadeIn .2s" }}>
       <div onClick={e=>e.stopPropagation()} style={{ width:"100%", maxWidth:600, maxHeight:"90vh", borderRadius:22, background:"var(--c-modal)", border:"1px solid var(--c-border)", overflow:"hidden", animation:"scaleIn .25s cubic-bezier(.34,1.3,.64,1)", boxShadow:"0 60px 120px rgba(0,0,0,.7)", display:"flex", flexDirection:"column" }}>
 
         {/* Top bar */}
-        <div style={{ height:3, background:"linear-gradient(90deg,#ff6b35,#ffd166,#a78bfa)", flexShrink:0 }} />
+        <div style={{ height:3, background:"#ff6b35", flexShrink:0 }} />
 
         {/* Header */}
         <div style={{ padding:"20px 24px 0", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0 }}>
-          <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"var(--c-text)", margin:0 }}>{t("settings_title")}</h2>
+          <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"var(--c-text)", margin:0 }}>{t("settings_title")}</h2>
           <button onClick={onClose} style={{ background:"var(--c-el)", border:"none", borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", color:"var(--c-text-3)", cursor:"pointer", fontSize:16 }}>✕</button>
         </div>
 
@@ -2720,7 +2562,7 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
           <div style={{ width:160, flexShrink:0, padding:"16px 12px", borderRight:"1px solid var(--c-border)", display:"flex", flexDirection:"column", gap:4 }}>
             {SECTIONS.map(s => (
               <button key={s.id} onClick={()=>setSection(s.id)}
-                style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", borderRadius:10, background:section===s.id?"rgba(255,107,53,.12)":"transparent", border:section===s.id?"1px solid rgba(255,107,53,.25)":"1px solid transparent", color:section===s.id?"#ffd166":"var(--c-text-3)", fontSize:13, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, cursor:"pointer", textAlign:"left", transition:"all .15s", width:"100%" }}>
+                style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", borderRadius:10, background:section===s.id?"rgba(255,107,53,.12)":"transparent", border:section===s.id?"1px solid rgba(255,107,53,.25)":"1px solid transparent", color:section===s.id?"#ffd166":"var(--c-text-3)", fontSize:13, fontFamily:"var(--f-ui)", fontWeight:700, cursor:"pointer", textAlign:"left", transition:"all .15s", width:"100%" }}>
                 <span>{s.icon}</span> {s.label}
               </button>
             ))}
@@ -2731,7 +2573,7 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
 
             {/* Flash message */}
             {msg && (
-              <div style={{ marginBottom:16, padding:"10px 14px", borderRadius:10, fontSize:13, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, background:msg.type==="ok"?"rgba(74,222,128,.08)":"rgba(255,77,77,.08)", border:`1px solid ${msg.type==="ok"?"rgba(74,222,128,.2)":"rgba(255,77,77,.2)"}`, color:msg.type==="ok"?"#4ade80":"#ff6b6b" }}>
+              <div style={{ marginBottom:16, padding:"10px 14px", borderRadius:10, fontSize:13, fontFamily:"var(--f-ui)", fontWeight:600, background:msg.type==="ok"?"rgba(74,222,128,.08)":"rgba(255,77,77,.08)", border:`1px solid ${msg.type==="ok"?"rgba(74,222,128,.2)":"rgba(255,77,77,.2)"}`, color:msg.type==="ok"?"#4ade80":"#ff6b6b" }}>
                 {msg.type==="ok" ? "✓ " : "✕ "}{msg.text}
               </div>
             )}
@@ -2767,7 +2609,7 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
             {section === "account" && (
               <div>
                 <div style={{ marginBottom:24 }}>
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,.25)", fontFamily:"'Space Grotesk',sans-serif", marginBottom:16, padding:"10px 14px", background:"rgba(255,255,255,.03)", borderRadius:10, border:"1px solid rgba(255,255,255,.06)" }}>
+                  <div style={{ fontSize:11, color:"rgba(255,255,255,.25)", fontFamily:"var(--f-ui)", marginBottom:16, padding:"10px 14px", background:"rgba(255,255,255,.03)", borderRadius:10, border:"1px solid rgba(255,255,255,.06)" }}>
                     {t("settings_current_email")} <span style={{ color:"#ffd166", fontWeight:700 }}>{user.email}</span>
                   </div>
                   <div style={fieldWrap}>
@@ -2810,7 +2652,7 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
                   <input style={inputStyle} type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+33 6 12 34 56 78"
                     onFocus={e=>e.target.style.borderColor="rgba(255,107,53,.5)"}
                     onBlur={e=>e.target.style.borderColor="rgba(255,255,255,.1)"} />
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,.2)", marginTop:6, fontFamily:"'Space Grotesk',sans-serif" }}>{t("settings_phone_hint")}</div>
+                  <div style={{ fontSize:11, color:"rgba(255,255,255,.2)", marginTop:6, fontFamily:"var(--f-ui)" }}>{t("settings_phone_hint")}</div>
                 </div>
                 <button onClick={saveProfile} disabled={saving} className="btn" style={{ width:"100%", justifyContent:"center", display:"flex", alignItems:"center", gap:8 }}>
                   {saving && <div className="spin" style={{ width:14, height:14, borderWidth:2 }} />}
@@ -2824,8 +2666,8 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
               <div>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"16px 18px", background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:12, marginBottom:16 }}>
                   <div>
-                    <div style={{ color:"var(--c-text)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:14, marginBottom:3 }}>{t("settings_public_profile")}</div>
-                    <div style={{ color:"var(--c-text-3)", fontSize:12, fontFamily:"'DM Sans',sans-serif" }}>{t("settings_public_desc")}</div>
+                    <div style={{ color:"var(--c-text)", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:14, marginBottom:3 }}>{t("settings_public_profile")}</div>
+                    <div style={{ color:"var(--c-text-3)", fontSize:12, fontFamily:"var(--f-body)" }}>{t("settings_public_desc")}</div>
                   </div>
                   <button onClick={()=>setIsPublic(p=>!p)}
                     style={{ width:44, height:24, borderRadius:99, border:"none", cursor:"pointer", background:isPublic?"#ff6b35":"rgba(255,255,255,.1)", transition:"background .2s", position:"relative", flexShrink:0 }}>
@@ -2843,8 +2685,8 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
             {section === "danger" && (
               <div>
                 <div style={{ padding:"16px 18px", background:"rgba(255,77,77,.04)", border:"1px solid rgba(255,77,77,.15)", borderRadius:12, marginBottom:20 }}>
-                  <div style={{ color:"#ff6b6b", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:15, marginBottom:6 }}>{t("settings_delete_title")}</div>
-                  <div style={{ color:"rgba(255,255,255,.4)", fontSize:13, fontFamily:"'DM Sans',sans-serif", lineHeight:1.6 }}>{t("settings_delete_desc")}</div>
+                  <div style={{ color:"#ff6b6b", fontFamily:"var(--f-display)", fontWeight:800, fontSize:15, marginBottom:6 }}>{t("settings_delete_title")}</div>
+                  <div style={{ color:"rgba(255,255,255,.4)", fontSize:13, fontFamily:"var(--f-body)", lineHeight:1.6 }}>{t("settings_delete_desc")}</div>
                 </div>
                 <div style={fieldWrap}>
                   <label style={{ ...labelStyle, color:"rgba(255,100,100,.5)" }}>{t("settings_delete_confirm_label")}</label>
@@ -2853,7 +2695,7 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
                     onBlur={e=>e.target.style.borderColor="rgba(255,77,77,.2)"} />
                 </div>
                 <button onClick={deleteAccount} disabled={saving || deleteConfirm !== "SUPPRIMER"}
-                  style={{ width:"100%", padding:"12px", borderRadius:10, background:deleteConfirm==="SUPPRIMER"?"rgba(255,77,77,.15)":"rgba(255,255,255,.03)", border:`1px solid ${deleteConfirm==="SUPPRIMER"?"rgba(255,77,77,.4)":"rgba(255,255,255,.06)"}`, color:deleteConfirm==="SUPPRIMER"?"#ff6b6b":"rgba(255,255,255,.2)", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:14, cursor:deleteConfirm==="SUPPRIMER"?"pointer":"not-allowed", transition:"all .2s" }}>
+                  style={{ width:"100%", padding:"12px", borderRadius:10, background:deleteConfirm==="SUPPRIMER"?"rgba(255,77,77,.15)":"rgba(255,255,255,.03)", border:`1px solid ${deleteConfirm==="SUPPRIMER"?"rgba(255,77,77,.4)":"rgba(255,255,255,.06)"}`, color:deleteConfirm==="SUPPRIMER"?"#ff6b6b":"rgba(255,255,255,.2)", fontFamily:"var(--f-display)", fontWeight:800, fontSize:14, cursor:deleteConfirm==="SUPPRIMER"?"pointer":"not-allowed", transition:"all .2s" }}>
                   {saving ? "…" : t("settings_delete_btn")}
                 </button>
               </div>
@@ -2880,21 +2722,21 @@ const UsernameEdit = ({ user, profileUsername, setProfileUsername, t }) => {
   };
   return (
     <div style={{ marginBottom:28, background:"rgba(255,255,255,.02)", border:"1px solid rgba(255,255,255,.06)", borderRadius:14, padding:"16px 18px" }}>
-      <div style={{ fontSize:10, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.5, textTransform:"uppercase", marginBottom:10 }}>{t("pseudoLabel")}</div>
+      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:10 }}>{t("pseudoLabel")}</div>
       <div style={{ display:"flex", gap:8, alignItems:"center" }}>
         <input value={uEdit} onChange={e=>setUEdit(e.target.value)} onKeyDown={e=>e.key==="Enter"&&saveUsername()}
           placeholder={t("pseudoPlaceholder")}
-          style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"9px 14px", fontSize:14, fontFamily:"'Space Grotesk',sans-serif", outline:"none", transition:"all .2s" }}
+          style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"9px 14px", fontSize:14, fontFamily:"var(--f-ui)", outline:"none", transition:"all .2s" }}
           onFocus={e=>{e.target.style.borderColor="rgba(255,107,53,.45)";e.target.style.boxShadow="0 0 0 3px rgba(255,107,53,.09)";}}
           onBlur={e=>{e.target.style.borderColor="rgba(255,255,255,.1)";e.target.style.boxShadow="none";}}
         />
-        <button onClick={saveUsername} style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.28)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:13, padding:"9px 18px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, whiteSpace:"nowrap", transition:"all .18s" }}
+        <button onClick={saveUsername} style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.28)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:13, padding:"9px 18px", fontFamily:"var(--f-ui)", fontWeight:700, whiteSpace:"nowrap", transition:"all .18s" }}
           onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,107,53,.22)";}}
           onMouseLeave={e=>{e.currentTarget.style.background="rgba(255,107,53,.12)";}}>
           {uSaved ? "✓" : t("editBtn")}
         </button>
       </div>
-      {uSaved && <div style={{ color:"#ffd166", fontSize:12, marginTop:8, fontFamily:"'Space Grotesk',sans-serif" }}>{t("pseudoSaved")}</div>}
+      {uSaved && <div style={{ color:"#ffd166", fontSize:12, marginTop:8, fontFamily:"var(--f-ui)" }}>{t("pseudoSaved")}</div>}
     </div>
   );
 };
@@ -2991,10 +2833,10 @@ const LegalModal = ({ type, onClose }) => {
     <div className="legal-modal-overlay" onClick={onClose}>
       <div className="legal-modal" onClick={e=>e.stopPropagation()}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:22, color:"#fff" }}>{content.title}</div>
+          <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:22, color:"#fff" }}>{content.title}</div>
           <button onClick={onClose} style={{ background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.1)", borderRadius:8, color:"rgba(255,255,255,.5)", cursor:"pointer", width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16 }}>✕</button>
         </div>
-        <pre style={{ whiteSpace:"pre-wrap", fontFamily:"'Plus Jakarta Sans',sans-serif", fontSize:13, color:"rgba(255,255,255,.45)", lineHeight:1.85, margin:0 }}>{content.body}</pre>
+        <pre style={{ whiteSpace:"pre-wrap", fontFamily:"var(--f-body)", fontSize:13, color:"rgba(255,255,255,.45)", lineHeight:1.85, margin:0 }}>{content.body}</pre>
       </div>
     </div>
   );
@@ -3072,32 +2914,32 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
   const col = BADGE_COLOR[username ? username.charCodeAt(0) % BADGE_COLOR.length : 0];
 
   return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.88)", backdropFilter:"blur(18px)", zIndex:9000, overflowY:"auto" }}
+    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.88)", zIndex:9000, overflowY:"auto" }}
       onClick={onClose}>
       <div style={{ maxWidth:780, margin:"0 auto", padding:"40px 20px 80px" }} onClick={e=>e.stopPropagation()}>
 
         {/* Close */}
-        <button onClick={onClose} style={{ background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"rgba(255,255,255,.5)", cursor:"pointer", padding:"8px 16px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:12, marginBottom:32, display:"flex", alignItems:"center", gap:6 }}>
+        <button onClick={onClose} style={{ background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"rgba(255,255,255,.5)", cursor:"pointer", padding:"8px 16px", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:12, marginBottom:32, display:"flex", alignItems:"center", gap:6 }}>
           ← {t("home")}
         </button>
 
         {/* Header */}
         <div style={{ display:"flex", alignItems:"center", gap:24, marginBottom:36, flexWrap:"wrap" }}>
-          <div style={{ width:72, height:72, borderRadius:20, background:`linear-gradient(135deg,${col},${col}88)`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:26, color:"#fff", flexShrink:0, boxShadow:`0 0 32px ${col}44` }}>{initials}</div>
+          <div style={{ width:72, height:72, borderRadius:20, background:col, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:"#fff", flexShrink:0, boxShadow:`0 0 32px ${col}44` }}>{initials}</div>
           <div style={{ flex:1 }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:28, color:"#fff", letterSpacing:"-.5px" }}>{username}</div>
+            <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:28, color:"#fff", letterSpacing:"-.5px" }}>{username}</div>
             <div style={{ display:"flex", alignItems:"center", gap:12, marginTop:4 }}>
-              <div style={{ fontSize:12, color:"rgba(255,255,255,.28)", fontFamily:"'Space Grotesk',sans-serif" }}>{t("player")}</div>
-              <div style={{ fontSize:12, color:"rgba(255,255,255,.35)", fontFamily:"'Space Grotesk',sans-serif" }}>· <span style={{ color:col, fontWeight:700 }}>{followerCount}</span> abonné{followerCount !== 1 ? "s" : ""}</div>
+              <div style={{ fontSize:12, color:"rgba(255,255,255,.28)", fontFamily:"var(--f-ui)" }}>{t("player")}</div>
+              <div style={{ fontSize:12, color:"rgba(255,255,255,.35)", fontFamily:"var(--f-ui)" }}>· <span style={{ color:col, fontWeight:700 }}>{followerCount}</span> abonné{followerCount !== 1 ? "s" : ""}</div>
             </div>
             {bio && (
-              <div style={{ fontSize:13, color:"rgba(255,255,255,.45)", fontFamily:"'DM Sans',sans-serif", marginTop:8, lineHeight:1.6, maxWidth:420 }}>{bio}</div>
+              <div style={{ fontSize:13, color:"rgba(255,255,255,.45)", fontFamily:"var(--f-body)", marginTop:8, lineHeight:1.6, maxWidth:420 }}>{bio}</div>
             )}
           </div>
           {currentUser && targetUid && targetUid !== currentUser.id && (
             <button onClick={toggleFollow} disabled={followLoading}
-              style={{ padding:"9px 22px", borderRadius:11, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer", transition:"all .2s",
-                background: isFollowing ? "rgba(255,255,255,.06)" : "linear-gradient(135deg,#ff6b35,#ffd166)",
+              style={{ padding:"9px 22px", borderRadius:11, fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, cursor:"pointer", transition:"all .2s",
+                background: isFollowing ? "rgba(255,255,255,.06)" : "#ff6b35",
                 border: isFollowing ? "1px solid rgba(255,255,255,.12)" : "none",
                 color: isFollowing ? "rgba(255,255,255,.5)" : "#0a0600",
                 opacity: followLoading ? 0.6 : 1 }}>
@@ -3115,8 +2957,8 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
             { n: followingCount,  l: "Abonnements" },
           ].map(s => (
             <div key={s.l} style={{ background:"rgba(255,255,255,.025)", border:"1px solid rgba(255,255,255,.07)", borderRadius:14, padding:"16px 18px", textAlign:"center" }}>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:22, color:col, lineHeight:1, marginBottom:4 }}>{loading ? "…" : s.n}</div>
-              <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>{s.l}</div>
+              <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:22, color:col, lineHeight:1, marginBottom:4 }}>{loading ? "…" : s.n}</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,.25)", fontFamily:"var(--f-ui)", fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>{s.l}</div>
             </div>
           ))}
         </div>
@@ -3124,13 +2966,13 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         {/* Coups de cœur */}
         {ratings.filter(r => r.rating >= 8).length > 0 && (
           <div style={{ marginBottom:36 }}>
-            <div style={{ fontSize:10, color:"rgba(239,68,68,.7)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:14 }}>❤️ Coups de cœur</div>
+            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>Coups de cœur</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {ratings.filter(r => r.rating >= 8).slice(0,12).map(r => (
                 <div key={r.game_id} onClick={()=>{ if(r.game_cover) onGameClick({ id:r.game_id, title:r.game_title, cover:r.game_cover, platform:null, year:"—", genre:null, rating:null, reviews:0, tags:[], summary:"", allPlatforms:[], videoId:null }); }}
-                  style={{ width:58, height:78, borderRadius:10, overflow:"hidden", background:"rgba(255,255,255,.05)", cursor:r.game_cover?"pointer":"default", position:"relative", flexShrink:0, border:"2px solid rgba(255,107,53,.3)", boxShadow:"0 0 14px rgba(255,107,53,.12)" }}>
+                  style={{ width:58, height:78, borderRadius:10, overflow:"hidden", background:"rgba(255,255,255,.05)", cursor:r.game_cover?"pointer":"default", position:"relative", flexShrink:0, border:"2px solid rgba(255,107,53,.3)" }}>
                   {r.game_cover && <img src={r.game_cover} alt={r.game_title} style={{ width:"100%", height:"100%", objectFit:"cover" }} />}
-                  <div style={{ position:"absolute", bottom:2, right:2, background:`${rc(r.rating)}cc`, borderRadius:4, padding:"1px 5px", fontSize:9, fontFamily:"'Syne',sans-serif", fontWeight:800, color:"#fff" }}>{r.rating}</div>
+                  <div style={{ position:"absolute", bottom:2, right:2, background:`${rc(r.rating)}cc`, borderRadius:4, padding:"1px 5px", fontSize:9, fontFamily:"var(--f-display)", fontWeight:800, color:"#fff" }}>{r.rating}</div>
                 </div>
               ))}
             </div>
@@ -3140,13 +2982,13 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         {/* Recent games grid */}
         {ratings.length > 0 && (
           <div style={{ marginBottom:36 }}>
-            <div style={{ fontSize:10, color:"rgba(255,107,53,.6)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:14 }}>{t("myRatings")}</div>
+            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("myRatings")}</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {ratings.slice(0,18).map(r => (
                 <div key={r.game_id} onClick={()=>{ if(r.game_cover) onGameClick({ id:r.game_id, title:r.game_title, cover:r.game_cover, platform:null, year:"—", genre:null, rating:null, reviews:0, tags:[], summary:"", allPlatforms:[], videoId:null }); }}
                   style={{ width:52, height:72, borderRadius:8, overflow:"hidden", background:"rgba(255,255,255,.05)", cursor:r.game_cover?"pointer":"default", position:"relative", flexShrink:0, border:"1px solid rgba(255,255,255,.07)" }}>
                   {r.game_cover && <img src={r.game_cover} alt={r.game_title} style={{ width:"100%", height:"100%", objectFit:"cover" }} />}
-                  <div style={{ position:"absolute", bottom:2, right:2, background:`${rc(r.rating)}cc`, borderRadius:4, padding:"1px 5px", fontSize:9, fontFamily:"'Syne',sans-serif", fontWeight:800, color:"#fff" }}>{r.rating}</div>
+                  <div style={{ position:"absolute", bottom:2, right:2, background:`${rc(r.rating)}cc`, borderRadius:4, padding:"1px 5px", fontSize:9, fontFamily:"var(--f-display)", fontWeight:800, color:"#fff" }}>{r.rating}</div>
                 </div>
               ))}
             </div>
@@ -3156,18 +2998,18 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         {/* Reviews */}
         {reviews.length > 0 && (
           <div>
-            <div style={{ fontSize:10, color:"rgba(255,107,53,.6)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:14 }}>{t("communitySection")}</div>
+            <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("communitySection")}</div>
             <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
               {reviews.slice(0,8).map(r => (
                 <div key={r.game_id} style={{ background:"rgba(255,255,255,.022)", border:"1px solid rgba(255,255,255,.07)", borderRadius:14, padding:"14px 16px" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
                     {r.game_cover && <img src={r.game_cover} alt="" style={{ width:32, height:42, borderRadius:6, objectFit:"cover" }} />}
                     <div>
-                      <div style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.8)" }}>{r.game_title}</div>
-                      <span style={{ background:`${rc(r.rating)}18`, border:`1px solid ${rc(r.rating)}40`, borderRadius:5, padding:"1px 8px", fontSize:11, color:rc(r.rating), fontFamily:"'Syne',sans-serif", fontWeight:800 }}>{r.rating}/10</span>
+                      <div style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.8)" }}>{r.game_title}</div>
+                      <span style={{ background:`${rc(r.rating)}18`, border:`1px solid ${rc(r.rating)}40`, borderRadius:5, padding:"1px 8px", fontSize:11, color:rc(r.rating), fontFamily:"var(--f-display)", fontWeight:800 }}>{r.rating}/10</span>
                     </div>
                   </div>
-                  <p style={{ color:"rgba(255,255,255,.42)", fontSize:13, lineHeight:1.7, fontFamily:"'DM Sans',sans-serif", margin:0 }}>"{r.comment}"</p>
+                  <p style={{ color:"rgba(255,255,255,.42)", fontSize:13, lineHeight:1.7, fontFamily:"var(--f-body)", margin:0 }}>“{r.comment}”</p>
                 </div>
               ))}
             </div>
@@ -3175,7 +3017,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         )}
 
         {!loading && ratings.length === 0 && (
-          <div style={{ textAlign:"center", padding:"60px 0", color:"rgba(255,255,255,.2)", fontFamily:"'Syne',sans-serif", fontSize:16 }}>Aucune note publiée</div>
+          <div style={{ textAlign:"center", padding:"60px 0", color:"rgba(255,255,255,.2)", fontFamily:"var(--f-display)", fontSize:16 }}>Aucune note publiée</div>
         )}
       </div>
     </div>
@@ -3197,18 +3039,18 @@ const ActivityItem = ({ item, onClick, onUserClick }) => {
       </div>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:3 }}>
-          <span onClick={e=>{e.stopPropagation();if(item.user_display)onUserClick(item.user_display);}} style={{ fontWeight:700, fontSize:12, color:"#ff6b35", fontFamily:"'Space Grotesk',sans-serif", cursor:item.user_display?"pointer":"default", textDecoration:"none" }}
+          <span onClick={e=>{e.stopPropagation();if(item.user_display)onUserClick(item.user_display);}} style={{ fontWeight:700, fontSize:12, color:"#ff6b35", fontFamily:"var(--f-ui)", cursor:item.user_display?"pointer":"default", textDecoration:"none" }}
             onMouseEnter={e=>{if(item.user_display)e.currentTarget.style.textDecoration="underline";}}
             onMouseLeave={e=>{e.currentTarget.style.textDecoration="none";}}>
             {item.user_display || "Joueur"}
           </span>
-          <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'DM Sans',sans-serif" }}>{timeAgo(item.updated_at)}</span>
+          <span style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-body)" }}>{timeAgo(item.updated_at)}</span>
         </div>
-        <div style={{ fontSize:12, color:"rgba(255,255,255,.65)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item.game_title}</div>
-        {item.comment && <div style={{ fontSize:11, color:"rgba(255,255,255,.25)", fontStyle:"italic", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>"{item.comment}"</div>}
+        <div style={{ fontSize:12, color:"rgba(255,255,255,.65)", fontFamily:"var(--f-ui)", fontWeight:600, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item.game_title}</div>
+        {item.comment && <div style={{ fontSize:11, color:"rgba(255,255,255,.25)", fontStyle:"italic", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>“{item.comment}”</div>}
       </div>
       <div style={{ flexShrink:0, background:`${col}18`, border:`1px solid ${col}44`, borderRadius:8, padding:"4px 10px", textAlign:"center" }}>
-        <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:16, color:col, lineHeight:1 }}>{item.rating}</div>
+        <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:16, color:col, lineHeight:1 }}>{item.rating}</div>
       </div>
     </div>
   );
@@ -3360,6 +3202,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   useEffect(() => {
     if (!tabMounted.current) { tabMounted.current = true; return; }
     if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, behavior: "instant" });
     const params = new URLSearchParams(window.location.search);
     params.set('tab', tab);
     window.history.replaceState({}, '', `?${params.toString()}`);
@@ -3369,8 +3212,10 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (selected) {
+      const already = params.get('game') === String(selected.id);
       params.set('game', selected.id);
-      window.history.pushState({}, '', `?${params.toString()}`);
+      if (already) window.history.replaceState({}, '', `?${params.toString()}`);
+      else window.history.pushState({}, '', `?${params.toString()}`);
     } else {
       params.delete('game');
       window.history.replaceState({}, '', `?${params.toString()}`);
@@ -3402,7 +3247,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
 
   /* Load ratings & status */
   useEffect(() => {
-    if (!user) { setUserRatings({}); setUserStatus({}); setWishlistGames([]); setRatedGamesList([]); return; }
+    if (!user) { setUserRatings({}); setUserStatus({}); setWishlistGames([]); setPlayingGames([]); setRatedGamesList([]); return; }
     supabase.from("ratings").select("*").eq("user_id", user.id).then(({ data }) => {
       if (data) {
         const r = {};
@@ -3676,15 +3521,20 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   useEffect(() => { searchQRef.current = searchQ; }, [searchQ]);
   useEffect(() => { platFilterRef.current = platFilter; }, [platFilter]);
 
+  const lastExploreKey = useRef(null);
   useEffect(() => {
     if (tab!=="explore") return;
-    setExploreOffset(0);
-    exploreOffsetRef.current = 0; // reset immediately so IntersectionObserver sees it
-    const timer = setTimeout(()=>fetchExplore(searchQ, platFilter, 0), searchQ.length>=2?500:0);
+    const q = searchQ.length >= 2 ? searchQ : "";
+    const key = `${q}|${platFilter}`;
+    if (key === lastExploreKey.current) return; // same query as last time: keep results + scroll
+    const timer = setTimeout(() => {
+      lastExploreKey.current = key;
+      setExploreOffset(0);
+      exploreOffsetRef.current = 0; // reset immediately so IntersectionObserver sees it
+      fetchExplore(q, platFilter, 0);
+    }, q ? 350 : 0);
     return ()=>clearTimeout(timer);
-  }, [searchQ, platFilter, tab]);
-
-  useEffect(() => { if (tab==="explore"&&exploreGames.length===0) fetchExplore("", platFilter, 0); }, [tab]);
+  }, [searchQ, platFilter, tab, fetchExplore]);
 
   /* Infinite scroll sentinel — re-attaches when tab or initial load changes so
      IntersectionObserver fires again if sentinel was already in view after load */
@@ -3746,21 +3596,34 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   const logout = async () => { await supabase.auth.signOut(); setUser(null); setUserRatings({}); setUserStatus({}); setWishlistGames([]); };
 
   const allRatedGames = useMemo(() => {
-    if (ratedGamesList.length > 0) return ratedGamesList;
     const seen = new Set();
-    return [...topGames, ...exploreGames].filter(g => {
-      if (!userRatings[g.id] || seen.has(g.id)) return false;
-      seen.add(g.id); return true;
+    return [...ratedGamesList, ...topGames, ...exploreGames, ...discoGames].filter(g => {
+      const k = String(g.id);
+      if (!userRatings[g.id] || seen.has(k)) return false;
+      seen.add(k); return true;
     });
-  }, [ratedGamesList, topGames, exploreGames, userRatings]);
+  }, [ratedGamesList, topGames, exploreGames, discoGames, userRatings]);
 
-  const bgCovers = useMemo(() =>
-    [...topGames, ...trendingGames, ...gemGames].filter(g=>g.cover).map(g=>g.cover).slice(0,10),
-    [topGames, trendingGames, gemGames]);
+  /* Keep the collection in sync when a game is rated from its page */
+  useEffect(() => {
+    if (!selected || !userRatings[selected.id]) return;
+    setRatedGamesList(prev => prev.some(g => String(g.id) === String(selected.id)) ? prev : [selected, ...prev]);
+  }, [selected, userRatings]);
 
-  const jacketCovers = useMemo(() =>
-    [...topGames, ...trendingGames, ...gemGames, ...exploreGames].filter(g=>g.cover).map(g=>g.cover).slice(0,12),
-    [topGames, trendingGames, gemGames, exploreGames]);
+  /* Cmd/Ctrl+K → focus search */
+  const searchInputRef = useRef(null);
+  useEffect(() => {
+    const onKey = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSelected(null);
+        setTab("explore");
+        setTimeout(() => searchInputRef.current?.focus(), 30);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const profileStats = useMemo(() => {
     const ratingVals = Object.values(userRatings);
@@ -3768,11 +3631,11 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
       ? (ratingVals.reduce((a, b) => a + b.rating, 0) / ratingVals.length).toFixed(1)
       : "—";
     return [
-      { key:"rated",   v: Object.keys(userRatings).length, l: t("gamesRated"), icon:"⭐" },
-      { key:"list",    v: Object.keys(userStatus).length,  l: t("inMyList"),   icon:"📋" },
-      { key:"wish",    v: wishlistGames.length,            l: t("wantToPlay"), icon:"🔖" },
-      { key:"playing", v: playingGames.length,             l: t("s_playing"),  icon:"🎮" },
-      { key:"avg",     v: avg,                             l: t("avgRating"),  icon:"📊" },
+      { key:"rated",   v: Object.keys(userRatings).length, l: t("gamesRated") },
+      { key:"list",    v: Object.keys(userStatus).length,  l: t("inMyList") },
+      { key:"wish",    v: wishlistGames.length,            l: t("wantToPlay") },
+      { key:"playing", v: playingGames.length,             l: t("s_playing") },
+      { key:"avg",     v: avg,                             l: t("avgRating") },
     ];
   }, [userRatings, userStatus, wishlistGames.length, playingGames.length, t]);
 
@@ -3816,55 +3679,30 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
   }, [topGames]);
 
   return (
-    <div data-theme={theme} suppressHydrationWarning style={{ minHeight:"100vh", background:th.bg, color:th.text, fontFamily:"'Plus Jakarta Sans',sans-serif" }}>
+    <div data-theme={theme} suppressHydrationWarning style={{ minHeight:"100vh", background:th.bg, color:th.text, fontFamily:"var(--f-body)" }}>
       <style>{CSS}</style>
 
-      {/* Game cover ambient background (color blobs) */}
-      <CoverBackground covers={bgCovers} />
-      {/* Jacket wall — visible covers floating in background */}
-      <JacketWall covers={jacketCovers} />
-
-      {/* Ambient gradient mesh */}
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 90% 55% at 50% 0%,rgba(255,107,53,.26) 0%,transparent 65%)", pointerEvents:"none" }} />
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 65% 65% at 94% 90%,rgba(220,80,20,.22) 0%,transparent 65%)", pointerEvents:"none" }} />
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 60% 70% at 3% 80%,rgba(167,139,250,.20) 0%,transparent 65%)", pointerEvents:"none" }} />
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 70% 45% at 50% 108%,rgba(255,209,102,.15) 0%,transparent 60%)", pointerEvents:"none" }} />
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 50% 45% at 10% 10%,rgba(110,80,230,.16) 0%,transparent 65%)", pointerEvents:"none" }} />
-      <div style={{ position:"fixed", inset:0, background:"radial-gradient(ellipse 55% 50% at 90% 8%,rgba(255,107,53,.14) 0%,transparent 60%)", pointerEvents:"none" }} />
-      {/* Subtle grid overlay */}
-      <div style={{ position:"fixed", inset:0, backgroundImage:"linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)", backgroundSize:"88px 88px", pointerEvents:"none" }} />
-      {/* Noise grain */}
-      <div style={{ position:"fixed", inset:0, backgroundImage:"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")", opacity:.03, pointerEvents:"none" }} />
-      {/* Top accent line */}
-      <div style={{ position:"fixed", top:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent 10%,rgba(255,107,53,.4) 50%,transparent 90%)", pointerEvents:"none", zIndex:200 }} />
 
       {/* ── NAV ── */}
-      <nav className="top-nav" style={{ position:"sticky", top:0, zIndex:100, height:68, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 32px", background:th.bgNav, backdropFilter:"blur(32px) saturate(180%)", borderBottom:`1px solid ${th.borderS}` }}>
-        {/* Animated bottom border */}
-        <div style={{ position:"absolute", bottom:0, left:0, right:0, height:1, background:"linear-gradient(90deg,transparent 0%,rgba(255,107,53,.22) 30%,rgba(255,209,102,.3) 50%,rgba(255,107,53,.22) 70%,transparent 100%)", pointerEvents:"none" }} />
-
+      <nav className="top-nav" style={{ position:"sticky", top:0, zIndex:100, height:64, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 28px", background:th.bgNav, backdropFilter:"blur(10px)", WebkitBackdropFilter:"blur(10px)", borderBottom:`1px solid ${th.borderS}` }}>
         {/* Logo */}
-        <div onClick={()=>setTab("home")} style={{ display:"flex", alignItems:"center", gap:11, cursor:"pointer" }}>
-          <div style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,#ff6b35 0%,#b83a00 100%)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 28px rgba(255,107,53,.5), 0 0 0 1px rgba(255,255,255,.15) inset", flexShrink:0 }}>
-            <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
-              <ellipse cx="16" cy="24.5" rx="8.5" ry="3" fill="rgba(255,255,255,.88)"/>
+        <Link href="/" onClick={ev=>{ if(!isPlainClick(ev)) return; ev.preventDefault(); setSelected(null); setTab("home"); }} style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer", textDecoration:"none" }}>
+          <div style={{ width:32, height:32, borderRadius:8, background:"#ff6b35", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <ellipse cx="16" cy="24.5" rx="8.5" ry="3" fill="rgba(255,255,255,.9)"/>
               <rect x="14.2" y="12" width="3.6" height="12.5" rx="1.8" fill="white"/>
               <circle cx="16" cy="10" r="4.8" fill="white"/>
-              <circle cx="14.2" cy="8.4" r="1.4" fill="rgba(255,255,255,.45)"/>
               <circle cx="9.5" cy="24.8" r="1.6" fill="#b83a00"/>
               <circle cx="22.5" cy="24.8" r="1.6" fill="#b83a00"/>
             </svg>
           </div>
-          <div style={{ display:"flex", flexDirection:"column", gap:0, lineHeight:1 }}>
-            <span style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:15, letterSpacing:2, color:"rgba(255,255,255,.92)", textTransform:"uppercase" }}>
-              joystick<span style={{ background:"linear-gradient(90deg,#ff6b35,#ffd166)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>log</span>
-            </span>
-            <span style={{ fontSize:9, color:"rgba(255,255,255,.22)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, letterSpacing:1.8, textTransform:"uppercase" }}>game journal</span>
-          </div>
-        </div>
+          <span style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:19, letterSpacing:"-.3px", color:"#fff" }}>
+            Joystick<span style={{ color:"#ff6b35" }}>Log</span>
+          </span>
+        </Link>
 
         {/* Center nav */}
-        <div className="nav-center" style={{ gap:0, borderBottom:"1px solid rgba(255,255,255,.07)", paddingBottom:2 }}>
+        <div className="nav-center" style={{ gap:2, alignSelf:"stretch", alignItems:"stretch" }}>
           {[["home",t("home")],["explore",t("explore")],["discover",t("discover")],["profile",t("profile")]].map(([id,label]) => (
             <button key={id} className={`nav-btn ${tab===id?"active":""}`} onClick={()=>setTab(id)}>{label}</button>
           ))}
@@ -3874,22 +3712,19 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           {user ? (
             <>
-              {/* 🔔 Notifications bell */}
+              {/* Notifications */}
               <div ref={notifRef} style={{ position:"relative" }}>
-                <button onClick={()=>{ setShowNotifs(v=>!v); if(!showNotifs) markNotifsRead(); }}
-                  style={{ position:"relative", width:36, height:36, borderRadius:10, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.08)", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", transition:"all .18s", color:"rgba(255,255,255,.5)" }}
-                  onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.35)";e.currentTarget.style.color="#ff6b35";}}
-                  onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.08)";e.currentTarget.style.color="rgba(255,255,255,.5)";}}>
+                <button onClick={()=>{ setShowNotifs(v=>!v); if(!showNotifs) markNotifsRead(); }} className="nav-icon" aria-label="Notifications" style={{ position:"relative" }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   {notifications.filter(n=>!n.read).length > 0 && (
-                    <span style={{ position:"absolute", top:6, right:6, width:8, height:8, borderRadius:"50%", background:"#ff6b35", border:"2px solid #09080e" }} />
+                    <span style={{ position:"absolute", top:6, right:6, width:8, height:8, borderRadius:"50%", background:"#ff6b35", border:"2px solid #0c0b10" }} />
                   )}
                 </button>
                 {showNotifs && (
                   <div style={{ position:"absolute", top:"calc(100% + 8px)", right:0, width:300, background:th.bgModal, border:`1px solid ${th.border}`, borderRadius:16, zIndex:300, boxShadow:"0 24px 60px rgba(0,0,0,.55)", overflow:"hidden" }}>
-                    <div style={{ padding:"14px 16px 10px", borderBottom:`1px solid ${th.borderS}`, fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:14, color:th.textHigh }}>Notifications</div>
+                    <div style={{ padding:"14px 16px 10px", borderBottom:`1px solid ${th.borderS}`, fontFamily:"var(--f-display)", fontWeight:800, fontSize:14, color:th.textHigh }}>Notifications</div>
                     {notifications.length === 0 ? (
-                      <div style={{ padding:"24px 16px", textAlign:"center", color:th.textLow, fontFamily:"'Space Grotesk',sans-serif", fontSize:13 }}>Aucune notification</div>
+                      <div style={{ padding:"24px 16px", textAlign:"center", color:th.textLow, fontFamily:"var(--f-ui)", fontSize:13 }}>Aucune notification</div>
                     ) : (
                       <div style={{ maxHeight:340, overflowY:"auto" }}>
                         {notifications.map(n => (
@@ -3901,12 +3736,12 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                               ? <img src={n.game_cover} alt="" style={{ width:30, height:40, borderRadius:5, objectFit:"cover", flexShrink:0 }} />
                               : <div style={{ width:30, height:40, borderRadius:5, background:"rgba(255,255,255,.06)", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>{n.type==="follow"?"👤":n.type==="reply"?"💬":"❤️"}</div>}
                             <div style={{ flex:1, minWidth:0 }}>
-                              <div style={{ fontSize:12, color:th.textMid, fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, lineHeight:1.4 }}>
+                              <div style={{ fontSize:12, color:th.textMid, fontFamily:"var(--f-ui)", fontWeight:600, lineHeight:1.4 }}>
                                 <span style={{ color:"#ff6b35" }}>{n.from_user || "Quelqu'un"}</span>
                                 {n.type==="reply" ? " a répondu à ta critique" : n.type==="follow" ? " te suit maintenant" : " a liké ta critique"}
                               </div>
-                              {n.game_title && <div style={{ fontSize:11, color:th.textLow, fontFamily:"'DM Sans',sans-serif", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{n.game_title}</div>}
-                              <div style={{ fontSize:10, color:th.textFaint, fontFamily:"'DM Sans',sans-serif", marginTop:2 }}>{timeAgo(n.created_at)}</div>
+                              {n.game_title && <div style={{ fontSize:11, color:th.textLow, fontFamily:"var(--f-body)", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{n.game_title}</div>}
+                              <div style={{ fontSize:10, color:th.textFaint, fontFamily:"var(--f-body)", marginTop:2 }}>{timeAgo(n.created_at)}</div>
                             </div>
                             {!n.read && <div style={{ width:6, height:6, borderRadius:"50%", background:"#ff6b35", flexShrink:0 }} />}
                           </div>
@@ -3917,28 +3752,18 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 )}
               </div>
 
-              <div onClick={()=>setTab("profile")} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, cursor:"pointer", alignSelf:"center" }}
-                onMouseEnter={e=>e.currentTarget.querySelector('.nav-av').style.boxShadow="0 0 28px rgba(255,107,53,.55)"}
-                onMouseLeave={e=>e.currentTarget.querySelector('.nav-av').style.boxShadow="0 0 18px rgba(255,107,53,.3)"}>
-                <div className="nav-av" style={{ width:32, height:32, borderRadius:9, background:"linear-gradient(135deg,#ff6b35,#ffd166)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 0 18px rgba(255,107,53,.3)", transition:"box-shadow .2s", overflow:"hidden" }}>
-                  {profileAvatar
-                    ? <img src={profileAvatar} alt="avatar" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                    : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#140800" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="5" y1="12" x2="11" y2="12"/><circle cx="16" cy="10" r="1" fill="#140800" stroke="none"/><circle cx="19" cy="12" r="1" fill="#140800" stroke="none"/><circle cx="16" cy="14" r="1" fill="#140800" stroke="none"/><circle cx="13" cy="12" r="1" fill="#140800" stroke="none"/></svg>
-                  }
-                </div>
-                <span style={{ fontSize:8, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, color:"rgba(255,107,53,.8)", letterSpacing:.5, textTransform:"uppercase", lineHeight:1 }}>Profil</span>
-              </div>
-              <button onClick={()=>setShowSettings(true)} className="hide-m" title={t("settings_title")}
-                style={{ background:"none", border:"1px solid rgba(255,255,255,.08)", borderRadius:9, color:"rgba(255,255,255,.3)", cursor:"pointer", fontSize:15, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", transition:"all .15s" }}
-                onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.35)";e.currentTarget.style.color="#ff6b35";}}
-                onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.08)";e.currentTarget.style.color="rgba(255,255,255,.3)";}}>
-                ⚙️
+              <button onClick={()=>setTab("profile")} title={t("profile")} aria-label={t("profile")}
+                style={{ width:34, height:34, borderRadius:8, background:"#ff6b35", border:"none", padding:0, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", cursor:"pointer", outline: tab==="profile" ? "2px solid rgba(255,255,255,.6)" : "none", outlineOffset:2 }}>
+                {profileAvatar
+                  ? <img src={profileAvatar} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+                  : <span style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:15, color:"#160800" }}>{(profileUsername || user.email || "?").charAt(0).toUpperCase()}</span>
+                }
               </button>
-              <button onClick={logout} className="hide-m" title={t("logout")}
-                style={{ background:"none", border:"1px solid rgba(255,255,255,.08)", borderRadius:9, color:"rgba(255,255,255,.3)", cursor:"pointer", fontSize:14, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", transition:"all .15s" }}
-                onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(239,68,68,.35)";e.currentTarget.style.color="#ef4444";}}
-                onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.08)";e.currentTarget.style.color="rgba(255,255,255,.3)";}}>
-                ↪
+              <button onClick={()=>setShowSettings(true)} className="hide-m nav-icon" title={t("settings_title")} aria-label={t("settings_title")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <button onClick={logout} className="hide-m nav-icon" title={t("logout")} aria-label={t("logout")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               </button>
             </>
           ) : (
@@ -3947,148 +3772,58 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
         </div>
       </nav>
 
-      {/* ══ HOME HERO — full bleed ══ */}
+      {/* ══ HOME HERO ══ */}
       {tab==="home" && (
-        <div style={{ position:"relative", minHeight:"92vh", display:"flex", overflow:"hidden" }}>
-          {/* Blurred background from #1 game cover */}
-          {!loadingTop && topGames[0]?.cover && (
-            <div style={{ position:"absolute", inset:0, backgroundImage:`url(${topGames[0].cover})`, backgroundSize:"cover", backgroundPosition:"center", filter:"brightness(.28) saturate(1.8) blur(24px)", transform:"scale(1.1)", zIndex:0 }} />
-          )}
-          <div style={{ position:"absolute", inset:0, background:"linear-gradient(120deg,rgba(9,8,14,.88) 0%,rgba(9,8,14,.62) 45%,rgba(9,8,14,.08) 100%)", zIndex:1 }} />
-          <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(9,8,14,1) 0%,rgba(9,8,14,.18) 42%,transparent 100%)", zIndex:1 }} />
+        <section style={{ position:"relative", borderBottom:`1px solid ${th.borderS}`, background:"linear-gradient(180deg,rgba(255,107,53,.06) 0%,transparent 70%)" }}>
+          <div style={{ maxWidth:1180, margin:"0 auto", display:"flex", alignItems:"center", gap:48, padding:"0 22px" }}>
+            {/* Left: text */}
+            <div className="hero-txt" style={{ flex:1, minWidth:0, padding:"88px 0 80px" }}>
+              <h1 className="fu hero-h1" style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:"clamp(40px,5.4vw,72px)", lineHeight:.98, letterSpacing:"-1.5px", color:"#fff", marginBottom:22, maxWidth:620, textWrap:"balance" }}>
+                {t("heroTitle")}
+              </h1>
+              <p className="fu" style={{ fontSize:17, color:th.textMid, maxWidth:500, lineHeight:1.6, fontFamily:"var(--f-body)", marginBottom:34 }}>
+                {t("heroDesc")}
+              </p>
 
-          {/* Left: text content */}
-          <div className="hero-txt" style={{ position:"relative", zIndex:2, flex:1, display:"flex", flexDirection:"column", justifyContent:"center", padding:"80px 6% 100px", maxWidth:680 }}>
-            <div className="fu" style={{ display:"inline-flex", alignItems:"center", gap:8, background:"rgba(255,107,53,.08)", border:"1px solid rgba(255,107,53,.22)", borderRadius:99, padding:"6px 16px", marginBottom:30, width:"fit-content" }}>
-              <div style={{ width:6, height:6, borderRadius:"50%", background:"#ff6b35", animation:"pulse 2s infinite" }} />
-              <span style={{ fontSize:11, color:"rgba(255,107,53,.85)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:1.5, textTransform:"uppercase" }}>{t("badge")}</span>
-            </div>
+              <div className="fu hero-btns" style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
+                {!user && <button className="btn" onClick={()=>setShowAuth(true)} style={{ padding:"13px 26px", fontSize:15 }}>{t("startFree")}</button>}
+                <button className="btn-ghost" onClick={()=>setTab("explore")} style={{ padding:"12px 22px", fontSize:15 }}>
+                  {t("exploreGames")}
+                </button>
+              </div>
 
-            <h1 className="fu2 hero-h1" style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:"clamp(52px,6.8vw,96px)", lineHeight:.87, letterSpacing:"-3.5px", marginBottom:32 }}>
-              <span className="grad-text">{t("heroRate")}</span><span style={{ color:"rgba(255,107,53,.5)" }}>.</span><br/>
-              <span style={{ color:"rgba(255,255,255,.9)" }}>{t("heroCritic")}</span><span style={{ color:"rgba(255,255,255,.1)" }}>.</span><br/>
-              <span style={{ color:"rgba(255,255,255,.42)" }}>{t("heroShare")}</span><span style={{ color:"rgba(255,255,255,.06)" }}>.</span>
-            </h1>
-
-            <p style={{ fontSize:15, color:th.textMid, maxWidth:460, lineHeight:1.75, fontFamily:"'DM Sans',sans-serif", marginBottom:18, fontStyle:"italic", borderLeft:"2px solid rgba(255,107,53,.35)", paddingLeft:14 }}>
-              {t("heroTagline")}
-            </p>
-
-            <p className="fu3" style={{ fontSize:16, color:th.textLow, maxWidth:420, lineHeight:1.9, fontFamily:"'DM Sans',sans-serif", marginBottom:40 }}>
-              {t("heroDesc")}
-            </p>
-
-            <div className="fu4 hero-btns" style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
-              {!user && <button className="btn" onClick={()=>setShowAuth(true)} style={{ padding:"14px 34px", fontSize:15 }}>{t("startFree")}</button>}
-              <button onClick={()=>setTab("explore")} style={{ background:"none", border:`1px solid ${th.borderS}`, borderRadius:11, color:th.textLow, cursor:"pointer", fontSize:14, padding:"13px 22px", fontFamily:"'Syne',sans-serif", fontWeight:600, transition:"all .2s" }}
-                onMouseEnter={e=>{e.currentTarget.style.borderColor=th.border;e.currentTarget.style.color=th.textMid;}}
-                onMouseLeave={e=>{e.currentTarget.style.borderColor=th.borderS;e.currentTarget.style.color=th.textLow;}}>
-                {t("exploreGames")}
-              </button>
-            </div>
-
-            <div className="hero-stats" style={{ display:"flex", gap:10, marginTop:52, flexWrap:"wrap" }}>
-              {[
-                {n:"∞", l:t("igdbGames"), hot:true},
-                {n:"100%", l:t("free"), hot:true},
-                {n: communityStats === null ? "…" : communityStats.ratings.toLocaleString(), l:t("communityRatings"), hot:false},
-                {n: communityStats === null ? "…" : communityStats.tracked.toLocaleString(), l:t("communityTracked"), hot:false},
-                {n: user ? Object.keys(userRatings).length : "—", l:t("myRatings"), hot:false},
-                {n: user ? Object.keys(userStatus).length : "—", l:t("myList"), hot:false},
-              ].map((s,i)=>(
-                <div key={i} className="stat-mini">
-                  <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:26, color: s.hot ? "#ff6b35" : th.textMid, lineHeight:1, marginBottom:5, textShadow: s.hot ? "0 0 28px rgba(255,107,53,.5)" : "none" }}>{s.n}</div>
-                  <div style={{ fontSize:10, color:th.textFaint, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:.8, fontWeight:600, textTransform:"uppercase" }}>{s.l}</div>
+              {(communityStats?.ratings > 0 || (user && Object.keys(userRatings).length > 0)) && (
+                <div className="hero-stats" style={{ display:"flex", gap:34, marginTop:44, flexWrap:"wrap" }}>
+                  {[
+                    communityStats?.ratings > 0 && { n: communityStats.ratings.toLocaleString(lang), l: t("communityRatings") },
+                    communityStats?.tracked > 0 && { n: communityStats.tracked.toLocaleString(lang), l: t("communityTracked") },
+                    user && { n: Object.keys(userRatings).length, l: t("myRatings") },
+                  ].filter(Boolean).map((st, i) => (
+                    <div key={i} className="stat-mini">
+                      <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:22, color:"#fff", lineHeight:1, marginBottom:6 }}>{st.n}</div>
+                      <div style={{ fontSize:13, color:th.textLow, fontFamily:"var(--f-ui)" }}>{st.l}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
 
-          {/* Right: 3D cover grid */}
-          {!loadingTop && topGames.length>=6 && (
-            <div className="hide-m fu" style={{ position:"relative", zIndex:2, flex:"0 0 52%", display:"flex", alignItems:"center", justifyContent:"flex-end", padding:"60px 4% 80px 0", maskImage:"linear-gradient(to right,transparent 0%,rgba(0,0,0,.5) 14%,black 38%)", WebkitMaskImage:"linear-gradient(to right,transparent 0%,rgba(0,0,0,.5) 14%,black 38%)" }}>
-              <div style={{ display:"flex", gap:10, transform:"perspective(1600px) rotateY(-10deg) rotateX(4deg)", transformOrigin:"right center" }}>
-                {[0,1,2].map(col => (
-                  <div key={col} style={{ display:"flex", flexDirection:"column", gap:10, marginTop: col===0 ? 60 : col===1 ? 20 : 0 }}>
-                    {[0,1,2].map(row => {
-                      const idx = col * 3 + row;
-                      const game = topGames[idx % topGames.length];
-                      if (!game?.cover) return null;
-                      const isHero = idx === 0;
-                      return (
-                        <div key={row} onClick={()=>setSelected(game)}
-                          style={{ width: isHero ? 168 : 148, borderRadius:14, overflow:"hidden", cursor:"pointer",
-                            boxShadow: isHero ? "0 28px 64px rgba(0,0,0,.85), 0 0 40px rgba(255,107,53,.18)" : "0 14px 38px rgba(0,0,0,.7)",
-                            border: isHero ? "1px solid rgba(255,107,53,.35)" : "1px solid rgba(255,255,255,.07)",
-                            transition:"transform .3s cubic-bezier(.34,1.4,.64,1), box-shadow .3s", flexShrink:0 }}
-                          onMouseEnter={e=>{ e.currentTarget.style.transform="translateY(-8px) scale(1.04)"; e.currentTarget.style.boxShadow="0 32px 72px rgba(0,0,0,.9), 0 0 30px rgba(255,107,53,.22)"; }}
-                          onMouseLeave={e=>{ e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow= isHero ? "0 28px 64px rgba(0,0,0,.85), 0 0 40px rgba(255,107,53,.18)" : "0 14px 38px rgba(0,0,0,.7)"; }}>
-                          <div style={{ position:"relative", paddingBottom:"140%" }}>
-                            <img src={game.cover} alt={game.title} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
-                            <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 52%)" }} />
-                            {isHero && (
-                              <>
-                                <div style={{ position:"absolute", top:9, left:9 }}>
-                                  <span style={{ background:"linear-gradient(135deg,#ff6b35,#ffd166)", color:"#030401", borderRadius:6, padding:"3px 10px", fontSize:9, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", boxShadow:"0 2px 12px rgba(255,107,53,.5)" }}>#1</span>
-                                </div>
-                                <div style={{ position:"absolute", top:7, right:7 }}><Ring value={game.rating} size={38} /></div>
-                              </>
-                            )}
-                            {!isHero && idx < 6 && (
-                              <div style={{ position:"absolute", top:7, left:7 }}>
-                                <span style={{ background:"rgba(0,0,0,.55)", backdropFilter:"blur(6px)", border:"1px solid rgba(255,255,255,.1)", color:"rgba(255,209,102,.8)", borderRadius:5, padding:"2px 8px", fontSize:8, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:.8 }}>#{idx+1}</span>
-                              </div>
-                            )}
-                            <div style={{ position:"absolute", bottom:9, left:9, right:9 }}>
-                              <div style={{ fontSize: isHero ? 13 : 10, color:"#fff", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2, textShadow:"0 1px 8px rgba(0,0,0,.9)" }}>{(game.title||"").length>16?(game.title||"").slice(0,16)+"…":(game.title||"")}</div>
-                              {isHero && <div style={{ fontSize:9, color:"rgba(255,255,255,.35)", fontFamily:"'DM Sans',sans-serif", marginTop:2 }}>{game.year} · {game.genre}</div>}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+            {/* Right: flat cover grid */}
+            {topGames.length >= 6 && (
+              <div className="hide-m fi" style={{ flex:"0 0 420px", display:"grid", gridTemplateColumns:"repeat(3,1fr)", alignItems:"start", gap:10, padding:"48px 0" }}>
+                {topGames.slice(0, 6).map((game, idx) => (
+                  <a key={game.id} href={gameSlug(game)} className="card"
+                    onClick={ev=>{ if(!isPlainClick(ev)) return; ev.preventDefault(); setSelected(game); }}
+                    style={{ display:"block", marginTop: idx % 3 === 1 ? 24 : 0 }}>
+                    <div style={{ position:"relative", paddingBottom:"140%" }}>
+                      <img src={game.cover} alt={game.title} decoding="async" fetchPriority={idx < 3 ? "high" : "auto"} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover" }} />
+                    </div>
+                  </a>
                 ))}
               </div>
-            </div>
-          )}
-
-          {/* Scroll hint */}
-          <div className="bounce" style={{ position:"absolute", bottom:24, left:"50%", zIndex:2, display:"flex", flexDirection:"column", alignItems:"center", gap:7, pointerEvents:"none" }}>
-            <div style={{ width:28, height:44, border:"1.5px solid rgba(255,255,255,.12)", borderRadius:14, display:"flex", justifyContent:"center", padding:"6px 0" }}>
-              <div style={{ width:3, height:10, background:"linear-gradient(to bottom,#ff6b35,#ffd166)", borderRadius:99 }} />
-            </div>
-            <span style={{ fontSize:9, color:"rgba(255,255,255,.15)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.5, textTransform:"uppercase" }}>{t("scrollHint")}</span>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* ── Console ticker strip — double row infinite ── */}
-      {tab==="home" && (
-        <div style={{ borderTop:"1px solid rgba(255,255,255,.05)", borderBottom:"1px solid rgba(255,255,255,.05)", padding:"10px 0", background:"rgba(255,255,255,.01)", overflow:"hidden" }}>
-          {(() => {
-            const row1 = ["◆ PlayStation 5","· Xbox Series X","◆ Xbox Series S","· Nintendo Switch","◆ Nintendo Switch OLED","· PC","◆ Steam Deck","· PlayStation 4","◆ PlayStation 4 Pro","· Xbox One","◆ Xbox One X","· Xbox One S","◆ PlayStation 3","· Xbox 360","◆ Wii","· Wii U","◆ GameCube","· Nintendo 64","◆ Super Nintendo","· NES","◆ Game Boy Advance","· GBA SP","◆ Nintendo DS","· Nintendo 3DS","◆ New 3DS XL","· PSP","◆ PS Vita","· PlayStation 2","◆ PlayStation","· Dreamcast"];
-            const row2 = ["◆ Sega Mega Drive","· Sega Saturn","◆ Sega Master System","· Sega Game Gear","◆ Atari 2600","· Atari 7800","◆ Atari Jaguar","· Neo Geo","◆ Neo Geo Pocket","· Amiga","◆ Commodore 64","· MSX","◆ TurboGrafx-16","· Lynx","◆ Virtual Boy","· Game Boy Color","◆ Game Boy","· Famicom Disk","◆ PC Engine","· ColecoVision","◆ Intellivision","· Vectrex","◆ Odyssey","· Arcade","◆ Xbox","· Nintendo DS Lite","◆ iPhone","· Android","◆ Stadia","· Luna"];
-            const track1 = [...row1, ...row1];
-            const track2 = [...row2, ...row2];
-            return <>
-              <div className="marquee-wrap" style={{ marginBottom:7 }}>
-                <div className="marquee-track">
-                  {track1.map((g,i)=>(
-                    <span key={i} style={{ fontSize:10, fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.4, textTransform:"uppercase", whiteSpace:"nowrap", color:g.startsWith("◆")?"rgba(255,107,53,.32)":"rgba(255,255,255,.08)" }}>{g}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="marquee-wrap">
-                <div className="marquee-track-r">
-                  {track2.map((g,i)=>(
-                    <span key={i} style={{ fontSize:10, fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.4, textTransform:"uppercase", whiteSpace:"nowrap", color:g.startsWith("◆")?"rgba(255,209,102,.22)":"rgba(255,255,255,.07)" }}>{g}</span>
-                  ))}
-                </div>
-              </div>
-            </>;
-          })()}
-        </div>
+        </section>
       )}
 
       <div className="main-container" style={{ maxWidth:1180, margin:"0 auto", padding:"0 22px 80px", position:"relative", zIndex:1 }}>
@@ -4099,13 +3834,11 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             <div className="fu" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
               <div className="sect-h">
                 <div>
-                  <div style={{ fontSize:10, color:"rgba(255,107,53,.55)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:4 }}>{t("topRated")}</div>
-                  <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:22, color:"#fff", letterSpacing:-.5, lineHeight:1 }}>{t("topGames")}</h2>
+                  <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:"#fff", letterSpacing:-.4, lineHeight:1 }}>{t("topGames")}</h2>
+                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("topRated")}</div>
                 </div>
               </div>
-              <button onClick={()=>setTab("explore")} style={{ background:"rgba(255,107,53,.07)", border:"1px solid rgba(255,107,53,.2)", borderRadius:99, color:"rgba(255,107,53,.85)", cursor:"pointer", fontSize:12, padding:"7px 18px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, transition:"all .18s", letterSpacing:.2 }}
-                onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,107,53,.14)";e.currentTarget.style.color="#ff6b35";}}
-                onMouseLeave={e=>{e.currentTarget.style.background="rgba(255,107,53,.07)";e.currentTarget.style.color="rgba(255,107,53,.85)";}}>
+              <button onClick={()=>setTab("explore")} className="btn-ghost" style={{ fontSize:13, padding:"7px 14px" }}>
                 {t("exploreAll")}
               </button>
             </div>
@@ -4118,7 +3851,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               <div className="top-games-grid" style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr", gap:11 }}>
                 {topGames.slice(0,3).map((g,i)=> i===0 ? <FeaturedCard key={g.id} game={g} onClick={setSelected}/> : <GameCard key={g.id} game={g} onClick={setSelected} rank={i+1} userRating={userRatings[g.id]?.rating}/>)}
               </div>
-            ) : <div style={{ textAlign:"center", padding:"50px 0", color:"rgba(255,255,255,.2)", fontFamily:"'Syne',sans-serif" }}>{t("loadError")}</div>}
+            ) : <div style={{ textAlign:"center", padding:"50px 0", color:"rgba(255,255,255,.2)", fontFamily:"var(--f-display)" }}>{t("loadError")}</div>}
 
             {topGames.length>3 && (
               <div className="fu2" style={{ marginTop:11 }}>
@@ -4133,49 +3866,46 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               <div className="sect-divider" style={{ marginTop:0, marginBottom:32 }} />
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:20 }}>
                 <div>
-                  <div style={{ fontSize:10, color:"rgba(255,107,53,.65)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>Gaming</div>
-                  <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1, margin:0 }}>Actus 🎮</h2>
+                  <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1, margin:0 }}>Actus</h2>
+                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>JV.com, IGN, Gamekult…</div>
                 </div>
                 {!newsLoading && newsItems.length > 0 && (
                   <div style={{ display:"flex", gap:8 }}>
-                    <button onClick={() => slideNews(Math.max(0, newsIdx - 3))} disabled={newsIdx === 0}
-                      style={{ width:36, height:36, borderRadius:"50%", border:"1px solid rgba(255,255,255,.1)", background: newsIdx > 0 ? "rgba(255,107,53,.12)" : "rgba(255,255,255,.03)", color: newsIdx > 0 ? "#ff6b35" : "rgba(255,255,255,.2)", fontSize:18, cursor: newsIdx > 0 ? "pointer" : "default", display:"flex", alignItems:"center", justifyContent:"center", transition:"all .18s", outline:"none" }}>‹</button>
-                    <button onClick={() => slideNews(Math.min(newsIdx + 3, newsItems.length - 3))} disabled={newsIdx + 3 >= newsItems.length}
-                      style={{ width:36, height:36, borderRadius:"50%", border:"1px solid rgba(255,255,255,.1)", background: newsIdx + 3 < newsItems.length ? "rgba(255,107,53,.12)" : "rgba(255,255,255,.03)", color: newsIdx + 3 < newsItems.length ? "#ff6b35" : "rgba(255,255,255,.2)", fontSize:18, cursor: newsIdx + 3 < newsItems.length ? "pointer" : "default", display:"flex", alignItems:"center", justifyContent:"center", transition:"all .18s", outline:"none" }}>›</button>
+                    <button className="nav-icon" aria-label="Précédent" onClick={() => slideNews(Math.max(0, newsIdx - 3))} disabled={newsIdx === 0} style={{ opacity: newsIdx === 0 ? .35 : 1, cursor: newsIdx === 0 ? "default" : "pointer" }}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button className="nav-icon" aria-label="Suivant" onClick={() => slideNews(newsIdx + 3)} disabled={newsIdx + 3 >= newsItems.length} style={{ opacity: newsIdx + 3 >= newsItems.length ? .35 : 1, cursor: newsIdx + 3 >= newsItems.length ? "default" : "pointer" }}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
                   </div>
                 )}
               </div>
               {newsLoading ? (
-                <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
-                  {[0,1,2].map(k => <div key={k} className="skel" style={{ height:210, borderRadius:16 }} />)}
+                <div className="news-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
+                  {[0,1,2].map(k => <div key={k} className="skel" style={{ height:230, borderRadius:10 }} />)}
                 </div>
               ) : newsItems.length === 0 ? (
-                <div style={{ textAlign:"center", padding:"40px 0", color:"rgba(255,255,255,.18)", fontFamily:"'Space Grotesk',sans-serif", fontSize:13 }}>Actus indisponibles pour le moment</div>
+                <div style={{ textAlign:"center", padding:"40px 0", color:"rgba(255,255,255,.18)", fontFamily:"var(--f-ui)", fontSize:13 }}>Actus indisponibles pour le moment</div>
               ) : (
                 <>
-                  <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14, opacity: newsVisible ? 1 : 0, transition:"opacity .3s ease" }}
+                  <div className="news-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14, opacity: newsVisible ? 1 : 0, transform: newsVisible ? "none" : "translateY(4px)", transition:"opacity .25s ease, transform .25s ease" }}
                     onMouseEnter={() => { newsPausedRef.current = true; }}
                     onMouseLeave={() => { newsPausedRef.current = false; }}>
                     {newsItems.slice(newsIdx, newsIdx + 3).map((item, i) => {
                       const d = item.date ? new Date(item.date) : null;
-                      const dateStr = d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { day:"numeric", month:"short" }) : "";
-                      const sc = { JVC:"#cc0000", IGN:"#e50914", Eurogamer:"#006eff", Gamekult:"#ff6b00" }[item.source] || "#ff6b35";
+                      const dateStr = d && !isNaN(d) ? d.toLocaleDateString(lang, { day:"numeric", month:"short" }) : "";
                       return (
                         <a key={newsIdx + i} href={item.link} target="_blank" rel="noopener noreferrer"
-                          style={{ display:"block", textDecoration:"none", borderRadius:16, overflow:"hidden", border:"1px solid rgba(255,255,255,.07)", background:"rgba(255,255,255,.025)", transition:"transform .2s, border-color .2s" }}
-                          onMouseEnter={e => { e.currentTarget.style.transform="translateY(-3px)"; e.currentTarget.style.borderColor="rgba(255,107,53,.3)"; }}
-                          onMouseLeave={e => { e.currentTarget.style.transform="none"; e.currentTarget.style.borderColor="rgba(255,255,255,.07)"; }}>
-                          <div style={{ width:"100%", height:130, overflow:"hidden", position:"relative", background:"rgba(255,255,255,.04)" }}>
-                            {item.image
-                              ? <img src={item.image} alt="" loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
-                              : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:36, background:"linear-gradient(135deg,rgba(255,107,53,.07),rgba(255,209,102,.05))" }}>🎮</div>
-                            }
-                            <div style={{ position:"absolute", top:8, left:8, background:sc, color:"#fff", fontSize:9, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:1.5, textTransform:"uppercase", padding:"3px 8px", borderRadius:6 }}>{item.source}</div>
+                          className="card" style={{ display:"block", textDecoration:"none" }}>
+                          <div style={{ width:"100%", height:140, overflow:"hidden", position:"relative", background:"rgba(255,255,255,.04)" }}>
+                            {item.image && <img src={item.image} alt="" loading="lazy" decoding="async" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />}
                           </div>
                           <div style={{ padding:"12px 14px 14px" }}>
-                            <p style={{ margin:"0 0 5px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.9)", lineHeight:1.4, display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{item.title}</p>
-                            {item.desc && <p style={{ margin:"0 0 8px", fontSize:11, color:"rgba(255,255,255,.3)", fontFamily:"'DM Sans',sans-serif", lineHeight:1.4, display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{item.desc}</p>}
-                            {dateStr && <span style={{ fontSize:10, color:"rgba(255,107,53,.5)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>{dateStr}</span>}
+                            <div style={{ display:"flex", gap:8, fontSize:11, color:"var(--c-text-3)", fontFamily:"var(--f-mono)", marginBottom:7 }}>
+                              <span style={{ color:"rgba(255,255,255,.75)" }}>{item.source}</span>
+                              {dateStr && <span>{dateStr}</span>}
+                            </div>
+                            <p style={{ margin:0, fontFamily:"var(--f-ui)", fontWeight:600, fontSize:14, color:"rgba(255,255,255,.92)", lineHeight:1.35, display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{item.title}</p>
                           </div>
                         </a>
                       );
@@ -4184,7 +3914,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                   <div style={{ display:"flex", justifyContent:"center", gap:6, marginTop:16 }}>
                     {Array.from({ length: Math.ceil(newsItems.length / 3) }).map((_, pi) => (
                       <button key={pi} onClick={() => slideNews(pi * 3)}
-                        style={{ width: pi === Math.floor(newsIdx / 3) ? 20 : 6, height:6, borderRadius:3, border:"none", background: pi === Math.floor(newsIdx / 3) ? "#ff6b35" : "rgba(255,255,255,.15)", padding:0, cursor:"pointer", transition:"all .25s", outline:"none" }} />
+                        aria-label={`Page ${pi + 1}`} style={{ width: pi === Math.floor(newsIdx / 3) ? 18 : 6, height:6, borderRadius:3, border:"none", background: pi === Math.floor(newsIdx / 3) ? "#fff" : "rgba(255,255,255,.18)", padding:0, cursor:"pointer", transition:"width .2s ease, background .2s" }} />
                     ))}
                   </div>
                 </>
@@ -4195,24 +3925,20 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             {weeklyChallenge && (
               <div style={{ marginTop:56 }}>
                 <div className="sect-divider" style={{ marginTop:0, marginBottom:40 }} />
-                <div style={{ display:"flex", gap:20, alignItems:"center", background:"rgba(255,209,102,.04)", border:"1px solid rgba(255,209,102,.18)", borderRadius:20, padding:"22px 26px", position:"relative", overflow:"hidden" }}>
-                  <div style={{ position:"absolute", inset:0, background:"radial-gradient(ellipse 60% 80% at 0% 50%,rgba(255,209,102,.08) 0%,transparent 70%)", pointerEvents:"none" }} />
-                  <div style={{ flexShrink:0, width:72, height:96, borderRadius:12, overflow:"hidden", border:"2px solid rgba(255,209,102,.3)", boxShadow:"0 0 24px rgba(255,209,102,.2)" }}>
+                <div style={{ display:"flex", gap:20, alignItems:"center", background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderLeft:"3px solid #ff6b35", borderRadius:10, padding:"20px 24px" }}>
+                  <div style={{ flexShrink:0, width:66, height:88, borderRadius:6, overflow:"hidden", background:"rgba(255,255,255,.05)" }}>
                     {weeklyChallenge.cover && <img src={weeklyChallenge.cover} alt={weeklyChallenge.title} style={{ width:"100%", height:"100%", objectFit:"cover" }} />}
                   </div>
                   <div style={{ flex:1, position:"relative", zIndex:1 }}>
-                    <div style={{ fontSize:10, color:"rgba(255,209,102,.7)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:6 }}>⚡ Challenge de la semaine</div>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"#fff", marginBottom:8, letterSpacing:"-.3px" }}>{weeklyChallenge.title}</div>
-                    <div style={{ fontSize:12, color:"rgba(255,255,255,.4)", fontFamily:"'DM Sans',sans-serif", marginBottom:14 }}>
-                      {userRatings[weeklyChallenge.id] ? `✅ Tu l'as noté ${userRatings[weeklyChallenge.id].rating}/10 — bien joué !` : "Tu l'as joué ? C'est le moment de le noter !"}
+                    <div style={{ fontSize:13, color:"var(--c-text-3)", fontWeight:500, fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:6 }}>Le jeu de la semaine</div>
+                    <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:22, color:"#fff", marginBottom:6, letterSpacing:"-.3px" }}>{weeklyChallenge.title}</div>
+                    <div style={{ fontSize:14, color:"var(--c-text-2)", fontFamily:"var(--f-body)", marginBottom:14 }}>
+                      {userRatings[weeklyChallenge.id] ? `Tu lui as mis ${userRatings[weeklyChallenge.id].rating}/10.` : "Tu y as joué ? Dis-nous ce que tu en penses."}
                     </div>
-                    <button onClick={() => setSelected(weeklyChallenge)} style={{ background:"rgba(255,209,102,.12)", border:"1px solid rgba(255,209,102,.3)", borderRadius:10, color:"#ffd166", cursor:"pointer", fontSize:13, padding:"8px 18px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, transition:"all .18s" }}
-                      onMouseEnter={e=>{e.currentTarget.style.background="rgba(255,209,102,.22)";}}
-                      onMouseLeave={e=>{e.currentTarget.style.background="rgba(255,209,102,.12)";}}>
-                      {userRatings[weeklyChallenge.id] ? "Voir ma note →" : "Voir le jeu →"}
+                    <button className="btn-ghost" onClick={() => setSelected(weeklyChallenge)} style={{ fontSize:13, padding:"7px 14px" }}>
+                      {userRatings[weeklyChallenge.id] ? "Voir ma note" : "Noter ce jeu"}
                     </button>
                   </div>
-                  <div style={{ flexShrink:0, fontSize:48, opacity:.15, position:"absolute", right:24, top:"50%", transform:"translateY(-50%)" }}>🏆</div>
                 </div>
               </div>
             )}
@@ -4224,12 +3950,12 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
                   <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(255,107,53,.6)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>{t("trendingTag")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>{t("trendingTitle")}</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("trendingTitle")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("trendingTag")}</div>
                     </div>
                   </div>
                 </div>
-                <HScrollSection games={trendingGames} onClick={setSelected} accent="#ff6b35" />
+                <HScrollSection games={trendingGames} onClick={setSelected} />
               </div>
             )}
 
@@ -4237,14 +3963,14 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             {upcomingGames.length > 0 && (
               <div style={{ marginTop:64 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
-                  <div className="sect-h" style={{ "--bar-color":"#a78bfa" }}>
+                  <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(167,139,250,.65)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>{t("upcomingTag")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>{t("upcomingTitle")}</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("upcomingTitle")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("upcomingTag")}</div>
                     </div>
                   </div>
                 </div>
-                <HScrollSection games={upcomingGames} onClick={setSelected} accent="#a78bfa" showDate />
+                <HScrollSection games={upcomingGames} onClick={setSelected} showDate />
               </div>
             )}
 
@@ -4254,12 +3980,12 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
                   <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(255,209,102,.65)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>{t("gemsTag")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>{t("gemsTitle")}</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("gemsTitle")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("gemsTag")}</div>
                     </div>
                   </div>
                 </div>
-                <HScrollSection games={gemGames} onClick={setSelected} accent="#ffd166" />
+                <HScrollSection games={gemGames} onClick={setSelected} />
               </div>
             )}
 
@@ -4270,12 +3996,12 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:24 }}>
                   <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(255,209,102,.65)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>{t("popularTag")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>{t("popularTitle")}</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("popularTitle")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("popularTag")}</div>
                     </div>
                   </div>
                 </div>
-                <HScrollSection games={popularGames} onClick={g=>setSelected(g)} accent="#ffd166" />
+                <HScrollSection games={popularGames} onClick={g=>setSelected(g)} />
               </div>
             )}
 
@@ -4286,8 +4012,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:28 }}>
                   <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(255,107,53,.6)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>{t("activityTag")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>{user ? "Mes abonnements" : t("activityTitle")}</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{user ? "Mes abonnements" : t("activityTitle")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("activityTag")}</div>
                     </div>
                   </div>
                 </div>
@@ -4306,8 +4032,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:28 }}>
                   <div className="sect-h">
                     <div>
-                      <div style={{ fontSize:10, color:"rgba(239,68,68,.65)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3.5, textTransform:"uppercase", marginBottom:5 }}>Communauté</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:24, color:th.textHigh, letterSpacing:-.6, lineHeight:1 }}>Top critiques ❤️</h2>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:26, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>Top critiques</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>Communauté</div>
                     </div>
                   </div>
                 </div>
@@ -4331,17 +4057,19 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                           : r
                       ));
                       if (nowLiked) {
-                        await supabase.from("likes").insert({ game_id: rv.game_id, user_id: user.id, reviewer_id: rv.reviewer_id }).catch(() => {});
+                        const { error } = await supabase.from("likes").insert({ game_id: rv.game_id, user_id: user.id, reviewer_id: rv.reviewer_id });
+                        if (error) console.error("like:", error);
                       } else {
-                        await supabase.from("likes").delete().eq("game_id", rv.game_id).eq("user_id", user.id).eq("reviewer_id", rv.reviewer_id).catch(() => {});
+                        const { error } = await supabase.from("likes").delete().eq("game_id", rv.game_id).eq("user_id", user.id).eq("reviewer_id", rv.reviewer_id);
+                        if (error) console.error("unlike:", error);
                       }
                     };
                     return (
-                    <div key={rv.reviewer_id + rv.game_id} style={{ display:"flex", gap:16, padding:"18px 20px", borderRadius:18, border:"1px solid rgba(255,255,255,.048)", background:"rgba(255,255,255,.016)", transition:"all .22s", alignItems:"flex-start" }}>
+                    <div key={rv.reviewer_id + rv.game_id} style={{ display:"flex", gap:16, padding:"16px 18px", borderRadius:10, border:"1px solid var(--c-border-s)", background:"var(--c-el)", alignItems:"flex-start" }}>
                       {/* Rank */}
                       <div style={{ flexShrink:0, width:28, textAlign:"center", paddingTop:4 }}>
-                        <span style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:900, fontSize:15, color: i === 0 ? "#ffd166" : i === 1 ? "rgba(255,255,255,.45)" : i === 2 ? "#cd7f32" : "rgba(255,255,255,.2)" }}>
-                          {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`}
+                        <span style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:14, color: i < 3 ? "#fff" : "var(--c-text-4)" }}>
+                          {String(i + 1).padStart(2, "0")}
                         </span>
                       </div>
                       {/* Cover */}
@@ -4351,27 +4079,27 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                       {/* Content */}
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6, flexWrap:"wrap" }}>
-                          <span style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.75)", cursor:"pointer" }}
+                          <span style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.75)", cursor:"pointer" }}
                             onClick={() => openUserProfile(displayName)}>
                             {displayName}
                           </span>
                           <span style={{ color:"rgba(255,255,255,.18)", fontSize:11 }}>sur</span>
-                          <span style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.55)" }}>
+                          <span style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.55)" }}>
                             {rv.game_title}
                           </span>
                           {rv.rating && (
-                            <span style={{ background:"#ff6b35", borderRadius:7, padding:"2px 9px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:900, fontSize:12, color:"#fff" }}>{rv.rating}/10</span>
+                            <span style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:12, color:rc(rv.rating) }}>{rv.rating}/10</span>
                           )}
                         </div>
                         {rv.comment && (
-                          <p style={{ margin:0, fontSize:13, color:"rgba(255,255,255,.42)", lineHeight:1.55, fontFamily:"'DM Sans',sans-serif", display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>
+                          <p style={{ margin:0, fontSize:13, color:"rgba(255,255,255,.42)", lineHeight:1.55, fontFamily:"var(--f-body)", display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>
                             {rv.comment}
                           </p>
                         )}
                       </div>
                       {/* Like button — interactive */}
-                      <button onClick={toggleLike} style={{ flexShrink:0, background: liked ? "rgba(239,68,68,.18)" : "rgba(239,68,68,.06)", border: liked ? "1px solid rgba(239,68,68,.5)" : "1px solid rgba(239,68,68,.18)", borderRadius:20, padding:"5px 13px", fontSize:13, display:"flex", alignItems:"center", gap:5, color: liked ? "#ef4444" : "rgba(239,68,68,.6)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, cursor:"pointer", transition:"all .18s", outline:"none" }}>
-                        <span style={{ fontSize:15, transition:"transform .15s", transform: liked ? "scale(1.2)" : "scale(1)" }}>{liked ? "❤️" : "🤍"}</span>
+                      <button onClick={toggleLike} aria-pressed={liked} aria-label="J'aime" style={{ flexShrink:0, background:"transparent", border:`1px solid ${liked ? "rgba(239,68,68,.5)" : "var(--c-border)"}`, borderRadius:8, padding:"5px 10px", fontSize:13, display:"flex", alignItems:"center", gap:6, color: liked ? "#ef4444" : "var(--c-text-3)", fontFamily:"var(--f-mono)", fontWeight:700, cursor:"pointer", transition:"color .15s, border-color .15s" }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" style={{ transition:"transform .15s", transform: liked ? "scale(1.1)" : "none" }}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
                         <span>{rv.like_count || 0}</span>
                       </button>
                     </div>
@@ -4392,13 +4120,13 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
               <div className="explore-hdr" style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:20, marginBottom:20 }}>
                 <div className="sect-h">
                   <div>
-                    <div style={{ fontSize:10, color:"rgba(255,107,53,.55)", fontWeight:700, fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:4 }}>{t("igdbTag")}</div>
-                    <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:30, color:th.textHigh, letterSpacing:"-1px", lineHeight:1 }}>{t("exploreTitle")}</h2>
+                    <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:30, color:th.textHigh, letterSpacing:-.4, lineHeight:1 }}>{t("exploreTitle")}</h2>
+                    <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", marginTop:6 }}>{t("igdbTag")}</div>
                   </div>
                 </div>
                 {/* Search bar + suggestions */}
                 <div ref={suggRef} className="explore-search" style={{ position:"relative", flexShrink:0 }}>
-                  <input value={searchQ}
+                  <input ref={searchInputRef} value={searchQ} type="search" aria-label={t("searchPlaceholder")}
                     onChange={e=>{ setSearchQ(e.target.value); setShowSuggestions(true); }}
                     onFocus={e=>{ e.target.style.borderColor="rgba(255,107,53,.48)"; e.target.style.background="rgba(255,255,255,.06)"; e.target.style.boxShadow="0 0 0 3px rgba(255,107,53,.09)"; setShowSuggestions(true); }}
                     onBlur={e=>{ e.target.style.borderColor="rgba(255,255,255,.09)"; e.target.style.background="rgba(255,255,255,.04)"; e.target.style.boxShadow="none"; }}
@@ -4409,7 +4137,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                   <span style={{ position:"absolute", left:16, top:"50%", transform:"translateY(-50%)", color:"rgba(255,255,255,.22)", fontSize:17 }}>⌕</span>
                   {(loadingEx || suggLoading)
                     ? <div className="spin" style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)" }} />
-                    : searchQ.length === 0 && <span style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", fontSize:11, color:"rgba(255,255,255,.14)", fontFamily:"'Space Grotesk',sans-serif" }}>⌘K</span>
+                    : searchQ.length === 0 && <span style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", fontSize:11, color:"rgba(255,255,255,.14)", fontFamily:"var(--f-ui)" }}>⌘K</span>
                   }
                   {/* Suggestions dropdown */}
                   {showSuggestions && suggestions.length > 0 && (
@@ -4425,8 +4153,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             {s.cover && <img src={s.cover} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />}
                           </div>
                           <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.82)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.title}</div>
-                            <div style={{ fontSize:11, color:"rgba(255,255,255,.24)", fontFamily:"'DM Sans',sans-serif" }}>{s.genre}{s.genre && s.year ? " · " : ""}{s.year !== "—" ? s.year : ""}</div>
+                            <div style={{ fontFamily:"var(--f-ui)", fontWeight:700, fontSize:13, color:"rgba(255,255,255,.82)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.title}</div>
+                            <div style={{ fontSize:11, color:"rgba(255,255,255,.24)", fontFamily:"var(--f-body)" }}>{s.genre}{s.genre && s.year ? " · " : ""}{s.year !== "—" ? s.year : ""}</div>
                           </div>
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="2" strokeLinecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </div>
@@ -4435,7 +4163,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                       <div style={{ padding:"8px 14px", borderTop:"1px solid rgba(255,255,255,.04)", display:"flex", gap:6, flexWrap:"wrap" }}>
                         {POPULAR_QUERIES.slice(0,5).map(q => (
                           <button key={q} onMouseDown={e=>{ e.preventDefault(); setSearchQ(q); setShowSuggestions(false); }}
-                            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:99, padding:"3px 10px", fontSize:11, color:"rgba(255,255,255,.35)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
+                            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:99, padding:"3px 10px", fontSize:11, color:"rgba(255,255,255,.35)", fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                             onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.3)";e.currentTarget.style.color="#ff6b35";}}
                             onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.07)";e.currentTarget.style.color="rgba(255,255,255,.35)";}}>
                             {q}
@@ -4447,11 +4175,11 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                   {/* Popular shown on focus with empty query */}
                   {showSuggestions && suggestions.length === 0 && searchQ.length === 0 && (
                     <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, right:0, background:th.bgModal, border:`1px solid ${th.border}`, borderRadius:14, padding:"10px 14px", zIndex:200, boxShadow:"0 24px 60px rgba(0,0,0,.45)" }}>
-                      <div style={{ fontSize:10, color:th.textFaint, fontFamily:"'Space Grotesk',sans-serif", fontWeight:700, letterSpacing:2, textTransform:"uppercase", marginBottom:8 }}>Populaire</div>
+                      <div style={{ fontSize:13, color:th.textFaint, fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0, marginBottom:8 }}>Populaire</div>
                       <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
                         {POPULAR_QUERIES.map(q => (
                           <button key={q} onMouseDown={e=>{ e.preventDefault(); setSearchQ(q); setShowSuggestions(false); }}
-                            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:99, padding:"4px 12px", fontSize:12, color:"rgba(255,255,255,.4)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
+                            style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.07)", borderRadius:99, padding:"4px 12px", fontSize:12, color:"rgba(255,255,255,.4)", fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                             onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,107,53,.3)";e.currentTarget.style.color="#ff6b35";}}
                             onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.07)";e.currentTarget.style.color="rgba(255,255,255,.4)";}}>
                             {q}
@@ -4481,8 +4209,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {Array.from({length:12}).map((_,i)=><Skel key={i}/>)}
               </div>
             ) : exploreGames.length===0 ? (
-              <div style={{ textAlign:"center", padding:"70px 0", color:"rgba(255,255,255,.2)", fontFamily:"'Syne',sans-serif" }}>
-                <div style={{ fontSize:44, marginBottom:12 }}>🔍</div>
+              <div style={{ textAlign:"center", padding:"70px 0", color:"rgba(255,255,255,.2)", fontFamily:"var(--f-display)" }}>
                 {t("noResults").replace("{q}", searchQ)}
               </div>
             ) : (
@@ -4492,7 +4219,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 </div>
                 <div ref={sentinelRef} style={{ height:60, display:"flex", alignItems:"center", justifyContent:"center", marginTop:8 }}>
                   {loadingMoreEx && <div className="spin" />}
-                  {!hasMoreEx && exploreGames.length>0 && <span style={{ color:"rgba(255,255,255,.15)", fontSize:12, fontFamily:"'Syne',sans-serif" }}>{t("endResults")}</span>}
+                  {!hasMoreEx && exploreGames.length>0 && <span style={{ color:"rgba(255,255,255,.15)", fontSize:12, fontFamily:"var(--f-display)" }}>{t("endResults")}</span>}
                 </div>
               </>
             )}
@@ -4505,11 +4232,11 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             <div style={{ paddingBottom:28, borderBottom:"1px solid rgba(255,255,255,.04)", marginBottom:38 }}>
               <div className="section-label">{t("discoverTag")}</div>
               <h2 className="section-title" style={{ marginBottom:10 }}>{t("discoverTitle")}</h2>
-              <p style={{ color:"rgba(255,255,255,.24)", fontSize:14, fontFamily:"'DM Sans',sans-serif", lineHeight:1.7 }}>{t("discoverDesc")}</p>
+              <p style={{ color:"rgba(255,255,255,.24)", fontSize:14, fontFamily:"var(--f-body)", lineHeight:1.7 }}>{t("discoverDesc")}</p>
             </div>
 
             <div style={{ marginBottom:38 }}>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"'Syne',sans-serif", fontWeight:700, letterSpacing:2.5, textTransform:"uppercase", marginBottom:13 }}>{t("yourTastes")}</div>
+              <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0, marginBottom:13 }}>{t("yourTastes")}</div>
               <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                 {ALL_TAGS.map(t=>{
                   const on=activeTags.includes(t);
@@ -4521,7 +4248,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             {activeTags.length>0 && (
               <div>
                 <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:18 }}>
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"'Syne',sans-serif", fontWeight:700, letterSpacing:2.5, textTransform:"uppercase" }}>
+                  <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>
                     {loadingDisco?t("searching"):`${discoGames.length} jeux`}
                   </div>
                   {loadingDisco && <div className="spin"/>}
@@ -4533,7 +4260,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                     </div>
                     <div ref={discoSentinelRef} style={{ height:60, display:"flex", alignItems:"center", justifyContent:"center", marginTop:8 }}>
                       {loadingMoreDisco && <div className="spin"/>}
-                      {!hasMoreDisco && <span style={{ color:"rgba(255,255,255,.15)", fontSize:12, fontFamily:"'Syne',sans-serif" }}>{t("endResults")}</span>}
+                      {!hasMoreDisco && <span style={{ color:"rgba(255,255,255,.15)", fontSize:12, fontFamily:"var(--f-display)" }}>{t("endResults")}</span>}
                     </div>
                   </>
                 ) : !loadingDisco ? (
@@ -4544,7 +4271,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
             {activeTags.length===0 && (
               <div style={{ textAlign:"center", padding:"60px 0", color:"rgba(255,255,255,.14)" }}>
                 <div style={{ width:64, height:64, borderRadius:16, background:"rgba(255,107,53,.05)", border:"1px solid rgba(255,107,53,.1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", fontSize:26 }}>◎</div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontSize:14, fontWeight:600 }}>{t("pickTastes")}</div>
+                <div style={{ fontFamily:"var(--f-display)", fontSize:14, fontWeight:600 }}>{t("pickTastes")}</div>
               </div>
             )}
           </div>
@@ -4555,27 +4282,26 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
           <div className="fu" style={{ paddingTop:42 }}>
             {!user ? (
               <div style={{ textAlign:"center", padding:"100px 0" }}>
-                <div style={{ width:80, height:80, borderRadius:20, background:"linear-gradient(135deg,rgba(255,107,53,.1),rgba(255,209,102,.05))", border:"1px solid rgba(255,107,53,.18)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 24px", fontSize:36, boxShadow:"0 0 40px rgba(255,107,53,.08)" }}>🎮</div>
-                <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:28, color:"#fff", marginBottom:10, letterSpacing:"-.5px" }}>{t("profileWaiting")}</h2>
-                <p style={{ color:"rgba(255,255,255,.28)", marginBottom:28, fontSize:15, fontFamily:"'DM Sans',sans-serif", lineHeight:1.7 }}>{t("profileLoginDesc")}</p>
+                
+                <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:28, color:"#fff", marginBottom:10, letterSpacing:"-.5px" }}>{t("profileWaiting")}</h2>
+                <p style={{ color:"rgba(255,255,255,.28)", marginBottom:28, fontSize:15, fontFamily:"var(--f-body)", lineHeight:1.7 }}>{t("profileLoginDesc")}</p>
                 <button className="btn" onClick={()=>setShowAuth(true)} style={{ padding:"13px 36px", fontSize:15 }}>{t("loginArrow")}</button>
               </div>
             ) : (
               <div className="profile-content">
                 {/* Profile banner */}
                 <div className="profile-banner" style={{ marginBottom:28 }}>
-                  <div style={{ position:"absolute", top:0, right:0, width:320, height:320, background:"radial-gradient(circle,rgba(255,107,53,.06) 0%,transparent 70%)", pointerEvents:"none" }} />
                   <div style={{ display:"flex", gap:22, alignItems:"center", flexWrap:"wrap", position:"relative", zIndex:1 }}>
                     {/* Avatar */}
-                    <div onClick={()=>setShowSettings(true)} title="Changer l'avatar" style={{ width:72, height:72, borderRadius:18, background:"linear-gradient(135deg,#ff6b35,#ffd166)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, boxShadow:"0 0 28px rgba(255,107,53,.35)", cursor:"pointer", overflow:"hidden", position:"relative" }}>
+                    <div onClick={()=>setShowSettings(true)} title="Changer l'avatar" style={{ width:72, height:72, borderRadius:18, background:"#ff6b35", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, cursor:"pointer", overflow:"hidden", position:"relative" }}>
                       {profileAvatar
                         ? <img src={profileAvatar} alt="avatar" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                         : <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#140800" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="5" y1="12" x2="11" y2="12"/><circle cx="16" cy="10" r="1.2" fill="#140800" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="#140800" stroke="none"/><circle cx="16" cy="14" r="1.2" fill="#140800" stroke="none"/><circle cx="13" cy="12" r="1.2" fill="#140800" stroke="none"/></svg>
                       }
                     </div>
                     <div style={{ flex:1 }}>
-                      <div style={{ fontSize:10, color:"rgba(255,107,53,.6)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", marginBottom:5 }}>{t("player")}</div>
-                      <h2 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:20, color:"#fff", marginBottom:2, letterSpacing:-.2 }}>{profileUsername || t("player")}</h2>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:5 }}>{t("player")}</div>
+                      <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:20, color:"#fff", marginBottom:2, letterSpacing:-.2 }}>{profileUsername || t("player")}</h2>
                       {/* Stat cards in row */}
                       <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
                         {profileStats.map(s=>{
@@ -4590,20 +4316,18 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             style={{ background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.08)", borderRadius:12, padding:"10px 16px", display:"flex", alignItems:"center", gap:10, cursor: clickable ? "pointer" : "default", transition:"border-color .18s, background .18s" }}
                             onMouseEnter={e=>{ if(clickable){ e.currentTarget.style.borderColor="rgba(255,107,53,.4)"; e.currentTarget.style.background="rgba(255,107,53,.07)"; }}}
                             onMouseLeave={e=>{ if(clickable){ e.currentTarget.style.borderColor="rgba(255,255,255,.08)"; e.currentTarget.style.background="rgba(255,255,255,.05)"; }}}>
-                            <span style={{ fontSize:16 }}>{s.icon}</span>
                             <div>
-                              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:20, color:"#ff6b35", lineHeight:1 }}>{s.v}</div>
-                              <div className="prof-stat-label" style={{ color:"rgba(255,255,255,.25)", fontSize:10, fontFamily:"'Space Grotesk',sans-serif", marginTop:2, letterSpacing:.3 }}>{s.l}</div>
+                              <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:20, color:"#fff", lineHeight:1 }}>{s.v}</div>
+                              <div className="prof-stat-label" style={{ color:"rgba(255,255,255,.25)", fontSize:10, fontFamily:"var(--f-ui)", marginTop:2, letterSpacing:.3 }}>{s.l}</div>
                             </div>
                           </div>
                         );
                         })}
                         {streak > 0 && (
-                          <div style={{ background:"rgba(255,107,53,.1)", border:"1px solid rgba(255,107,53,.3)", borderRadius:12, padding:"10px 16px", display:"flex", alignItems:"center", gap:10, boxShadow:"0 0 18px rgba(255,107,53,.12)" }}>
-                            <span style={{ fontSize:18 }}>🔥</span>
+                          <div style={{ background:"rgba(255,107,53,.1)", border:"1px solid rgba(255,107,53,.3)", borderRadius:12, padding:"10px 16px", display:"flex", alignItems:"center", gap:10 }}>
                             <div>
-                              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:20, color:"#ff6b35", lineHeight:1 }}>{streak}j</div>
-                              <div style={{ color:"rgba(255,107,53,.6)", fontSize:10, fontFamily:"'Space Grotesk',sans-serif", marginTop:2, letterSpacing:.3, fontWeight:700 }}>STREAK</div>
+                              <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:20, color:"#ff6b35", lineHeight:1 }}>{streak}</div>
+                              <div style={{ color:"var(--c-text-3)", fontSize:11, fontFamily:"var(--f-ui)", marginTop:3 }}>jours d’affilée</div>
                             </div>
                           </div>
                         )}
@@ -4619,9 +4343,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {profileFavs.length > 0 && (
                   <div style={{ marginBottom:28 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-                      <span style={{ fontSize:18 }}>❤️</span>
-                      <div style={{ fontSize:10, color:"rgba(239,68,68,.7)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", fontWeight:700 }}>Coups de cœur</div>
-                      <div className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>· {profileFavs.length} jeu{profileFavs.length>1?"x":""}</div>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, fontWeight:500 }}>Coups de cœur</div>
+                      <div className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>· {profileFavs.length} jeu{profileFavs.length>1?"x":""}</div>
                     </div>
                     <div style={{ display:"flex", gap:10, overflowX:"auto", paddingBottom:6 }}>
                       {profileFavs.map(g => {
@@ -4633,11 +4356,11 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             <div className="prof-cover-ph" style={{ width:100, height:134, borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.08)", position:"relative" }}>
                               {cover
                                 ? <img src={cover} alt={g.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }}>🎮</div>
+                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }} />
                               }
-                              <div style={{ position:"absolute", bottom:6, right:6, background:rCol, borderRadius:7, padding:"2px 8px", fontFamily:"'Syne',sans-serif", fontWeight:900, fontSize:12, color: r >= 9 ? "#0d0e14" : "#fff", boxShadow:"0 2px 8px rgba(0,0,0,.5)" }}>{r}/10</div>
+                              <div style={{ position:"absolute", bottom:6, right:6, background:rCol, borderRadius:7, padding:"2px 8px", fontFamily:"var(--f-display)", fontWeight:900, fontSize:12, color: r >= 9 ? "#0d0e14" : "#fff", boxShadow:"0 2px 8px rgba(0,0,0,.5)" }}>{r}/10</div>
                             </div>
-                            <div className="prof-game-title" style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
+                            <div className="prof-game-title" style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"var(--f-ui)", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
                           </div>
                         );
                       })}
@@ -4649,9 +4372,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {profileRecs.length > 0 && (
                   <div style={{ marginBottom:28 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-                      <span style={{ fontSize:18 }}>✨</span>
-                      <div style={{ fontSize:10, color:"rgba(167,139,250,.8)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:3, textTransform:"uppercase", fontWeight:700 }}>Recommandations</div>
-                      <div className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif" }}>basées sur tes goûts</div>
+                      <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, fontWeight:500 }}>Recommandations</div>
+                      <div className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)" }}>basées sur tes goûts</div>
                     </div>
                     <div style={{ display:"flex", gap:10, overflowX:"auto", paddingBottom:6 }}>
                       {profileRecs.map(g => {
@@ -4661,13 +4383,13 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             <div className="prof-cover-ph" style={{ width:100, height:134, borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"1px solid rgba(167,139,250,.15)", position:"relative" }}>
                               {cover
                                 ? <img src={cover} alt={g.title} style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }}>🎮</div>
+                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28 }} />
                               }
                               {g.rating && (
-                                <div style={{ position:"absolute", bottom:6, right:6, background:"rgba(167,139,250,.9)", borderRadius:7, padding:"2px 8px", fontFamily:"'Syne',sans-serif", fontWeight:900, fontSize:11, color:"#fff", boxShadow:"0 2px 8px rgba(0,0,0,.5)" }}>{g.rating}</div>
+                                <div style={{ position:"absolute", bottom:6, right:6, background:"rgba(167,139,250,.9)", borderRadius:7, padding:"2px 8px", fontFamily:"var(--f-display)", fontWeight:900, fontSize:11, color:"#fff", boxShadow:"0 2px 8px rgba(0,0,0,.5)" }}>{g.rating}</div>
                               )}
                             </div>
-                            <div className="prof-game-title" style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.6)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
+                            <div className="prof-game-title" style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.6)", fontFamily:"var(--f-ui)", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
                           </div>
                         );
                       })}
@@ -4678,7 +4400,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {/* Rating distribution */}
                 {Object.keys(userRatings).length > 0 && (
                   <div className="prof-card-bg" style={{ marginBottom:28, background:"rgba(255,255,255,.02)", border:"1px solid rgba(255,255,255,.06)", borderRadius:14, padding:"18px 20px" }}>
-                    <div className="prof-section-label" style={{ fontSize:10, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.5, textTransform:"uppercase", marginBottom:14 }}>{t("statsDistribution")}</div>
+                    <div className="prof-section-label" style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("statsDistribution")}</div>
                     <div style={{ display:"flex", alignItems:"flex-end", gap:3, height:72 }}>
                       {[1,2,3,4,5,6,7,8,9,10].map(n => {
                         const count = ratingDistribution.counts[n];
@@ -4690,8 +4412,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             <div style={{ width:"100%", height:50, display:"flex", alignItems:"flex-end" }}>
                               <div style={{ width:"100%", height:`${Math.max(6,pct)}%`, background:col, borderRadius:"3px 3px 0 0", opacity:count>0?0.85:0.12, transition:"height .4s ease" }} />
                             </div>
-                            <div style={{ fontSize:9, color:col, fontWeight:700, fontFamily:"'Syne',sans-serif", opacity:count>0?1:.3 }}>{n}</div>
-                            {count>0 && <div style={{ fontSize:8, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif" }}>{count}</div>}
+                            <div style={{ fontSize:9, color:col, fontWeight:700, fontFamily:"var(--f-display)", opacity:count>0?1:.3 }}>{n}</div>
+                            {count>0 && <div style={{ fontSize:8, color:"rgba(255,255,255,.3)", fontFamily:"var(--f-ui)" }}>{count}</div>}
                           </div>
                         );
                       })}
@@ -4702,7 +4424,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {/* Status breakdown */}
                 {Object.keys(userStatus).length > 0 && (
                   <div className="prof-card-bg" style={{ marginBottom:28, background:"rgba(255,255,255,.02)", border:"1px solid rgba(255,255,255,.06)", borderRadius:14, padding:"18px 20px" }}>
-                    <div className="prof-section-label" style={{ fontSize:10, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.5, textTransform:"uppercase", marginBottom:14 }}>{t("statsStatus")}</div>
+                    <div className="prof-section-label" style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("statsStatus")}</div>
                     <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                       {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
                         const count = Object.values(userStatus).filter(s=>s===key).length;
@@ -4713,8 +4435,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             <span style={{ fontSize:14, width:20, flexShrink:0 }}>{cfg.icon}</span>
                             <div style={{ flex:1 }}>
                               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                                <span style={{ fontSize:11, color:"rgba(255,255,255,.5)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>{cfg.label}</span>
-                                <span style={{ fontSize:11, color:cfg.color, fontFamily:"'Syne',sans-serif", fontWeight:700 }}>{count}</span>
+                                <span style={{ fontSize:11, color:"rgba(255,255,255,.5)", fontFamily:"var(--f-ui)", fontWeight:600 }}>{cfg.label}</span>
+                                <span style={{ fontSize:11, color:cfg.color, fontFamily:"var(--f-display)", fontWeight:700 }}>{count}</span>
                               </div>
                               <div style={{ height:5, background:"rgba(255,255,255,.06)", borderRadius:99, overflow:"hidden" }}>
                                 <div style={{ width:`${pct}%`, height:"100%", background:cfg.color, borderRadius:99, transition:"width .5s ease", boxShadow:`0 0 6px ${cfg.color}66` }} />
@@ -4729,7 +4451,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
 
                 {/* Badges */}
                 <div className="prof-card-bg" style={{ marginBottom:28, background:"rgba(255,255,255,.02)", border:"1px solid rgba(255,255,255,.06)", borderRadius:14, padding:"18px 20px" }}>
-                  <div className="prof-section-label" style={{ fontSize:10, color:"rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif", letterSpacing:2.5, textTransform:"uppercase", marginBottom:14 }}>{t("badgesTag")}</div>
+                  <div className="prof-section-label" style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", letterSpacing:0, marginBottom:14 }}>{t("badgesTag")}</div>
                   <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                     {BADGES_DEF.map(b => {
                       const earned = b.cond(userRatings, userStatus);
@@ -4737,7 +4459,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                         <div key={b.id} title={b.label[lang]||b.label.fr}
                           style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 13px", borderRadius:12, background: earned ? "rgba(255,107,53,.08)" : "rgba(255,255,255,.02)", border:`1px solid ${earned ? "rgba(255,107,53,.28)" : "rgba(255,255,255,.05)"}`, opacity: earned ? 1 : 0.38, transition:"all .2s" }}>
                           <span style={{ fontSize:16, filter: earned ? "none" : "grayscale(1)" }}>{b.icon}</span>
-                          <span style={{ fontSize:11, fontWeight:700, color: earned ? "#ffd166" : "rgba(255,255,255,.3)", fontFamily:"'Space Grotesk',sans-serif" }}>{b.label[lang]||b.label.fr}</span>
+                          <span style={{ fontSize:11, fontWeight:700, color: earned ? "#ffd166" : "rgba(255,255,255,.3)", fontFamily:"var(--f-ui)" }}>{b.label[lang]||b.label.fr}</span>
                         </div>
                       );
                     })}
@@ -4748,32 +4470,31 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <div ref={profListRef} style={{ marginBottom:28 }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
                     <div className="sect-h">
-                      <h3 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>{t("listsTitle")} <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {userLists.length}</span></h3>
+                      <h3 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>{t("listsTitle")} <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {userLists.length}</span></h3>
                     </div>
                     {!showCreateList && (
-                      <button onClick={()=>setShowCreateList(true)} style={{ background:"rgba(255,107,53,.08)", border:"1px solid rgba(255,107,53,.22)", borderRadius:10, color:"rgba(255,107,53,.85)", cursor:"pointer", fontSize:12, padding:"7px 14px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>+ {t("createList")}</button>
+                      <button onClick={()=>setShowCreateList(true)} style={{ background:"rgba(255,107,53,.08)", border:"1px solid rgba(255,107,53,.22)", borderRadius:10, color:"rgba(255,107,53,.85)", cursor:"pointer", fontSize:12, padding:"7px 14px", fontFamily:"var(--f-ui)", fontWeight:700 }}>+ {t("createList")}</button>
                     )}
                   </div>
                   {showCreateList && (
                     <div style={{ display:"flex", gap:8, marginBottom:12 }}>
                       <input value={newListName} onChange={e=>setNewListName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&createList()} placeholder={t("listNamePlaceholder")} autoFocus
-                        className="prof-input" style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"9px 14px", fontSize:14, fontFamily:"'Space Grotesk',sans-serif", outline:"none" }}
+                        className="prof-input" style={{ flex:1, background:"rgba(255,255,255,.05)", border:"1px solid rgba(255,255,255,.1)", borderRadius:10, color:"#fff", padding:"9px 14px", fontSize:14, fontFamily:"var(--f-ui)", outline:"none" }}
                         onFocus={e=>{e.target.style.borderColor="rgba(255,107,53,.45)";}}
                         onBlur={e=>{e.target.style.borderColor="rgba(255,255,255,.1)";}}
                       />
-                      <button onClick={createList} style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.28)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:14, padding:"9px 16px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>+</button>
-                      <button onClick={()=>{setShowCreateList(false);setNewListName("");}} className="prof-cancel-btn" style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", borderRadius:10, color:"rgba(255,255,255,.4)", cursor:"pointer", fontSize:14, padding:"9px 14px", fontFamily:"'Space Grotesk',sans-serif" }}>✕</button>
+                      <button onClick={createList} style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.28)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:14, padding:"9px 16px", fontFamily:"var(--f-ui)", fontWeight:700 }}>+</button>
+                      <button onClick={()=>{setShowCreateList(false);setNewListName("");}} className="prof-cancel-btn" style={{ background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", borderRadius:10, color:"rgba(255,255,255,.4)", cursor:"pointer", fontSize:14, padding:"9px 14px", fontFamily:"var(--f-ui)" }}>✕</button>
                     </div>
                   )}
                   {userLists.length === 0 ? (
-                    <div className="prof-empty" style={{ color:"rgba(255,255,255,.2)", fontSize:13, fontFamily:"'DM Sans',sans-serif", textAlign:"center", padding:"20px 0", borderRadius:12, background:"rgba(255,255,255,.015)", border:"1px dashed rgba(255,255,255,.05)" }}>{t("noLists")}</div>
+                    <div className="prof-empty" style={{ color:"rgba(255,255,255,.2)", fontSize:13, fontFamily:"var(--f-body)", textAlign:"center", padding:"20px 0", borderRadius:12, background:"rgba(255,255,255,.015)", border:"1px dashed rgba(255,255,255,.05)" }}>{t("noLists")}</div>
                   ) : (
                     <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
                       {userLists.map(list => (
                         <div key={list.id} className="prof-list-item" style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 16px", borderRadius:11, background:"rgba(255,255,255,.025)", border:"1px solid rgba(255,255,255,.055)" }}>
-                          <span style={{ fontSize:16 }}>📋</span>
-                          <span style={{ flex:1, fontSize:14, fontWeight:600, color:"rgba(255,255,255,.75)", fontFamily:"'Space Grotesk',sans-serif" }}>{list.name}</span>
-                          <span className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"'DM Sans',sans-serif" }}>{new Date(list.created_at).toLocaleDateString()}</span>
+                          <span style={{ flex:1, fontSize:14, fontWeight:600, color:"rgba(255,255,255,.75)", fontFamily:"var(--f-ui)" }}>{list.name}</span>
+                          <span className="prof-muted" style={{ fontSize:11, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-body)" }}>{new Date(list.created_at).toLocaleDateString()}</span>
                         </div>
                       ))}
                     </div>
@@ -4784,8 +4505,8 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {playingGames.length>0 && (
                   <div ref={profPlayingRef} style={{ marginBottom:32 }}>
                     <div className="sect-h" style={{ marginBottom:18 }}>
-                      <h3 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
-                        🎮 En cours <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {playingGames.length}</span>
+                      <h3 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
+                        En cours <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {playingGames.length}</span>
                       </h3>
                     </div>
                     <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(120px,1fr))", gap:11 }}>
@@ -4793,14 +4514,14 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                         const cover = g.cover ? (g.cover.startsWith("http") ? g.cover : `https:${g.cover.replace("t_thumb","t_cover_big")}`) : null;
                         return (
                           <div key={g.id} onClick={()=>{ setScrollToReview(false); setSelected(g); }} style={{ cursor:"pointer", position:"relative" }}>
-                            <div style={{ aspectRatio:"2/3", borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"2px solid rgba(255,107,53,.35)", boxShadow:"0 0 18px rgba(255,107,53,.15)", position:"relative" }}>
+                            <div style={{ aspectRatio:"2/3", borderRadius:12, overflow:"hidden", background:"rgba(255,255,255,.06)", border:"2px solid rgba(255,107,53,.35)", position:"relative" }}>
                               {cover
                                 ? <img src={cover} alt={g.title} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:32 }}>🎮</div>
+                                : <div style={{ width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:32 }} />
                               }
-                              <div style={{ position:"absolute", top:6, right:6, background:"#ff6b35", borderRadius:6, padding:"2px 7px", fontSize:9, fontWeight:800, fontFamily:"'Space Grotesk',sans-serif", color:"#fff", letterSpacing:.5 }}>EN COURS</div>
+                              <div style={{ position:"absolute", top:6, right:6, background:"#ff6b35", borderRadius:6, padding:"2px 7px", fontSize:9, fontWeight:800, fontFamily:"var(--f-ui)", color:"#fff", letterSpacing:.5 }}>EN COURS</div>
                             </div>
-                            <div style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"'Space Grotesk',sans-serif", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
+                            <div style={{ marginTop:7, fontSize:11, fontWeight:700, color:"rgba(255,255,255,.7)", fontFamily:"var(--f-ui)", lineHeight:1.2, textAlign:"center", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
                           </div>
                         );
                       })}
@@ -4812,7 +4533,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 {wishlistGames.length>0 && (
                   <div ref={profWishRef} style={{ marginBottom:40 }}>
                     <div className="sect-h" style={{ marginBottom:18 }}>
-                      <h3 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
+                      <h3 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
                         {t("wishlistSection")} <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {wishlistGames.length}</span>
                       </h3>
                     </div>
@@ -4824,17 +4545,16 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
 
                 {/* Collection */}
                 <div ref={profCollectionRef} className="sect-h" style={{ marginBottom:18 }}>
-                  <h3 style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
+                  <h3 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:"rgba(255,255,255,.7)", letterSpacing:-.3 }}>
                     {t("collection")} <span className="prof-muted" style={{ color:"rgba(255,255,255,.2)", fontWeight:600 }}>· {Object.keys(userRatings).length}</span>
                   </h3>
                 </div>
 
                 {Object.keys(userRatings).length===0 ? (
                   <div className="prof-empty" style={{ textAlign:"center", padding:"60px 0", color:"rgba(255,255,255,.15)", borderRadius:18, background:"rgba(255,255,255,.015)", border:"1px dashed rgba(255,255,255,.06)" }}>
-                    <div style={{ fontSize:48, marginBottom:14 }}>🎮</div>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontSize:15, fontWeight:700, marginBottom:6 }}>{t("noRated")}</div>
+                    <div style={{ fontFamily:"var(--f-display)", fontSize:15, fontWeight:700, marginBottom:6 }}>{t("noRated")}</div>
                     <div style={{ fontSize:13, color:"rgba(255,255,255,.1)", marginBottom:20 }}>{t("startExplore")}</div>
-                    <button onClick={()=>setTab("explore")} style={{ background:"rgba(255,107,53,.08)", border:"1px solid rgba(255,107,53,.25)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:13, padding:"9px 22px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>{t("exploreArrow")}</button>
+                    <button onClick={()=>setTab("explore")} style={{ background:"rgba(255,107,53,.08)", border:"1px solid rgba(255,107,53,.25)", borderRadius:10, color:"#ff6b35", cursor:"pointer", fontSize:13, padding:"9px 22px", fontFamily:"var(--f-ui)", fontWeight:700 }}>{t("exploreArrow")}</button>
                   </div>
                 ) : (
                   <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
@@ -4848,17 +4568,17 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                             {g.cover ? <img src={g.cover} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} onError={e=>e.target.style.opacity=0}/> : <div style={{ width:"100%", height:"100%", background:"#1a1208", display:"flex", alignItems:"center", justifyContent:"center" }}>🎮</div>}
                           </div>
                           <div style={{ flex:1, minWidth:0 }}>
-                            <div className="prof-row-title" style={{ color:"rgba(255,255,255,.85)", fontWeight:700, fontSize:14, fontFamily:"'Syne',sans-serif", marginBottom:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
+                            <div className="prof-row-title" style={{ color:"rgba(255,255,255,.85)", fontWeight:700, fontSize:14, fontFamily:"var(--f-display)", marginBottom:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{g.title}</div>
                             <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                              <span className="prof-row-meta" style={{ color:"rgba(255,255,255,.22)", fontSize:11, fontFamily:"'DM Sans',sans-serif" }}>{g.platform?.split("(")[0].trim()} · {g.year}</span>
-                              {st && <span style={{ color:STATUS_CONFIG[st]?.color, fontSize:11, background:`${STATUS_CONFIG[st]?.color}15`, border:`1px solid ${STATUS_CONFIG[st]?.color}30`, borderRadius:5, padding:"1px 8px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>{STATUS_CONFIG[st]?.icon} {t(`s_${st}`)}</span>}
+                              <span className="prof-row-meta" style={{ color:"rgba(255,255,255,.22)", fontSize:11, fontFamily:"var(--f-body)" }}>{g.platform?.split("(")[0].trim()} · {g.year}</span>
+                              {st && <span style={{ color:STATUS_CONFIG[st]?.color, fontSize:11, background:`${STATUS_CONFIG[st]?.color}15`, border:`1px solid ${STATUS_CONFIG[st]?.color}30`, borderRadius:5, padding:"1px 8px", fontFamily:"var(--f-ui)", fontWeight:600 }}>{STATUS_CONFIG[st]?.icon} {t(`s_${st}`)}</span>}
                             </div>
-                            {rv.comment && <div className="prof-row-meta" style={{ color:"rgba(255,255,255,.22)", fontSize:12, marginTop:5, fontStyle:"italic", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>"{rv.comment.length>65?rv.comment.slice(0,65)+"…":rv.comment}"</div>}
+                            {rv.comment && <div className="prof-row-meta" style={{ color:"rgba(255,255,255,.22)", fontSize:12, marginTop:5, fontStyle:"italic", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>“{rv.comment.length>65?rv.comment.slice(0,65)+"…":rv.comment}”</div>}
                           </div>
                           {/* Rating pill */}
                           <div style={{ flexShrink:0, background:`${col}18`, border:`1px solid ${col}44`, borderRadius:10, padding:"6px 12px", textAlign:"center" }}>
-                            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:col, lineHeight:1 }}>{rv.rating}</div>
-                            <div style={{ fontSize:9, color:"rgba(255,255,255,.2)", fontFamily:"'Space Grotesk',sans-serif", marginTop:2 }}>/10</div>
+                            <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:18, color:col, lineHeight:1 }}>{rv.rating}</div>
+                            <div style={{ fontSize:9, color:"rgba(255,255,255,.2)", fontFamily:"var(--f-ui)", marginTop:2 }}>/10</div>
                           </div>
                         </div>
                       );
@@ -4874,6 +4594,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
       {/* Game page */}
       {selected && (
         <GamePage
+          key={selected.id}
           game={selected}
           onClose={()=>{ setSelected(null); setScrollToReview(false); }}
           onNavigate={g=>{ setScrollToReview(false); setSelected(formatGame(g)); }}
@@ -4896,14 +4617,14 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
         <footer className="site-footer main-container">
           <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:16 }}>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <span style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:15, color:"rgba(255,255,255,.55)", letterSpacing:"-.3px" }}>JoystickLog</span>
+              <span style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:15, color:"rgba(255,255,255,.55)", letterSpacing:"-.3px" }}>JoystickLog</span>
               <span style={{ color:"rgba(255,255,255,.12)", fontSize:12 }}>·</span>
-              <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"'Space Grotesk',sans-serif" }}>© {new Date().getFullYear()}</span>
+              <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"var(--f-ui)" }}>© {new Date().getFullYear()}</span>
             </div>
             <div style={{ display:"flex", gap:20, flexWrap:"wrap" }}>
-              <button className="site-footer" onClick={()=>setLegalModal("tos")}>Terms of Service</button>
-              <button className="site-footer" onClick={()=>setLegalModal("privacy")}>Privacy Policy</button>
-              <button className="site-footer" onClick={()=>setLegalModal("legal")}>Legal Notices</button>
+              <button className="site-footer" onClick={()=>setLegalModal("tos")}>Conditions d’utilisation</button>
+              <button className="site-footer" onClick={()=>setLegalModal("privacy")}>Confidentialité</button>
+              <button className="site-footer" onClick={()=>setLegalModal("legal")}>Mentions légales</button>
               <a className="site-footer" href="mailto:contact@joystick-log.com">contact@joystick-log.com</a>
             </div>
           </div>
@@ -4933,7 +4654,7 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
       {/* ── PLAYING PROMPT ── */}
       {showPlayingPrompt && user && (
         <div style={{ position:"fixed", bottom:86, left:"50%", transform:"translateX(-50%)", zIndex:500, animation:"fadeUp .4s cubic-bezier(.34,1.2,.64,1)" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10, background:"rgba(14,11,22,.92)", border:"1px solid rgba(255,107,53,.2)", borderRadius:100, padding:"10px 10px 10px 14px", backdropFilter:"blur(24px)", boxShadow:"0 8px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset", whiteSpace:"nowrap" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10, background:"rgba(14,11,22,.92)", border:"1px solid rgba(255,107,53,.2)", borderRadius:100, padding:"10px 10px 10px 14px", boxShadow:"0 8px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset", whiteSpace:"nowrap" }}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink:0 }}>
               {/* Base */}
               <rect x="2" y="12" width="14" height="4" rx="2" fill="rgba(255,107,53,.45)"/>
@@ -4945,9 +4666,9 @@ export default function HomeClient({ initialTopGames = [], initialNews = [], ini
                 <circle cx="8.2" cy="3.8" r=".9" fill="rgba(255,255,255,.35)"/>
               </g>
             </svg>
-            <span style={{ fontSize:12, color:"rgba(255,255,255,.55)", fontFamily:"'Space Grotesk',sans-serif", fontWeight:600 }}>Tu joues à quoi en ce moment ?</span>
+            <span style={{ fontSize:12, color:"rgba(255,255,255,.55)", fontFamily:"var(--f-ui)", fontWeight:600 }}>Tu joues à quoi en ce moment ?</span>
             <button onClick={()=>{ setTab("explore"); setShowPlayingPrompt(false); }}
-              style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.25)", borderRadius:100, color:"#ff6b35", cursor:"pointer", fontSize:11, padding:"5px 14px", fontFamily:"'Space Grotesk',sans-serif", fontWeight:700 }}>
+              style={{ background:"rgba(255,107,53,.12)", border:"1px solid rgba(255,107,53,.25)", borderRadius:100, color:"#ff6b35", cursor:"pointer", fontSize:11, padding:"5px 14px", fontFamily:"var(--f-ui)", fontWeight:700 }}>
               Ajouter →
             </button>
             <button onClick={()=>setShowPlayingPrompt(false)}
