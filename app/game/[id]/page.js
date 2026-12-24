@@ -280,7 +280,7 @@ export default async function GamePage({ params }) {
               </div>
             )}
 
-            <Link href={`/?game=${igdbId}`} className="gp-cta">
+            <Link href={`/?game=${igdbId}&rate=1`} className="gp-cta">
               Noter ce jeu
             </Link>
           </div>
@@ -315,7 +315,7 @@ export default async function GamePage({ params }) {
         ) : (
           <div className="gp-empty">
             <p>Sois le premier à donner ton avis</p>
-            <Link href={`/?game=${igdbId}`} className="gp-cta">Donner mon avis</Link>
+            <Link href={`/?game=${igdbId}&rate=1`} className="gp-cta">Donner mon avis</Link>
           </div>
         )}
 

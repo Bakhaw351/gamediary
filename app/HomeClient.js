@@ -434,6 +434,18 @@ const detectLang = () => {
   return TRANSLATIONS[code] ? code : "en";
 };
 
+const PENDING_RATE_KEY = "jl_pending_rate";
+const savePendingRate = id => { try { localStorage.setItem(PENDING_RATE_KEY, JSON.stringify({ id: String(id), at: Date.now() })); } catch {} };
+const clearPendingRate = () => { try { localStorage.removeItem(PENDING_RATE_KEY); } catch {} };
+const readPendingRate = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING_RATE_KEY) || "null");
+    if (v && /^\d+$/.test(v.id) && Date.now() - v.at < 864e5) return v.id;
+    clearPendingRate();
+  } catch {}
+  return null;
+};
+
 const formatRating = r => r ? Math.min(10, Math.round(r / 10)) : null;
 const formatCover  = url => {
   if (!url) return null;
@@ -634,7 +646,7 @@ const CSS = `
   .lb-prev{left:18px;top:50%;transform:translateY(-50%);}
   .lb-next{right:18px;top:50%;transform:translateY(-50%);}
   .lb-count{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.6);}
-  @media(max-width:768px){.lb-prev,.lb-next{display:none;}.gp-shots{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:768px){.lb-prev,.lb-next{display:none;}.gp-shots{grid-template-columns:repeat(2,minmax(0,1fr));}}
   .cinematic-overlay-2{position:absolute;inset:0;background:linear-gradient(to right,rgba(12,11,16,.9) 0%,rgba(12,11,16,.1) 60%,transparent 100%);}
   .yt-bg-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
   .yt-bg-wrap iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:none;opacity:.6;}
@@ -646,13 +658,14 @@ const CSS = `
   /* ── Profile ── */
   .profile-banner{position:relative;border-radius:12px;overflow:hidden;background:var(--c-el);border:1px solid var(--c-border-s);padding:28px 26px;}
   .glass-panel{background:var(--c-el);border:1px solid var(--c-border);border-radius:12px;}
-  .gp-grid{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:start;}
+  .gp-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start;}
+  .gp-grid>*{min-width:0;}
 
   /* ── Activity feed ── */
   .activity-item{display:flex;gap:14px;padding:14px;border-radius:10px;border:1px solid var(--c-border-s);background:var(--c-el);transition:background .15s,border-color .15s;cursor:pointer;}
   .activity-item:hover{background:rgba(255,255,255,.045);border-color:var(--c-border);}
 
-  @media(max-width:900px){.gp-grid{grid-template-columns:1fr!important;}}
+  @media(max-width:900px){.gp-grid{grid-template-columns:minmax(0,1fr)!important;}}
 
   /* ── Footer ── */
   .site-footer{border-top:1px solid var(--c-border-s);padding:40px 0 36px;margin-top:80px;}
@@ -1168,7 +1181,7 @@ const FeaturedCard = ({ game, onClick }) => {
 };
 
 /* ── AUTH MODAL ───────────────────────────────────────────── */
-const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
+const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" }) => {
   const [mode, setMode]         = useState(initialMode === "signup" ? "signup" : "login");
   const [email, setEmail]       = useState("");
   const [pw, setPw]             = useState("");
@@ -1238,6 +1251,7 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
         });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, username: uname });
+        onSignedUp?.();
         setOk(t("accountCreated"));
       }
     } catch (e) {
@@ -1638,11 +1652,29 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   const heroArt = g.arts?.[0] || g.art || g.shots?.[0] || null;
   const reviewRef = useRef(null);
 
+  // Scroll to the rating card. Runs again once the full game data has loaded (the layout
+  // above the card can grow), unless the visitor has started scrolling on their own.
+  const userScrolledRef = useRef(false);
   useEffect(() => {
-    if (scrollToReview && reviewRef.current) {
-      setTimeout(() => reviewRef.current?.scrollIntoView({ behavior:"smooth", block:"center" }), 400);
-    }
+    if (!scrollToReview) return;
+    userScrolledRef.current = false;
+    const stop = () => { userScrolledRef.current = true; };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    window.addEventListener("keydown", stop);
+    return () => {
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("keydown", stop);
+    };
   }, [scrollToReview]);
+  useEffect(() => {
+    if (!scrollToReview) return;
+    const id = setTimeout(() => {
+      if (!userScrolledRef.current) reviewRef.current?.scrollIntoView({ behavior:"smooth", block:"center" });
+    }, 450);
+    return () => clearTimeout(id);
+  }, [scrollToReview, fullGame]);
 
   useEffect(() => {
     const isRawg = String(game.id).startsWith("rawg_");
@@ -2121,7 +2153,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
       {/* Content below hero */}
       <div style={{ maxWidth:1100, margin:"0 auto", padding:"52px 32px 100px" }}>
-        <div className="gp-grid" style={{ display:"grid", gridTemplateColumns:"260px 1fr", gap:32, alignItems:"start" }}>
+        <div className="gp-grid" style={{ display:"grid", gridTemplateColumns:"260px minmax(0,1fr)", gap:32, alignItems:"start" }}>
 
           {/* ── LEFT SIDEBAR ── */}
           <div>
@@ -2198,7 +2230,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
           <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
 
             {/* ── RATING CARD ── */}
-            <div ref={reviewRef} style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden" }}>
+            <div ref={reviewRef} className={scrollToReview ? "rate-focus" : undefined} style={{ background:"var(--c-el)", border:"1px solid var(--c-border-s)", borderRadius:12, overflow:"hidden", scrollMarginTop:80 }}>
               <div style={{ padding:"24px 26px 26px" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
                   <div style={{ fontSize:13, color:"var(--c-text-3)", fontFamily:"var(--f-ui)", fontWeight:500, letterSpacing:0 }}>
@@ -2327,7 +2359,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
             )}
 
             {/* ── INFO GRID ── */}
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(2,minmax(0,1fr))", gap:10 }}>
               {[
                 { label:t("platform"), value: (() => { const p = (fullGame.allPlatforms?.length > 0 ? fullGame.allPlatforms : [fullGame.platform]).filter(Boolean); const shown = p.slice(0,5).map(x=>x?.split("(")[0]?.trim()).filter(Boolean).join(", "); return p.length > 5 ? shown + ` +${p.length-5}` : shown; })() },
                 { label:t("releaseYear"), value:fullGame.year },
@@ -3513,6 +3545,9 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [user, setUser]         = useState(null);
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("login");
+  const [authChecked, setAuthChecked] = useState(false);
+  const [rateIntent, setRateIntent] = useState(null); // game id to bring the visitor back to, to rate it
+  const signedUpRef = useRef(false);
   const [showPlayingPrompt, setShowPlayingPrompt] = useState(false);
   const [ratingsLoaded, setRatingsLoaded] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -3614,7 +3649,16 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     if (tabParam && ['home','explore','discover','profile'].includes(tabParam)) setTab(tabParam);
-    const gameId = params.get('game');
+    let gameId = params.get('game');
+    // "Noter ce jeu" on a game page links to /?game=ID&rate=1.
+    let intent = params.get('rate') === '1' && /^\d+$/.test(gameId || '') ? gameId : null;
+    if (params.has('rate')) { params.delete('rate'); window.history.replaceState({}, '', `?${params.toString()}`); }
+    // Back from Google / Discord / the confirmation e-mail: pick up where they left off.
+    if (!intent) {
+      const pending = readPendingRate();
+      if (pending && (!gameId || gameId === pending)) { intent = pending; gameId = pending; }
+    }
+    if (intent) setRateIntent(intent);
     if (gameId) {
       fetch(`/api/games?id=${gameId}`).then(r=>r.json()).then(data => {
         if (data?.id) setSelected(formatGame(data));
@@ -3659,7 +3703,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
   /* Auth */
   useEffect(() => {
-    supabase.auth.getSession().then(({ data, error }) => { if (!error && data.session?.user) setUser(data.session.user); }).catch(() => {});
+    supabase.auth.getSession().then(({ data, error }) => { if (!error && data.session?.user) setUser(data.session.user); }).catch(() => {}).finally(() => setAuthChecked(true));
     const { data:{ subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       const next = s?.user || null;
       // TOKEN_REFRESHED hands us a new object for the same user: keep the old one so the
@@ -3669,6 +3713,24 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  /* Rate intent: signed in, go straight to the rating card; signed out, ask them to sign up first. */
+  useEffect(() => {
+    if (!rateIntent || !authChecked) return;
+    if (user) {
+      clearPendingRate();
+      setShowAuth(false);
+      setAuthMode("login");
+      setScrollToReview(true);
+      setRateIntent(null);
+    } else if (!showAuth) {
+      savePendingRate(rateIntent);
+      setAuthMode("signup");
+      setShowAuth(true);
+    }
+    // showAuth is read, not watched: closing the window must not reopen it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rateIntent, authChecked, user]);
 
   /* Load username from profiles */
   useEffect(() => {
@@ -5160,7 +5222,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
         </div>
       )}
 
-      {showAuth && <AuthModal initialMode={authMode} onClose={()=>{ setShowAuth(false); setAuthMode("login"); }} onSuccess={u=>{ setUser(u); setShowAuth(false); setAuthMode("login"); }} t={t}/>}
+      {showAuth && <AuthModal initialMode={authMode} onSignedUp={()=>{ signedUpRef.current = true; }} onClose={()=>{ setShowAuth(false); setAuthMode("login"); if (rateIntent) { setRateIntent(null); if (!signedUpRef.current) clearPendingRate(); } }} onSuccess={u=>{ setUser(u); setShowAuth(false); setAuthMode("login"); if (rateIntent) { clearPendingRate(); setScrollToReview(true); setRateIntent(null); } }} t={t}/>}
       {showResetPw && <ResetPasswordModal onClose={()=>setShowResetPw(false)} t={t}/>}
       {legalModal && <LegalModal type={legalModal} onClose={()=>setLegalModal(null)}/>}
       {showSettings && user && <SettingsModal user={user} profileUsername={profileUsername} setProfileUsername={setProfileUsername} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} onClose={()=>setShowSettings(false)} onDeleteAccount={()=>{ setUser(null); setUserRatings({}); setUserStatus({}); setWishlistGames([]); }} userRatings={userRatings} userStatus={userStatus} t={t}/>}

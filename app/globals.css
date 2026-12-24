@@ -97,3 +97,8 @@ a {
 .onb-done p{color:rgba(255,255,255,.65);font-size:15px;line-height:1.6;margin-bottom:28px;}
 .onb-big{font-family:var(--f-display);font-weight:900;font-stretch:75%;font-size:140px;line-height:.8;color:transparent;-webkit-text-stroke:2px var(--accent);}
 @media(hover:none){.onb-hint{display:none}}
+
+/* Rating card flagged when the visitor arrives to rate a game (/?game=ID&rate=1). */
+.rate-focus{animation:rateFocus 1.4s ease .55s 2}
+@keyframes rateFocus{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,0)}40%{box-shadow:0 0 0 3px rgba(255,107,53,.75)}}
+@media (prefers-reduced-motion: reduce){.rate-focus{animation:none;box-shadow:0 0 0 2px rgba(255,107,53,.6)}}
