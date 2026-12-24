@@ -4,8 +4,10 @@ import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { getIgdbToken } from "../../api/games/igdb-token.js";
 import { fetchTop200Games, gameToSlug } from "../../../lib/igdb-top-games.js";
+import { rc } from "../../../lib/game-utils.js";
 
-export const revalidate = 86400;
+// Hourly, so new member reviews show up quickly. IGDB data keeps its own 24 h fetch cache.
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 const BASE = "https://joystick-log.com";
@@ -54,20 +56,54 @@ const fetchGame = cache(async (igdbId) => {
   return TRANSIENT;
 });
 
+/* Member ratings and written reviews. Shows only what the app already shows publicly
+   (reviews with a comment), and leaves out members whose profile is private. */
 async function fetchRatings(gameId) {
-  if (!gameId) return { count: 0, avg: null };
+  const empty = { count: 0, avg: null, reviews: [] };
+  if (!gameId) return empty;
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("ratings")
-    .select("rating")
+    .select("user_id,user_display,rating,comment,created_at,updated_at")
     .eq("game_id", String(gameId))
-    .not("rating", "is", null);
-  if (!data || data.length === 0) return { count: 0, avg: null };
+    .not("rating", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error || !data || data.length === 0) return empty;
+
   const avg = data.reduce((s, r) => s + r.rating, 0) / data.length;
-  return { count: data.length, avg: Math.round(avg * 10) / 10 };
+  let written = data.filter(r => r.comment && r.comment.trim() && r.user_id);
+
+  if (written.length) {
+    const ids = [...new Set(written.map(r => r.user_id))];
+    const { data: priv, error: privErr } = await supabase
+      .from("profiles").select("id").in("id", ids).eq("is_public", false);
+    // If we can't tell who is private, show no names rather than risk exposing one.
+    if (privErr) written = [];
+    else {
+      const hidden = new Set((priv || []).map(p => p.id));
+      written = written.filter(r => !hidden.has(r.user_id));
+    }
+  }
+
+  const reviews = written.slice(0, 10).map(r => ({
+    key: r.user_id,
+    name: (r.user_display || "").trim() || "Joueur",
+    rating: r.rating,
+    comment: r.comment.trim(),
+    date: r.updated_at || r.created_at,
+  }));
+  return { count: data.length, avg: Math.round(avg * 10) / 10, reviews, writtenCount: written.length };
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
 }
 
 /* ── generateStaticParams ─────────────────────────────────────── */
@@ -119,7 +155,7 @@ export async function generateMetadata({ params }) {
 export default async function GamePage({ params }) {
   const { id } = await params;
   const igdbId = parseId(id);
-  const [game, { count, avg }] = await Promise.all([
+  const [game, { count, avg, reviews, writtenCount }] = await Promise.all([
     fetchGame(igdbId),
     fetchRatings(igdbId),
   ]);
@@ -198,6 +234,17 @@ export default async function GamePage({ params }) {
         .gp-chips{display:flex;gap:8px;flex-wrap:wrap}
         .gp-chip{border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:5px 12px;font-size:13px;color:rgba(255,255,255,.7);font-weight:500}
         .gp-sep{height:1px;background:rgba(255,255,255,.07);margin:0 0 36px}
+        .gp-reviews{display:flex;flex-direction:column;gap:12px;margin-bottom:40px;max-width:720px}
+        .gp-review{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);border-radius:10px;padding:16px 18px}
+        .gp-rh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+        .gp-rname{font-weight:700;color:#8ea6ff;font-size:15px;overflow-wrap:anywhere}
+        .gp-rnote{font-family:var(--f-mono);font-weight:700;font-size:15px}
+        .gp-rdate{font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.5);margin-left:auto}
+        .gp-rtext{font-size:15px;color:rgba(255,255,255,.75);line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+        .gp-more{color:rgba(255,255,255,.7);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+        .gp-more:hover{color:#fff}
+        .gp-empty{border:1px dashed rgba(255,255,255,.14);border-radius:10px;padding:26px 22px;margin-bottom:40px;max-width:720px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+        .gp-empty p{font-size:16px;color:#fff;font-weight:600;margin:0}
         @media(max-width:600px){.gp-hero{flex-direction:column;gap:24px}.gp-cover{width:150px}}
       `}</style>
       <main className="gp-wrap">
@@ -245,6 +292,31 @@ export default async function GamePage({ params }) {
             <h2 className="gp-h2">À propos</h2>
             <p className="gp-summary">{game.summary}</p>
           </>
+        )}
+
+        <div className="gp-sep" />
+        <h2 className="gp-h2">Avis des membres</h2>
+        {reviews.length > 0 ? (
+          <div className="gp-reviews">
+            {reviews.map(r => (
+              <article key={r.key} className="gp-review">
+                <div className="gp-rh">
+                  <span className="gp-rname">{r.name}</span>
+                  <span className="gp-rnote" style={{ color: rc(r.rating) }}>{r.rating}<span style={{ fontSize: 12, color: "rgba(255,255,255,.4)" }}>/10</span></span>
+                  {r.date && <time className="gp-rdate" dateTime={r.date}>{formatDate(r.date)}</time>}
+                </div>
+                <p className="gp-rtext">{r.comment}</p>
+              </article>
+            ))}
+            {writtenCount > reviews.length && (
+              <Link href={`/?game=${igdbId}`} className="gp-more">Voir tous les avis ({writtenCount})</Link>
+            )}
+          </div>
+        ) : (
+          <div className="gp-empty">
+            <p>Sois le premier à donner ton avis</p>
+            <Link href={`/?game=${igdbId}`} className="gp-cta">Donner mon avis</Link>
+          </div>
         )}
 
         {platforms.length > 0 && (

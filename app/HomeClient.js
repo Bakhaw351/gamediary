@@ -93,7 +93,7 @@ const TRANSLATIONS = {
     gamesRated:"Jeux notés", inMyList:"Dans ma liste", wantToPlay:"Envie de jouer", avgRating:"Note moyenne",
     wishlistSection:"Envie de jouer", collection:"Collection",
     noRated:"Aucun jeu noté", startExplore:"Commence à explorer et noter des jeux", exploreArrow:"Explorer les jeux →",
-    welcomeBack:"Bon retour", joinJoystickLog:"Rejoindre JoystickLog",
+    welcomeBack:"Bon retour", joinJoystickLog:"Rejoindre JoystickLog", welcomeNew:"Bienvenue sur JoystickLog", welcomeNewDesc:"Crée ton journal de jeux, c'est gratuit.",
     accessCollection:"Accède à ta collection", freeForever:"Gratuit, pour toujours",
     loginTab:"Connexion", signupTab:"Inscription",
     usernamePlaceholder:"Nom d'utilisateur", passwordPlaceholder:"Mot de passe (6 min)",
@@ -169,7 +169,7 @@ const TRANSLATIONS = {
     gamesRated:"Games rated", inMyList:"In my list", wantToPlay:"Want to play", avgRating:"Avg rating",
     wishlistSection:"Want to play", collection:"Collection",
     noRated:"No games rated yet", startExplore:"Start exploring and rating games", exploreArrow:"Explore games →",
-    welcomeBack:"Welcome back", joinJoystickLog:"Join JoystickLog",
+    welcomeBack:"Welcome back", joinJoystickLog:"Join JoystickLog", welcomeNew:"Welcome to JoystickLog", welcomeNewDesc:"Start your gaming log, it's free.",
     accessCollection:"Access your collection", freeForever:"Free, forever",
     loginTab:"Login", signupTab:"Sign up",
     usernamePlaceholder:"Username", passwordPlaceholder:"Password (6 min)",
@@ -244,7 +244,7 @@ const TRANSLATIONS = {
     gamesRated:"Bewertete Spiele", inMyList:"In meiner Liste", wantToPlay:"Möchte spielen", avgRating:"Durchschnitt",
     wishlistSection:"Möchte spielen", collection:"Sammlung",
     noRated:"Noch keine Spiele bewertet", startExplore:"Entdecke und bewerte Spiele", exploreArrow:"Spiele entdecken →",
-    welcomeBack:"Willkommen zurück", joinJoystickLog:"JoystickLog beitreten",
+    welcomeBack:"Willkommen zurück", joinJoystickLog:"JoystickLog beitreten", welcomeNew:"Willkommen bei JoystickLog", welcomeNewDesc:"Leg dein Spiele-Tagebuch an, kostenlos.",
     accessCollection:"Zugriff auf deine Sammlung", freeForever:"Kostenlos, für immer",
     loginTab:"Anmelden", signupTab:"Registrieren",
     usernamePlaceholder:"Benutzername", passwordPlaceholder:"Passwort (min. 6)",
@@ -313,7 +313,7 @@ const TRANSLATIONS = {
     gamesRated:"Juegos valorados", inMyList:"En mi lista", wantToPlay:"Quiero jugar", avgRating:"Nota media",
     wishlistSection:"Quiero jugar", collection:"Colección",
     noRated:"Sin juegos valorados", startExplore:"Empieza a explorar y valorar juegos", exploreArrow:"Explorar juegos →",
-    welcomeBack:"Bienvenido de vuelta", joinJoystickLog:"Unirse a JoystickLog",
+    welcomeBack:"Bienvenido de vuelta", joinJoystickLog:"Unirse a JoystickLog", welcomeNew:"Bienvenido a JoystickLog", welcomeNewDesc:"Crea tu diario de juegos, es gratis.",
     accessCollection:"Accede a tu colección", freeForever:"Gratis, para siempre",
     loginTab:"Iniciar sesión", signupTab:"Registrarse",
     usernamePlaceholder:"Nombre de usuario", passwordPlaceholder:"Contraseña (mín. 6)",
@@ -382,7 +382,7 @@ const TRANSLATIONS = {
     gamesRated:"Jogos avaliados", inMyList:"Na minha lista", wantToPlay:"Quero jogar", avgRating:"Nota média",
     wishlistSection:"Quero jogar", collection:"Coleção",
     noRated:"Nenhum jogo avaliado", startExplore:"Comece a explorar e avaliar jogos", exploreArrow:"Explorar jogos →",
-    welcomeBack:"Bem-vindo de volta", joinJoystickLog:"Entrar no JoystickLog",
+    welcomeBack:"Bem-vindo de volta", joinJoystickLog:"Entrar no JoystickLog", welcomeNew:"Bem-vindo ao JoystickLog", welcomeNewDesc:"Crie seu diário de jogos, é grátis.",
     accessCollection:"Acesse sua coleção", freeForever:"Grátis, para sempre",
     loginTab:"Entrar", signupTab:"Cadastrar",
     usernamePlaceholder:"Nome de usuário", passwordPlaceholder:"Senha (mín. 6)",
@@ -1168,8 +1168,8 @@ const FeaturedCard = ({ game, onClick }) => {
 };
 
 /* ── AUTH MODAL ───────────────────────────────────────────── */
-const AuthModal = ({ onClose, onSuccess, t }) => {
-  const [mode, setMode]         = useState("login");
+const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
+  const [mode, setMode]         = useState(initialMode === "signup" ? "signup" : "login");
   const [email, setEmail]       = useState("");
   const [pw, setPw]             = useState("");
   const [username, setUsername] = useState("");
@@ -1267,10 +1267,10 @@ const AuthModal = ({ onClose, onSuccess, t }) => {
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:22 }}>
             <div>
               <h2 style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:21, color:"var(--c-text)", marginBottom:3 }}>
-                {forgotMode ? t("forgotTitle") : mode === "login" ? t("welcomeBack") : t("joinJoystickLog")}
+                {forgotMode ? t("forgotTitle") : mode === "login" ? t("welcomeBack") : t("welcomeNew")}
               </h2>
               <p style={{ color:"var(--c-text-3)", fontSize:13 }}>
-                {forgotMode ? t("forgotDesc") : mode === "login" ? t("accessCollection") : t("freeForever")}
+                {forgotMode ? t("forgotDesc") : mode === "login" ? t("accessCollection") : t("welcomeNewDesc")}
               </p>
             </div>
             <button onClick={onClose} style={{ background:"var(--c-el)", border:"none", borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", color:"var(--c-text-3)", cursor:"pointer" }}>✕</button>
@@ -3512,6 +3512,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [selected, setSelected] = useState(null);
   const [user, setUser]         = useState(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
   const [showPlayingPrompt, setShowPlayingPrompt] = useState(false);
   const [ratingsLoaded, setRatingsLoaded] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -4312,7 +4313,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
       {/* ══ HOME HERO ══ */}
       {tab==="home" && (
         <HeroSpotlight games={yearGames.length ? yearGames : topGames} t={t} user={user} bg={th.bg}
-          onOpen={setSelected} onStart={()=>setShowAuth(true)} onExplore={()=>setTab("explore")}
+          onOpen={setSelected} onStart={()=>{ setAuthMode("signup"); setShowAuth(true); }} onExplore={()=>setTab("explore")}
           stats={[
             communityStats?.ratings > 0 && { n: communityStats.ratings.toLocaleString(lang), l: t("communityRatings") },
             communityStats?.tracked > 0 && { n: communityStats.tracked.toLocaleString(lang), l: t("communityTracked") },
@@ -5159,7 +5160,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
         </div>
       )}
 
-      {showAuth && <AuthModal onClose={()=>setShowAuth(false)} onSuccess={u=>{ setUser(u); setShowAuth(false); }} t={t}/>}
+      {showAuth && <AuthModal initialMode={authMode} onClose={()=>{ setShowAuth(false); setAuthMode("login"); }} onSuccess={u=>{ setUser(u); setShowAuth(false); setAuthMode("login"); }} t={t}/>}
       {showResetPw && <ResetPasswordModal onClose={()=>setShowResetPw(false)} t={t}/>}
       {legalModal && <LegalModal type={legalModal} onClose={()=>setLegalModal(null)}/>}
       {showSettings && user && <SettingsModal user={user} profileUsername={profileUsername} setProfileUsername={setProfileUsername} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} onClose={()=>setShowSettings(false)} onDeleteAccount={()=>{ setUser(null); setUserRatings({}); setUserStatus({}); setWishlistGames([]); }} userRatings={userRatings} userStatus={userStatus} t={t}/>}
