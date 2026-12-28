@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/release-alerts", "schedule": "0 8 * * *" }
+    {
+      "path": "/api/cron/release-alerts",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/monthly-newsletter",
+      "schedule": "30 8 * * *"
+    }
   ]
 }
