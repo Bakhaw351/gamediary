@@ -78,21 +78,16 @@ function ResendForm() {
     if (needsCaptcha && !captcha) { setErr("Coche la case anti-robot pour continuer."); return; }
     setBusy(true); setErr("");
     try {
-      if (needsCaptcha) {
-        const r = await fetch("/api/verify-captcha", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: captcha }),
-        });
-        const { success } = await r.json().catch(() => ({}));
-        if (!success) { setErr("La vérification anti-robot a échoué, réessaie."); resetCaptcha(); setBusy(false); return; }
-      }
+      // The token is checked by Supabase itself (single use), not by a call of our own first.
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: addr,
-        options: { emailRedirectTo: "https://joystick-log.com" },
+        options: { emailRedirectTo: "https://joystick-log.com", captchaToken: captcha || undefined },
       });
       if (error) {
-        if (error.status === 429 || /security purposes|rate limit/i.test(error.message || "")) {
+        if (/captcha/i.test(error.message || "")) {
+          setErr("La vérification anti-robot a échoué, réessaie.");
+        } else if (error.status === 429 || /security purposes|rate limit/i.test(error.message || "")) {
           setErr("Un mail vient déjà de partir. Attends une minute avant d’en demander un autre.");
         } else {
           setErr("Impossible d’envoyer le mail pour l’instant. Réessaie dans un moment.");

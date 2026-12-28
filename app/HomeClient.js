@@ -1244,7 +1244,7 @@ const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" })
   const turnstileIdRef = useRef(null);
 
   useEffect(() => {
-    if (mode !== "signup" || forgotMode || typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
     const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     if (!sitekey) return;
     const render = () => {
@@ -1275,28 +1275,36 @@ const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" })
     return () => { if (turnstileIdRef.current && window.turnstile) { window.turnstile.remove(turnstileIdRef.current); turnstileIdRef.current = null; } };
   }, [mode, forgotMode]);
 
+  // A Turnstile token is single-use: Supabase checks it, so get a fresh one after each try.
+  const needsCaptcha = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const resetCaptcha = () => {
+    setCaptchaToken("");
+    try { if (turnstileIdRef.current && window.turnstile) window.turnstile.reset(turnstileIdRef.current); } catch {}
+  };
+  const authError = e => {
+    const m = e?.message || "";
+    if (m === "Invalid login credentials") return t("badCreds");
+    if (/captcha/i.test(m)) return "La vérification anti-robot a échoué, réessaie.";
+    return m;
+  };
+
   const submit = async () => {
     if (!email || !pw) { setErr(t("fillFields")); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr(t("invalidEmail")); return; }
     if (pw.length < 6) { setErr(t("pwShort")); return; }
+    if (needsCaptcha && !captchaToken) { setErr("Coche la case anti-robot pour continuer."); return; }
     setLoading(true); setErr(""); setOk("");
+    const captcha = captchaToken || undefined;
     try {
       if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw, options: { captchaToken: captcha } });
         if (error) throw error;
         onSuccess(data.user); onClose();
       } else {
-        if (!captchaToken) { setErr("Veuillez compléter le CAPTCHA"); setLoading(false); return; }
-        const verifyRes = await fetch("/api/verify-captcha", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: captchaToken }),
-        });
-        const { success: captchaOk } = await verifyRes.json();
-        if (!captchaOk) { setErr("CAPTCHA invalide, réessayez"); if (turnstileIdRef.current && window.turnstile) window.turnstile.reset(turnstileIdRef.current); setCaptchaToken(""); setLoading(false); return; }
         const uname = username.trim() || email.split("@")[0];
         const { data, error } = await supabase.auth.signUp({
           email, password: pw,
-          options: { data: { username: uname, newsletter_opt_in: newsletter, newsletter_version: NEWSLETTER_VERSION }, emailRedirectTo: "https://joystick-log.com" },
+          options: { data: { username: uname, newsletter_opt_in: newsletter, newsletter_version: NEWSLETTER_VERSION }, emailRedirectTo: "https://joystick-log.com", captchaToken: captcha },
         });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, username: uname });
@@ -1304,21 +1312,25 @@ const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" })
         setOk(t("accountCreated"));
       }
     } catch (e) {
-      setErr(e.message === "Invalid login credentials" ? t("badCreds") : e.message);
+      setErr(authError(e));
     }
+    resetCaptcha();
     setLoading(false);
   };
 
   const sendResetLink = async () => {
     if (!email) { setErr(t("fillFields")); return; }
+    if (needsCaptcha && !captchaToken) { setErr("Coche la case anti-robot pour continuer."); return; }
     setLoading(true); setErr(""); setOk("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: "https://joystick-log.com",
+        captchaToken: captchaToken || undefined,
       });
       if (error) throw error;
       setOk(t("forgotSent"));
-    } catch (e) { setErr(e.message); }
+    } catch (e) { setErr(authError(e)); }
+    resetCaptcha();
     setLoading(false);
   };
 
@@ -1372,12 +1384,8 @@ const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" })
             )}
           </div>
 
-          {!forgotMode && mode === "signup" && (
-            <>
-              <NewsletterCheckbox checked={newsletter} onChange={setNewsletter} />
-              <div ref={turnstileRef} style={{ marginTop:10 }} />
-            </>
-          )}
+          {!forgotMode && mode === "signup" && <NewsletterCheckbox checked={newsletter} onChange={setNewsletter} />}
+          <div ref={turnstileRef} style={{ marginTop:10, minHeight: needsCaptcha ? 65 : 0 }} />
 
           {err && <div style={{ color:"#ff6b6b", fontSize:13, marginTop:10, padding:"9px 12px", background:"rgba(255,77,77,.07)", borderRadius:8, border:"1px solid rgba(255,77,77,.14)" }}>{err}</div>}
           {ok  && <div style={{ color:"#4ade80", fontSize:13, marginTop:10, padding:"9px 12px", background:"rgba(74,222,128,.07)", borderRadius:8, border:"1px solid rgba(74,222,128,.18)" }}>{ok}</div>}
