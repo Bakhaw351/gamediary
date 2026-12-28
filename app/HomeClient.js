@@ -659,6 +659,12 @@ const CSS = `
   .site-footer a,.site-footer button{color:var(--c-text-3);background:none;border:none;cursor:pointer;font-family:var(--f-ui);font-size:13px;font-weight:500;text-decoration:none;transition:color .15s;padding:0;}
   .site-footer a:hover,.site-footer button:hover{color:var(--c-text);}
   .legal-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease;}
+  .nl-banner{position:fixed;left:20px;bottom:20px;z-index:900;width:min(400px,calc(100vw - 40px));background:#16141c;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);animation:fadeUp .4s cubic-bezier(.2,.8,.2,1)}
+  .nl-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:rgba(255,255,255,.5);font-size:20px;line-height:1;cursor:pointer}
+  .nl-x:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .nl-no{background:none;border:1px solid rgba(255,255,255,.12);color:var(--c-text-2);border-radius:8px;padding:9px 16px;font-family:var(--f-ui);font-weight:600;font-size:13px;cursor:pointer}
+  .nl-no:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+  @media (max-width:640px){.nl-banner{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
   .legal-modal{background:var(--c-modal);border:1px solid var(--c-border);border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;padding:32px 34px;}
   @media(max-width:640px){.site-footer{margin-bottom:80px;}.legal-modal{padding:24px 20px;}}
 
@@ -1168,6 +1174,48 @@ const FeaturedCard = ({ game, onClick }) => {
 };
 
 /* ── AUTH MODAL ───────────────────────────────────────────── */
+/* ── MONTHLY E-MAIL CONSENT ─────────────────────────────────
+   Stored in newsletter_consent (private table, own row only). Dates are set by the
+   database, never by the browser. */
+const NEWSLETTER_VERSION = "v1";
+const NL_OAUTH_KEY = "jl_nl_oauth";
+// Google/Discord leave the site: keep the box's value until the person comes back.
+const rememberOAuthNewsletter = (mode, optIn) => {
+  try {
+    if (mode === "signup") localStorage.setItem(NL_OAUTH_KEY, JSON.stringify({ optIn: !!optIn, at: Date.now() }));
+    else localStorage.removeItem(NL_OAUTH_KEY);
+  } catch { /* private mode: the banner will ask later */ }
+};
+const takeOAuthNewsletter = () => {
+  try {
+    const raw = localStorage.getItem(NL_OAUTH_KEY);
+    localStorage.removeItem(NL_OAUTH_KEY);
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v.at === "number" && Date.now() - v.at < 30 * 60 * 1000 ? v : null;
+  } catch { return null; }
+};
+const frLongDate = iso => { try { return new Date(iso).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric", timeZone:"Europe/Paris" }); } catch { return ""; } };
+
+const NewsletterCheckbox = ({ checked, onChange }) => (
+  <label style={{ display:"flex", alignItems:"flex-start", gap:10, marginTop:12, cursor:"pointer", fontSize:13, lineHeight:1.45, color:"var(--c-text-2)", fontFamily:"var(--f-body)" }}>
+    <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)}
+      style={{ width:17, height:17, marginTop:1, flexShrink:0, accentColor:"#ff6b35", cursor:"pointer" }} />
+    <span>Je veux recevoir <b style={{ color:"var(--c-text)", fontWeight:600 }}>un mail par mois</b> avec mes jeux du mois et les sorties à venir. Désinscription en un clic.</span>
+  </label>
+);
+
+const NewsletterBanner = ({ onAnswer }) => (
+  <div role="dialog" aria-label="Mail mensuel" className="nl-banner">
+    <button onClick={() => onAnswer(false)} aria-label="Fermer" className="nl-x">×</button>
+    <div style={{ fontFamily:"var(--f-display)", fontWeight:800, fontSize:16, color:"#fff", marginBottom:6, paddingRight:22 }}>Un mail par mois, ça te dit ?</div>
+    <div style={{ fontSize:13, lineHeight:1.55, color:"var(--c-text-2)", marginBottom:14 }}>Le récap de tes jeux du mois et les sorties à venir, le premier samedi du mois. Désinscription en un clic, et tu peux changer d’avis dans ton profil.</div>
+    <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+      <button className="btn" onClick={() => onAnswer(true)} style={{ padding:"9px 16px", fontSize:13 }}>Oui, je veux</button>
+      <button onClick={() => onAnswer(false)} className="nl-no">Non merci</button>
+    </div>
+  </div>
+);
+
 const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
   const [mode, setMode]         = useState(initialMode === "signup" ? "signup" : "login");
   const [email, setEmail]       = useState("");
@@ -1178,6 +1226,7 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
   const [ok, setOk]             = useState("");
   const [forgotMode, setForgotMode] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
+  const [newsletter, setNewsletter] = useState(false);
   const turnstileRef = useRef(null);
   const turnstileIdRef = useRef(null);
 
@@ -1234,7 +1283,7 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
         const uname = username.trim() || email.split("@")[0];
         const { data, error } = await supabase.auth.signUp({
           email, password: pw,
-          options: { data: { username: uname }, emailRedirectTo: "https://joystick-log.com" },
+          options: { data: { username: uname, newsletter_opt_in: newsletter, newsletter_version: NEWSLETTER_VERSION }, emailRedirectTo: "https://joystick-log.com" },
         });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, username: uname });
@@ -1310,7 +1359,10 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
           </div>
 
           {!forgotMode && mode === "signup" && (
-            <div ref={turnstileRef} style={{ marginTop:10 }} />
+            <>
+              <NewsletterCheckbox checked={newsletter} onChange={setNewsletter} />
+              <div ref={turnstileRef} style={{ marginTop:10 }} />
+            </>
           )}
 
           {err && <div style={{ color:"#ff6b6b", fontSize:13, marginTop:10, padding:"9px 12px", background:"rgba(255,77,77,.07)", borderRadius:8, border:"1px solid rgba(255,77,77,.14)" }}>{err}</div>}
@@ -1345,7 +1397,7 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
               </div>
 
               <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:2 }}>
-                <button onClick={() => supabase.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } })}
+                <button onClick={() => { rememberOAuthNewsletter(mode, newsletter); supabase.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } }); }}
                   style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                   onMouseEnter={e=>e.currentTarget.style.borderColor="#ff6b35"}
                   onMouseLeave={e=>e.currentTarget.style.borderColor="var(--c-border)"}>
@@ -1353,7 +1405,7 @@ const AuthModal = ({ onClose, onSuccess, t, initialMode = "login" }) => {
                   Continuer avec Google
                 </button>
 
-                <button onClick={() => supabase.auth.signInWithOAuth({ provider:"discord", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } })}
+                <button onClick={() => { rememberOAuthNewsletter(mode, newsletter); supabase.auth.signInWithOAuth({ provider:"discord", options:{ redirectTo: typeof window !== "undefined" ? window.location.origin : "" } }); }}
                   style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, width:"100%", padding:"11px 16px", background:"var(--c-el)", border:"1px solid var(--c-border)", borderRadius:10, color:"var(--c-text)", fontSize:14, fontFamily:"var(--f-ui)", fontWeight:600, cursor:"pointer", transition:"all .15s" }}
                   onMouseEnter={e=>e.currentTarget.style.borderColor="#5865F2"}
                   onMouseLeave={e=>e.currentTarget.style.borderColor="var(--c-border)"}>
@@ -2864,6 +2916,17 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
   const [saving, setSaving]         = useState(false);
   const [msg, setMsg]               = useState(null); // { type: "ok"|"err", text }
   const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [nlOptIn, setNlOptIn]       = useState(false);
+  const [nlSaved, setNlSaved]       = useState(null); // { optIn, since } as stored, null until loaded
+
+  useEffect(() => {
+    supabase.from("newsletter_consent").select("opted_in,consented_at").eq("user_id", user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) return;
+        setNlOptIn(!!data?.opted_in);
+        setNlSaved({ optIn: !!data?.opted_in, since: data?.opted_in ? data.consented_at : null });
+      });
+  }, [user.id]);
 
   useEffect(() => {
     setUsername(profileUsername);
@@ -2921,7 +2984,15 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
   const savePrivacy = async () => {
     setSaving(true);
     const { error } = await supabase.from("profiles").upsert({ id: user.id, is_public: isPublic });
-    if (error) flash("err", "Erreur lors de l'enregistrement.");
+    let nlError = null;
+    if (!error && nlSaved && nlOptIn !== nlSaved.optIn) {
+      const { data, error: e } = await supabase.from("newsletter_consent")
+        .upsert({ user_id: user.id, opted_in: nlOptIn, source: "profile", consent_version: NEWSLETTER_VERSION, banner_seen_at: new Date().toISOString() }, { onConflict: "user_id" })
+        .select("opted_in,consented_at").maybeSingle();
+      nlError = e;
+      if (!e) setNlSaved({ optIn: !!data?.opted_in, since: data?.opted_in ? data.consented_at : null });
+    }
+    if (error || nlError) flash("err", "Erreur lors de l'enregistrement.");
     else flash("ok", t("settings_saved"));
     setSaving(false);
   };
@@ -3090,6 +3161,21 @@ const SettingsModal = ({ user, profileUsername, setProfileUsername, profileAvata
                     <div style={{ position:"absolute", top:3, left:isPublic?22:3, width:18, height:18, borderRadius:99, background:"white", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,.3)" }} />
                   </button>
                 </div>
+                {nlSaved && (
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:14, padding:"16px 18px", background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.07)", borderRadius:12, marginBottom:16 }}>
+                    <div>
+                      <div style={{ color:"var(--c-text)", fontFamily:"var(--f-ui)", fontWeight:700, fontSize:14, marginBottom:3 }}>Mail mensuel</div>
+                      <div style={{ color:"var(--c-text-3)", fontSize:12, fontFamily:"var(--f-body)", lineHeight:1.5 }}>
+                        Un mail le premier samedi du mois : tes jeux du mois et les sorties à venir.
+                        {nlSaved.optIn && nlSaved.since && nlOptIn && <><br />Accepté le {frLongDate(nlSaved.since)}.</>}
+                      </div>
+                    </div>
+                    <button onClick={()=>setNlOptIn(v=>!v)} role="switch" aria-checked={nlOptIn} aria-label="Mail mensuel"
+                      style={{ width:44, height:24, borderRadius:99, border:"none", cursor:"pointer", background:nlOptIn?"#ff6b35":"rgba(255,255,255,.1)", transition:"background .2s", position:"relative", flexShrink:0 }}>
+                      <div style={{ position:"absolute", top:3, left:nlOptIn?22:3, width:18, height:18, borderRadius:99, background:"white", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,.3)" }} />
+                    </button>
+                  </div>
+                )}
                 <button onClick={savePrivacy} disabled={saving} className="btn" style={{ width:"100%", justifyContent:"center", display:"flex", alignItems:"center", gap:8 }}>
                   {saving && <div className="spin" style={{ width:14, height:14, borderWidth:2 }} />}
                   {saving ? "…" : t("settings_save")}
@@ -3191,7 +3277,7 @@ Contact: contact@joystick-log.com`,
   },
   privacy: {
     title: "Privacy Policy",
-    body: `Last updated: April 2026
+    body: `Last updated: December 2026
 
 1. DATA COLLECTED
 - Account data: email address, username (required for registration)
@@ -3202,7 +3288,8 @@ We do not collect payment data. We do not sell your personal data.
 2. HOW WE USE YOUR DATA
 - Provide and improve the service
 - Display your public profile and ratings to other users
-- Send transactional emails (password reset, account confirmation)
+- Send transactional emails (password reset, account confirmation, notifications you enabled)
+- Send the monthly email, only if you asked for it (see section 5)
 
 3. DATA STORAGE
 Your data is stored securely via Supabase (EU region). We apply industry-standard security measures.
@@ -3211,14 +3298,24 @@ Your data is stored securely via Supabase (EU region). We apply industry-standar
 - IGDB / Twitch API: game data (no personal data shared)
 - Google Translate API: synopsis translation (text only, no account data)
 - Supabase: database and authentication
+- Resend: delivery of transactional emails (email address, username)
+- Brevo (Sendinblue SAS, France, EU servers): delivery of the monthly email (email address, username, and the content of that email)
+- Cloudflare Turnstile: anti-bot check on the sign-up form
 
-5. YOUR RIGHTS (GDPR)
+5. MONTHLY EMAIL
+- What: one email a month, sent from the first Saturday of the month, with the games you rated the previous month and upcoming releases.
+- Legal basis: your consent (GDPR art. 6.1.a). The box at sign-up is unticked by default; you can also opt in or out at any time in your profile, Privacy tab.
+- Withdrawal: every email has an unsubscribe link that works in one click, without signing in. Gmail and Outlook's "Unsubscribe" button works too.
+- What we keep: whether you agreed, the date and wording of your consent, the date you withdrew it, and the months the email was sent to you. This record is kept for as long as your account exists, so we can prove your consent, and deleted with your account.
+- Brevo only receives what is needed to deliver the email and does not use it for its own purposes.
+
+6. YOUR RIGHTS (GDPR)
 You have the right to: access, rectify, delete your data, and object to processing. To exercise these rights contact us at: contact@joystick-log.com
 
-6. COOKIES
+7. COOKIES
 We use only technically necessary cookies for session management. No advertising or tracking cookies.
 
-7. CONTACT
+8. CONTACT
 Data controller: JoystickLog — contact@joystick-log.com`,
   },
   legal: {
@@ -3516,6 +3613,7 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [showPlayingPrompt, setShowPlayingPrompt] = useState(false);
   const [ratingsLoaded, setRatingsLoaded] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [nlBanner, setNlBanner] = useState(false);
   const [userRatings, setUserRatings]     = useState({});
   const [userStatus, setUserStatus]       = useState({});
   const [ratedGamesList, setRatedGamesList] = useState([]);
@@ -3656,6 +3754,33 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
       window.history.replaceState({}, '', `?${params.toString()}`);
     }
   }, [selected]);
+
+  /* Monthly e-mail: save a Google/Discord sign-up's choice, then ask current members once. */
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false, timer;
+    (async () => {
+      const pending = takeOAuthNewsletter();
+      const provider = user.app_metadata?.provider;
+      const isNew = user.created_at && Date.now() - new Date(user.created_at).getTime() < 60 * 60 * 1000;
+      if (pending && isNew && provider && provider !== "email") {
+        await supabase.from("newsletter_consent").upsert(
+          { user_id: user.id, opted_in: pending.optIn, source: "oauth", consent_version: NEWSLETTER_VERSION, banner_seen_at: new Date().toISOString() },
+          { onConflict: "user_id", ignoreDuplicates: true });
+      }
+      const { data, error } = await supabase.from("newsletter_consent").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (!cancelled && !error && !data) timer = setTimeout(() => { if (!cancelled) setNlBanner(true); }, 2500);
+    })();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [user?.id]);
+
+  const answerNewsletter = useCallback(async optIn => {
+    setNlBanner(false);
+    if (!user?.id) return;
+    await supabase.from("newsletter_consent").upsert(
+      { user_id: user.id, opted_in: optIn, source: "banner", consent_version: NEWSLETTER_VERSION, banner_seen_at: new Date().toISOString() },
+      { onConflict: "user_id" });
+  }, [user?.id]);
 
   /* Auth */
   useEffect(() => {
@@ -5132,6 +5257,8 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
       {showOnboarding && user && (
         <Onboarding games={onboardingPool} onRate={quickRate} onClose={closeOnboarding} username={profileUsername} />
       )}
+
+      {nlBanner && user && !showOnboarding && !showAuth && <NewsletterBanner onAnswer={answerNewsletter} />}
 
       {showPlayingPrompt && user && !showOnboarding && (
         <div style={{ position:"fixed", bottom:86, left:"50%", transform:"translateX(-50%)", zIndex:500, animation:"fadeUp .4s cubic-bezier(.34,1.2,.64,1)" }}>
