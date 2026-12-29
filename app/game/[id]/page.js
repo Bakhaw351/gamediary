@@ -75,6 +75,9 @@ async function fetchRatings(gameId) {
   if (error || !data || data.length === 0) return empty;
 
   const avg = data.reduce((s, r) => s + r.rating, 0) / data.length;
+  // Newest first, so the last row is the first rating ever given here ("Premier avis"),
+  // as long as the list was not cut short.
+  const pioneerId = data.length < 1000 ? data[data.length - 1].user_id : null;
   let written = data.filter(r => r.comment && r.comment.trim() && r.user_id);
 
   if (written.length) {
@@ -95,6 +98,7 @@ async function fetchRatings(gameId) {
     rating: r.rating,
     comment: r.comment.trim(),
     date: r.updated_at || r.created_at,
+    pioneer: !!pioneerId && r.user_id === pioneerId,
   }));
   return { count: data.length, avg: Math.round(avg * 10) / 10, reviews, writtenCount: written.length };
 }
@@ -239,6 +243,7 @@ export default async function GamePage({ params }) {
         .gp-rh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
         .gp-rname{font-weight:700;color:#8ea6ff;font-size:15px;overflow-wrap:anywhere}
         .gp-rnote{font-family:var(--f-mono);font-weight:700;font-size:15px}
+        .gp-pioneer{font-size:11px;font-weight:700;color:#ff8a5c;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.35);border-radius:6px;padding:1px 8px;align-self:center}
         .gp-rdate{font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.5);margin-left:auto}
         .gp-rtext{font-size:15px;color:rgba(255,255,255,.75);line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
         .gp-more{color:rgba(255,255,255,.7);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -303,6 +308,7 @@ export default async function GamePage({ params }) {
                 <div className="gp-rh">
                   <span className="gp-rname">{r.name}</span>
                   <span className="gp-rnote" style={{ color: rc(r.rating) }}>{r.rating}<span style={{ fontSize: 12, color: "rgba(255,255,255,.4)" }}>/10</span></span>
+                  {r.pioneer && <span className="gp-pioneer" title="Premier membre à avoir noté ce jeu sur JoystickLog">★ Premier avis</span>}
                   {r.date && <time className="gp-rdate" dateTime={r.date}>{formatDate(r.date)}</time>}
                 </div>
                 <p className="gp-rtext">{r.comment}</p>

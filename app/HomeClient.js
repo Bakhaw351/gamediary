@@ -4,6 +4,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import { rc, igdbImg, extractAccent } from "@/lib/game-utils";
+import { pioneerGameIds, firstRaterOf } from "@/lib/pioneer";
+import CommunityPanel, { PioneerBadge } from "./components/CommunityPanel";
 
 // Loaded on demand, only when opened: keeps them out of the first page load.
 const CommandPalette = dynamic(() => import("./components/CommandPalette"), { ssr: false });
@@ -433,6 +435,19 @@ const detectLang = () => {
   const code = (navigator.language || "fr").slice(0,2).toLowerCase();
   return TRANSLATIONS[code] ? code : "en";
 };
+
+/* Invite links (/?ref=pseudo): remembered for 30 days on this browser, then claimed once
+   the visitor has an account. No reward attached, it only shows up as a count on the inviter's profile. */
+const REF_KEY = "jl_ref";
+const saveRef = ref => { try { localStorage.setItem(REF_KEY, JSON.stringify({ ref, at: Date.now() })); } catch {} };
+const readRef = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
+    return v && typeof v.ref === "string" && Date.now() - v.at < 30 * 86400e3 ? v.ref : null;
+  } catch { return null; }
+};
+const clearRef = () => { try { localStorage.removeItem(REF_KEY); } catch {} };
+const cleanRef = v => { const r = String(v || "").replace(/[<>]/g, "").trim().slice(0, 50); return r.length >= 2 ? r : null; };
 
 const PENDING_RATE_KEY = "jl_pending_rate";
 const savePendingRate = id => { try { localStorage.setItem(PENDING_RATE_KEY, JSON.stringify({ id: String(id), at: Date.now() })); } catch {} };
@@ -1304,7 +1319,7 @@ const AuthModal = ({ onClose, onSuccess, onSignedUp, t, initialMode = "login" })
         const uname = username.trim() || email.split("@")[0];
         const { data, error } = await supabase.auth.signUp({
           email, password: pw,
-          options: { data: { username: uname, newsletter_opt_in: newsletter, newsletter_version: NEWSLETTER_VERSION }, emailRedirectTo: "https://joystick-log.com", captchaToken: captcha },
+          options: { data: { username: uname, newsletter_opt_in: newsletter, newsletter_version: NEWSLETTER_VERSION, ...(readRef() ? { ref: readRef() } : {}) }, emailRedirectTo: "https://joystick-log.com", captchaToken: captcha },
         });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, username: uname });
@@ -1492,7 +1507,7 @@ const ResetPasswordModal = ({ onClose, t }) => {
 };
 
 /* ── REVIEW CARD (with collapsible replies) ───────────────── */
-const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, replyText, liked, likeCount, onUserClick, onLike, onReact, onReplyToggle, onReplyChange, onReplySubmit, onReplyCancel, onEditSave, user, onAuthRequired, t }) => {
+const ReviewCard = ({ rv, pioneer = false, col, initials, rxCounts, myRx, rvReplies, isReplying, replyText, liked, likeCount, onUserClick, onLike, onReact, onReplyToggle, onReplyChange, onReplySubmit, onReplyCancel, onEditSave, user, onAuthRequired, t }) => {
   const [showReplies, setShowReplies] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(rv.comment || "");
@@ -1528,6 +1543,7 @@ const ReviewCard = ({ rv, col, initials, rxCounts, myRx, rvReplies, isReplying, 
             </span>
             <span style={{ background:`${col}18`, border:`1px solid ${col}40`, borderRadius:6, padding:"1px 9px", fontSize:11, color:col, fontFamily:"var(--f-display)", fontWeight:800 }}>{rv.rating}/10</span>
             <span style={{ fontSize:11, color:"rgba(255,255,255,.18)", fontFamily:"var(--f-body)" }}>{RATING_LABELS[rv.rating]}</span>
+            {pioneer && <PioneerBadge />}
           </div>
         </div>
         {isOwn && !editing && (
@@ -1682,6 +1698,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
   const [expanded, setExpanded] = useState(false);
   const [muted, setMuted] = useState(true);
   const [communityReviews, setCommunityReviews] = useState([]);
+  const [firstRaterId, setFirstRaterId] = useState(null);
   const [reactions, setReactions] = useState({});
   const [myReactions, setMyReactions] = useState({});
   const [likes, setLikes] = useState({});
@@ -1846,15 +1863,17 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
 
   const fetchCommunity = async () => {
     // Four independent reads: run them together instead of one after the other.
-    const [{ data }, { data: repData }, { data: rxData }, { data: likeData }] = await Promise.all([
+    const [{ data }, { data: repData }, { data: rxData }, { data: likeData }, firstId] = await Promise.all([
       supabase.from("ratings").select("*").eq("game_id", game.id)
         .not("comment", "is", null).neq("comment", "")
         .order("created_at", { ascending: false }).limit(100),
       supabase.from("replies").select("*").eq("game_id", game.id).order("created_at", { ascending: true }).limit(500),
       supabase.from("reactions").select("*").eq("game_id", game.id).limit(2000),
       supabase.from("likes").select("*").eq("game_id", game.id).limit(2000),
+      firstRaterOf(supabase, game.id).catch(() => null),
     ]);
     if (data) setCommunityReviews(data);
+    setFirstRaterId(firstId);
 
     if (repData) {
       const r = {};
@@ -2576,7 +2595,7 @@ const GamePage = ({ game, onClose, onNavigate, user, userRatings, setUserRatings
                       const isReplying = replyingTo === rv.user_id;
                       return (
                         <ReviewCard key={rv.user_id}
-                          rv={rv} col={col} initials={initials} rxCounts={rxCounts} myRx={myRx}
+                          rv={rv} pioneer={!!firstRaterId && rv.user_id === firstRaterId} col={col} initials={initials} rxCounts={rxCounts} myRx={myRx}
                           rvReplies={rvReplies} isReplying={isReplying} replyText={replyText}
                           liked={myLikes.has(rv.user_id)} likeCount={likes[rv.user_id]||0}
                           onUserClick={onUserClick} onLike={toggleLike} onReact={toggleReaction}
@@ -3330,6 +3349,7 @@ We do not collect payment data. We do not sell your personal data.
 - Display your public profile and ratings to other users
 - Send transactional emails (password reset, account confirmation, notifications you enabled)
 - Send the monthly email, only if you asked for it (see section 5)
+- If you joined through a friend's invite link: record who invited you. They only see how many people joined through their link, never who. No reward is attached.
 
 3. DATA STORAGE
 Your data is stored securely via Supabase (EU region). We apply industry-standard security measures.
@@ -3408,6 +3428,7 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
   const [bio, setBio] = useState("");
 
   const [isPrivate, setIsPrivate] = useState(false);
+  const [pioneerCount, setPioneerCount] = useState(0);
 
   useEffect(() => {
     if (!username) return;
@@ -3433,6 +3454,9 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
         .order('updated_at', { ascending: false }).limit(100);
       if (!alive) return;
       setRatings(rData || []);
+      setPioneerCount(0);
+      pioneerGameIds(supabase, uid, (rData || []).map(r => r.game_id))
+        .then(ids => { if (alive) setPioneerCount(ids?.length || 0); }).catch(() => {});
       {
           supabase.from('game_status').select('*').eq('user_id', uid)
             .then(({ data: sData }) => { if (alive) { setStatuses(sData || []); setLoading(false); } });
@@ -3503,6 +3527,11 @@ const PublicProfile = ({ username, onClose, onGameClick, currentUser, currentUse
               <div style={{ fontSize:12, color:"rgba(255,255,255,.28)", fontFamily:"var(--f-ui)" }}>{t("player")}</div>
               <div style={{ fontSize:12, color:"rgba(255,255,255,.35)", fontFamily:"var(--f-ui)" }}>· <span style={{ color:col, fontWeight:700 }}>{followerCount}</span> abonné{followerCount !== 1 ? "s" : ""}</div>
             </div>
+            {pioneerCount > 0 && !isPrivate && (
+              <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:8, fontSize:12, color:"rgba(255,255,255,.5)", fontFamily:"var(--f-ui)" }}>
+                <PioneerBadge size="md" /> sur {pioneerCount} jeu{pioneerCount > 1 ? "x" : ""}
+              </div>
+            )}
             {bio && (
               <div style={{ fontSize:13, color:"rgba(255,255,255,.45)", fontFamily:"var(--f-body)", marginTop:8, lineHeight:1.6, maxWidth:420 }}>{bio}</div>
             )}
@@ -3657,6 +3686,8 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
   const [ratingsLoaded, setRatingsLoaded] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [nlBanner, setNlBanner] = useState(false);
+  const [myPioneerCount, setMyPioneerCount] = useState(0);
+  const [awaitingGames, setAwaitingGames] = useState([]);
   const [userRatings, setUserRatings]     = useState({});
   const [userStatus, setUserStatus]       = useState({});
   const [ratedGamesList, setRatedGamesList] = useState([]);
@@ -3753,6 +3784,13 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const refParam = cleanRef(params.get('ref'));
+    if (params.has('ref')) {
+      if (refParam) saveRef(refParam);
+      params.delete('ref');
+      const q = params.toString();
+      window.history.replaceState({}, '', q ? `?${q}` : window.location.pathname);
+    }
     const tabParam = params.get('tab');
     if (tabParam && ['home','explore','discover','profile'].includes(tabParam)) setTab(tabParam);
     let gameId = params.get('game');
@@ -3825,6 +3863,47 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
     })();
     return () => { cancelled = true; clearTimeout(timer); };
   }, [user?.id]);
+
+  /* Invite link: a new account tells the server who invited it (once, within 2 days of sign-up). */
+  useEffect(() => {
+    if (!user?.id) return;
+    const ref = cleanRef(user.user_metadata?.ref) || readRef();
+    if (!ref) return;
+    const isNew = user.created_at && Date.now() - new Date(user.created_at).getTime() < 2 * 86400e3;
+    if (!isNew) { clearRef(); return; }
+    supabase.rpc("referral_claim", { p_ref: ref }).then(({ error }) => { if (!error) clearRef(); }, () => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  /* "Premier avis" count on my own profile. */
+  const ratedIdsKey = useMemo(() => Object.keys(userRatings).sort().join(","), [userRatings]);
+  useEffect(() => {
+    if (!user?.id || !ratedIdsKey) return;
+    let alive = true;
+    pioneerGameIds(supabase, user.id, ratedIdsKey.split(","))
+      .then(ids => { if (alive && ids) setMyPioneerCount(ids.length); }).catch(() => {});
+    return () => { alive = false; };
+  }, [user?.id, ratedIdsKey]);
+
+  /* Popular released games with no rating at all on the site yet. */
+  useEffect(() => {
+    const pool = [];
+    const seen = new Set();
+    for (const g of [...yearGames, ...trendingGames, ...gemGames, ...topGames]) {
+      if (g?.id && !seen.has(String(g.id))) { seen.add(String(g.id)); pool.push(g); }
+    }
+    if (pool.length === 0) return;
+    let alive = true;
+    const ids = pool.slice(0, 80).map(g => String(g.id));
+    supabase.from("ratings").select("game_id").in("game_id", ids).limit(1000).then(({ data, error }) => {
+      if (!alive || error) return;
+      const rated = new Set((data || []).map(r => String(r.game_id)));
+      setAwaitingGames(pool.slice(0, 80).filter(g => !rated.has(String(g.id))).slice(0, 14));
+    }, () => {});
+    return () => { alive = false; };
+  }, [yearGames, trendingGames, gemGames, topGames]);
+  // Hide the ones I just rated, without waiting for a reload.
+  const awaitingList = useMemo(() => awaitingGames.filter(g => !userRatings[g.id] && !userRatings[String(g.id)]).slice(0, 12), [awaitingGames, userRatings]);
 
   const answerNewsletter = useCallback(async optIn => {
     setNlBanner(false);
@@ -4556,6 +4635,12 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
               <ReleaseCalendar games={upcomingGames} onClick={setSelected} t={t} lang={lang} watched={userStatus} onWatch={toggleWatch} />
             </section>}
 
+            {/* ── WAITING FOR A FIRST REVIEW ── */}
+            {awaitingList.length > 0 && <section className="home-sec">
+              <SectionHead title="Ces jeux attendent leur premier avis" sub="Personne ne les a encore notés ici. Le premier à le faire gagne le badge Premier avis." />
+              <HScrollSection games={awaitingList} onClick={g => { setSelected(g); setRateIntent(String(g.id)); }} />
+            </section>}
+
             <div className="home-sec">
             {/* ── ACTUS GAMING ── */}
             <div>
@@ -4988,6 +5073,14 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
                           </div>
                         );
                         })}
+                        {myPioneerCount > 0 && (
+                          <div title="Jeux que tu as été le premier à noter sur JoystickLog" style={{ background:"rgba(255,107,53,.06)", border:"1px solid rgba(255,107,53,.22)", borderRadius:12, padding:"10px 16px", display:"flex", alignItems:"center", gap:10 }}>
+                            <div>
+                              <div style={{ fontFamily:"var(--f-mono)", fontWeight:700, fontSize:20, color:"#ff8a5c", lineHeight:1 }}>{myPioneerCount}</div>
+                              <div style={{ color:"var(--c-text-3)", fontSize:11, fontFamily:"var(--f-ui)", marginTop:3 }}>premier{myPioneerCount > 1 ? "s" : ""} avis</div>
+                            </div>
+                          </div>
+                        )}
                         {streak > 0 && (
                           <div style={{ background:"rgba(255,107,53,.1)", border:"1px solid rgba(255,107,53,.3)", borderRadius:12, padding:"10px 16px", display:"flex", alignItems:"center", gap:10 }}>
                             <div>
@@ -5003,6 +5096,9 @@ export default function HomeClient({ initialSections = null, initialNews = [], i
 
                 {/* Username edit */}
                 <UsernameEdit user={user} profileUsername={profileUsername} setProfileUsername={setProfileUsername} t={t} />
+
+                {/* Invite friends + shareable card */}
+                <CommunityPanel username={profileUsername} userId={user.id} />
 
                 {/* Coups de cœur — jeux notés 8+ */}
                 {profileFavs.length > 0 && (
